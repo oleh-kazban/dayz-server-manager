@@ -23,7 +23,7 @@ A person who does not know a password cannot learn from Aegis whether an account
 | D6  | After 5 failed password checks for one account in a row, further attempts are refused for a delay. The delay is 1 second after the fifth failure and doubles with each further failure, up to 30 seconds. There is no permanent lockout.                                                       |
 | D7  | An attempt made during a delay is refused without a password check and does not extend the delay. A correct password during a delay is refused as well.                                                                                                                                        |
 | D8  | The counter for an account resets after a successful sign-in, and after 15 minutes without a failure. It lives in memory, so a restart clears it.                                                                                                                                              |
-| D9  | An unknown login name is counted and delayed in the same way as a known one, so the answer does not show whether the account exists. The table of counters has a fixed size and entries expire.                                                                                                |
+| D9  | An unknown login name is counted and delayed in the same way as a known one, so the answer does not show whether the account exists. The table of counters has a fixed size and entries expire; when it is full, unknown names are dropped first so they cannot push out real accounts.        |
 | D10 | `POST /api/v1/profile/change-password` (also under `/api/v1/auth/profile`) allows 5 requests per minute for each signed-in user, across both paths.                                                                                                                                            |
 | D11 | Usernames stay case-sensitive. This is recorded as tech debt.                                                                                                                                                                                                                                  |
 
@@ -53,7 +53,7 @@ A person who does not know a password cannot learn from Aegis whether an account
 - **R-FAIL-2.** The delay is 1 second after the fifth failure, then doubles with each failure, and never exceeds 30 seconds.
 - **R-FAIL-3.** Attempts refused during a delay do not count as failures and do not extend it.
 - **R-FAIL-4.** A successful sign-in resets the counter. A counter with no failure for 15 minutes is dropped.
-- **R-FAIL-5.** Failures are counted for the account when the login name matches one, and for the normalized login name when it does not. The table holds at most 10 000 entries. When it is full, the entry that is closest to expiry is dropped.
+- **R-FAIL-5.** Failures are counted for the account when the login name matches one, and for the login name when it does not. A login name without `@` is counted by its exact spelling; an email is counted trimmed and in lower case. The table holds at most 10 000 entries. When it is full, an entry of an unknown login name is dropped first, then the entry that is closest to expiry.
 - **R-FAIL-6.** The setup account follows the same rules.
 
 ### 3.5 Change-password rate limit
@@ -80,7 +80,7 @@ A person who does not know a password cannot learn from Aegis whether an account
 | AC-7  | The sixth failed check in a row for one account is refused with `429 AUTH_TOO_MANY_ATTEMPTS` and `retryAfterSeconds`, with no password work.                   | R-FAIL-1           |
 | AC-8  | The delay follows 1, 2, 4, 8, 16, 30 seconds. A refused attempt neither counts nor extends it. A correct password during the delay is refused.                 | R-FAIL-2, R-FAIL-3 |
 | AC-9  | A successful sign-in, or 15 minutes without a failure, resets the counter.                                                                                     | R-FAIL-4           |
-| AC-10 | An unknown login name is delayed in the same way and with the same answer as a known one. The counter table never exceeds 10 000 entries.                      | R-FAIL-5           |
+| AC-10 | An unknown login name is delayed in the same way as a known one. The table never exceeds 10 000 entries; unknown names are dropped first.                      | R-FAIL-5           |
 | AC-11 | The sixth change-password call within a minute by one user answers `429 AUTH_RATE_LIMIT_EXCEEDED`, across both paths.                                          | R-PWD-1, R-PWD-2   |
 | AC-12 | The sign-in form shows the seconds to wait for a delayed attempt. A red toast appears.                                                                         | R-WEB-1, R-WEB-3   |
 | AC-13 | No new text mentions a weakness of an earlier version. Docs describe behaviour only.                                                                           | all                |
