@@ -30,6 +30,7 @@ import { registerSessionsRoutes } from '../routes/sessions';
 import { registerSetupRoutes } from '../routes/setup';
 import { registerSteamRoutes } from '../routes/steam';
 import { registerWorkshopRoutes } from '../routes/workshop';
+import { LoginAttemptGuard } from '../services/identity/attempt-guard';
 import { findLiveSession, touchSession } from '../services/identity/sessions';
 import { defaultDataDir } from '../services/identity/setup-file';
 import { sseHub } from '../services/realtime/sse-hub';
@@ -57,6 +58,8 @@ export interface BuildAppOptions {
   rconSessionFactory?: RconSessionFactory;
   /** Skip reconciling stored server processes on startup (tests that seed state later). */
   skipLifecycleReconcile?: boolean;
+  /** Failed sign-in counters; tests inject one with a fake clock. */
+  loginGuard?: LoginAttemptGuard;
   /** Log destination (tests assert on log output); defaults to stdout. */
   logStream?: { write: (line: string) => void };
   /** Directory of `setup-credentials.txt`; specs pass a temp dir; defaults to `manager-data`. */
@@ -85,6 +88,7 @@ export function buildApp(options: BuildAppOptions): FastifyInstance {
     (error, sid) => app.log.error({ err: error, sid }, 'Session check failed; streams closed'),
   );
   app.decorate('sseTickets', new SseTicketStore());
+  app.decorate('loginGuard', options.loginGuard ?? new LoginAttemptGuard());
 
   const lifecycle = new ServerLifecycleService(
     {

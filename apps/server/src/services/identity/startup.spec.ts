@@ -365,6 +365,29 @@ describe('prepareIdentity', () => {
     });
   });
 
+  describe('password work warm-up (AC-1)', () => {
+    it('derives the dummy hash at start so the first unknown login costs one scrypt', async () => {
+      vi.resetModules();
+      const freshStartup = await import('./startup');
+      // Same fresh module graph as startup; a static import would share the warmed instance.
+      const databaseModule = '@aegis/database';
+      const freshDb = (await import(/* @vite-ignore */ databaseModule)) as {
+        verifyPasswordEqualWork: (password: string, hash: string | undefined) => boolean;
+      };
+      const spy = vi.spyOn(crypto, 'scryptSync');
+      try {
+        freshStartup.prepareIdentity(deps());
+        spy.mockClear();
+
+        expect(freshDb.verifyPasswordEqualWork('some-password', undefined)).toBe(false);
+
+        expect(spy).toHaveBeenCalledTimes(1);
+      } finally {
+        spy.mockRestore();
+      }
+    });
+  });
+
   describe('buildApp (AC-7)', () => {
     it('creates no setup account and writes no file', async () => {
       const app = buildApp({
