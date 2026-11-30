@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { type DatabaseInstance, initDatabase, users } from '@aegis/database';
 
-import { insertUser } from '../../__fixtures__/users';
+import { dropEmailIndex, insertUser } from '../../__fixtures__/users';
 
 import { findLoginAccount, normalizeEmail } from './login-name';
 
@@ -62,6 +62,8 @@ describe('findLoginAccount (AC-2, AC-3)', () => {
     });
 
     it('treats an email held by two accounts as no match', () => {
+      // Legacy data that predates the unique email index holds the same email twice.
+      dropEmailIndex(dbi);
       insertUser(dbi, { username: 'first', email: 'x@y.com' });
       insertUser(dbi, { username: 'second', email: 'X@y.com' });
 
@@ -69,6 +71,8 @@ describe('findLoginAccount (AC-2, AC-3)', () => {
     });
 
     it('treats an email held by three accounts as no match', () => {
+      // Legacy data that predates the unique email index holds the same email twice.
+      dropEmailIndex(dbi);
       for (const name of ['a', 'b', 'c']) insertUser(dbi, { username: name, email: 'x@y.com' });
 
       expect(find('x@y.com').user).toBeUndefined();
@@ -112,6 +116,8 @@ describe('findLoginAccount (AC-2, AC-3)', () => {
     });
 
     it('still finds each account of a shared email by its username', () => {
+      // Legacy data that predates the unique email index holds the same email twice.
+      dropEmailIndex(dbi);
       const first = insertUser(dbi, { username: 'first', email: 'x@y.com' });
       const second = insertUser(dbi, { username: 'second', email: 'x@y.com' });
 

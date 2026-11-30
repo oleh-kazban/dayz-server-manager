@@ -1,4 +1,4 @@
-import type { FastifyReply, FastifyRequest } from 'fastify';
+import type { FastifyReply, FastifyRequest, preHandlerAsyncHookHandler } from 'fastify';
 
 import type { UserRole } from '@aegis/api-contracts';
 import type { DatabaseInstance, DsmDatabase } from '@aegis/database';
@@ -23,6 +23,8 @@ declare module 'fastify' {
     sseTickets: SseTicketStore;
     /** Failed sign-in counters, in memory. */
     loginGuard: LoginAttemptGuard;
+    /** One shared limiter for both change-password paths, keyed by user id. */
+    changePasswordLimit: preHandlerAsyncHookHandler;
     /** Whether a session exists and has not expired; records activity. */
     isSessionActive: (sid: string) => boolean;
     lifecycle: ServerLifecycleService;

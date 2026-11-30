@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiErrorResponseSchema } from '@aegis/api-contracts';
 import { type DatabaseInstance, initDatabase, sessions, users } from '@aegis/database';
 
-import { DEFAULT_TEST_PASSWORD, insertUser } from '../__fixtures__/users';
+import { DEFAULT_TEST_PASSWORD, dropEmailIndex, insertUser } from '../__fixtures__/users';
 import { buildApp } from '../app/app';
 import { loadEnv } from '../config/env';
 import { LoginAttemptGuard } from '../services/identity/attempt-guard';
@@ -243,6 +243,8 @@ describe('Sign-in protection (AC-1, AC-2, AC-3, AC-7..AC-10)', () => {
     });
 
     it('refuses an email held by two accounts as wrong credentials', async () => {
+      // Legacy data that predates the unique email index holds the same email twice.
+      dropEmailIndex(dbInstance);
       const first = insertUser(dbInstance, { username: 'first', email: 'x@y.com' });
       insertUser(dbInstance, { username: 'second', email: 'x@y.com' });
 
@@ -253,6 +255,8 @@ describe('Sign-in protection (AC-1, AC-2, AC-3, AC-7..AC-10)', () => {
     });
 
     it('still signs in each account of a shared email by its username', async () => {
+      // Legacy data that predates the unique email index holds the same email twice.
+      dropEmailIndex(dbInstance);
       const first = insertUser(dbInstance, { username: 'first', email: 'x@y.com' });
       const second = insertUser(dbInstance, { username: 'second', email: 'x@y.com' });
 

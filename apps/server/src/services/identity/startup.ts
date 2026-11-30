@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 
-import { users, warmPasswordWork } from '@aegis/database';
+import { ensureUserEmailIndex, users, warmPasswordWork } from '@aegis/database';
 
 import { lockSeededAdmin } from './seeded-admin';
 import { deleteExpiredSessions } from './sessions';
@@ -15,6 +15,11 @@ export function prepareIdentity(deps: IdentityDeps): IdentityStartupResult {
   const { db, dataDir, log } = deps;
   deleteExpiredSessions(db, (deps.now ?? (() => new Date()))());
   warmPasswordWork();
+  for (const usernames of ensureUserEmailIndex(deps.sqlite).conflicts) {
+    log.warn(
+      `Accounts share an email address, so the unique email index is not created: ${usernames.join(', ')}. Give all but one of them another email; the index is created at the next start.`,
+    );
+  }
   const lockedSeededAdmin = lockSeededAdmin(deps);
 
   if (db.select({ id: users.id }).from(users).where(eq(users.role, 'root')).get()) {

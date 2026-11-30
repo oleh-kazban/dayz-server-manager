@@ -8,7 +8,7 @@ import {
   users,
 } from '@aegis/database';
 
-import { insertUser } from '../../__fixtures__/users';
+import { dropEmailIndex, insertUser } from '../../__fixtures__/users';
 
 import { LoginAttemptGuard } from './attempt-guard';
 import { checkLogin } from './login-attempt';
@@ -82,6 +82,8 @@ describe('checkLogin', () => {
     });
 
     it('verifies once for an email held by two accounts', () => {
+      // Legacy data that predates the unique email index holds the same email twice.
+      dropEmailIndex(dbi);
       insertUser(dbi, { username: 'first', email: 'x@y.com' });
       insertUser(dbi, { username: 'second', email: 'x@y.com' });
 
@@ -135,6 +137,8 @@ describe('checkLogin', () => {
     });
 
     it('refuses an email held by two accounts even with the right password (AC-3)', () => {
+      // Legacy data that predates the unique email index holds the same email twice.
+      dropEmailIndex(dbi);
       insertUser(dbi, { username: 'first', email: 'x@y.com' });
       insertUser(dbi, { username: 'second', email: 'x@y.com' });
 
@@ -142,6 +146,8 @@ describe('checkLogin', () => {
     });
 
     it('still signs in each account of a shared email by its username (AC-3)', () => {
+      // Legacy data that predates the unique email index holds the same email twice.
+      dropEmailIndex(dbi);
       const first = insertUser(dbi, { username: 'first', email: 'x@y.com' });
       const second = insertUser(dbi, { username: 'second', email: 'x@y.com' });
 
@@ -306,6 +312,8 @@ describe('checkLogin', () => {
     });
 
     it('delays an email held by two accounts like an unknown name', () => {
+      // Legacy data that predates the unique email index holds the same email twice.
+      dropEmailIndex(dbi);
       insertUser(dbi, { username: 'first', email: 'x@y.com' });
       insertUser(dbi, { username: 'second', email: 'x@y.com' });
       failTimes('x@y.com', 5);

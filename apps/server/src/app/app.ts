@@ -155,6 +155,18 @@ export function buildApp(options: BuildAppOptions): FastifyInstance {
     }),
   });
 
+  // One handler means one store, so both change-password paths share a budget per user.
+  app.after(() => {
+    app.decorate(
+      'changePasswordLimit',
+      app.rateLimit({
+        max: 5,
+        timeWindow: '1 minute',
+        keyGenerator: request => request.user?.sub ?? request.ip,
+      }),
+    );
+  });
+
   app.register(sensible);
 
   app.register(jwt, {
