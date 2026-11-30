@@ -27,20 +27,20 @@ So SteamCMD is only run to check that it works and to sign in. No code runs `+ap
 
 One row in `steam_settings` (`id = 'default'`), created on first read. The API never returns a secret: it returns `hasPassword`, `hasBranchPassword` and `hasSteamWebApiKey` instead.
 
-| Setting             | Default           | Notes                                                                                  |
-| :------------------ | :---------------- | :------------------------------------------------------------------------------------- |
-| `steamCmdPath`      | none              | The binary, or a folder that contains `steamcmd.exe` or `steamcmd.sh`                  |
-| `steamWorkshopPath` | none              | Where Workshop content will be stored                                                  |
-| `steamMetaPath`     | none              | Working directory of SteamCMD runs and where session files are looked for              |
-| `authMode`          | `anonymous`       | `anonymous` or `account` (a dedicated Steam account for Workshop and private branches) |
-| `steamUsername`     | none              | Used in `account` mode                                                                 |
-| Steam password      | none              | Encrypted with the vault                                                               |
-| `gameServerAppId`   | `223350`          | The contract also names the experimental server (`1042420`)                            |
-| `workshopAppId`     | `221100`          | The DayZ game, whose Workshop is used                                                  |
-| `branch`            | `public`          | Letters, digits, `.`, `_` and `-` only                                                 |
-| Branch password     | none              | Encrypted with the vault                                                               |
-| Steam Web API key   | none              | Encrypted with the vault, up to 128 characters                                         |
-| `sessionStatus`     | `UNAUTHENTICATED` | `UNAUTHENTICATED`, `AUTHENTICATED`, `CHALLENGE_REQUIRED` or `EXPIRED`                  |
+| Setting             | Default           | Notes                                                                                                  |
+| :------------------ | :---------------- | :----------------------------------------------------------------------------------------------------- |
+| `steamCmdPath`      | none              | The binary, or a folder that contains `steamcmd.exe` or `steamcmd.sh`                                  |
+| `steamWorkshopPath` | none              | Where Workshop content will be stored                                                                  |
+| `steamMetaPath`     | none              | Working directory of SteamCMD runs and the storage check. The page labels it "SteamCMD Working Folder" |
+| `authMode`          | `anonymous`       | `anonymous` or `account` (a dedicated Steam account for Workshop and private branches)                 |
+| `steamUsername`     | none              | Used in `account` mode                                                                                 |
+| Steam password      | none              | Encrypted with the vault. A password with a line break is refused (`fieldErrors.steamPassword`)        |
+| `gameServerAppId`   | `223350`          | The contract also names the experimental server (`1042420`)                                            |
+| `workshopAppId`     | `221100`          | The DayZ game, whose Workshop is used                                                                  |
+| `branch`            | `public`          | Letters, digits, `.`, `_` and `-` only                                                                 |
+| Branch password     | none              | Encrypted with the vault                                                                               |
+| Steam Web API key   | none              | Encrypted with the vault, up to 128 characters                                                         |
+| `sessionStatus`     | `UNAUTHENTICATED` | `UNAUTHENTICATED`, `AUTHENTICATED`, `CHALLENGE_REQUIRED` or `EXPIRED`                                  |
 
 The vault and the key are described in [persistence](persistence.md#4-secrets-and-hashes).
 
@@ -53,18 +53,37 @@ Each path must be absolute, at most 512 characters, without `..`, null bytes or 
 `SteamRunnerService` starts SteamCMD with an argument array, without a shell and with a hidden window on Windows.
 
 - **One job at a time.** While a probe, a login or a challenge is active, a new request fails with `TASK_CONCURRENCY_CONFLICT`.
-- **Probe (diagnostics).** `POST /settings/steam/diagnostics` checks the three paths, then runs SteamCMD with `+login` and `+quit` and measures the time. In `anonymous` mode it logs in as `anonymous`. In `account` mode it logs in as the stored user: with a cached session ticket when one exists (`ssfn*` files in the meta path, or a stored `AUTHENTICATED` status), otherwise with the stored password. When the meta path exists it also passes `+@ShutdownOnFailedCommand 1` and `+@NoPromptForPassword 1`. The probe times out after 30 s, or 90 s once a Steam Guard challenge appears. The result lists the checks, the SteamCMD output lines and the latency.
-- **Sign-in.** `POST /settings/steam/session/login` runs the same login without the diagnostics and keeps the process alive while a challenge is open.
-- **Clear session.** `POST /settings/steam/session/clear` deletes the `ssfn*` files and `config/config.vdf` (and its `.bak`) from the meta path and sets the status to `UNAUTHENTICATED`.
+- **One sign-in driver.** The probe and the sign-in both use `runSteamCmdSignIn` (`steamcmd-signin.ts`). It starts SteamCMD with `+login <user>` and `+quit`, never with the password.
+- **Why no prompt wait.** Over a pipe SteamCMD prints no password prompt until it has read input, so waiting for `password:` would never end. When a password must be sent, the driver writes it, plus one line break, to standard input once, right after the start. It is not verified what SteamCMD does with that line when a saved session exists in a place the session check does not look: it may read the line as a console command.
+- **Who decides.** Before an account sign-in the runner checks for a saved session (`hasSteamSession`). With a session, nothing is written and SteamCMD signs in from it. With no session and a stored password, the runner gives the driver a function that decrypts the password at that moment. `+@NoPromptForPassword 1` is added only when no password is stored. Before the start the runner also checks that the stored password decrypts and has no line break. If not, it does not start SteamCMD and reports `STEAM_LOGIN_FAILED` with the reason `The stored Steam password could not be decrypted`.
+- **Saved session.** `hasSteamSession(dirs, username)` is true when the folder holds an `ssfn*` file, or when `config/config.vdf` lists the user name inside its `"Accounts"` block (compared without case). A `config.vdf` without that account does not count, and a read error counts as no session. The stored `sessionStatus` is not used.
+- **Password handling.** The password lives in one local variable of the driver call. Output is redacted (each occurrence becomes `***`) before it reaches a log line, an event or an API response. Output after the password was written is added to the logs when the process ends, so a password split over two chunks is redacted whole. Failure lines are matched on the raw text, and a failure is not reported once the sign-in has succeeded.
+- **Probe (diagnostics).** `POST /settings/steam/diagnostics` checks the three paths, then runs SteamCMD and measures the time. In `anonymous` mode it logs in as `anonymous` and may end without a sign-in. In `account` mode it logs in as the stored user. The arguments start with `+@ShutdownOnFailedCommand 1`. The result lists the checks, a `Saved session found: yes/no` line, the redacted SteamCMD output lines and the latency. When a sign-in failure is reported, `connectionSuccess` is false and the log has a `Sign-in failed: <code>` line.
+- **Sign-in.** `POST /settings/steam/session/login` runs the same login without the diagnostics and keeps the process alive while a challenge is open. It answers at once, so a failure reaches the browser as the event `steam.auth.failed`. If SteamCMD cannot be started, the reason is `SteamCMD could not be started`. The busy flag is released when the SteamCMD process has ended.
+- **Time limit.** The driver stops SteamCMD after 30 s and reports `STEAM_LOGIN_FAILED`. Once a Steam Guard challenge appears, the challenge timer (90 s) owns the expiry: the driver only stops the process quietly, and the runner sets `EXPIRED` and sends `steam.auth.challenge.expired`. A process that ends after a challenge reports no sign-in failure, because an abort or an expiry reports its own events. After a success the driver only stops the process quietly. An anonymous probe reports a failure only in its result logs, with no status change and no event.
+- **Session folder.** `getSteamSessionDirs(binaryPath, platform)` (`steam-session-dir.ts`) returns the folder of the SteamCMD binary on every platform. The session check and Clear session both use it. When the resolved path is not a file, the function returns no folder, so Clear session removes nothing.
+- **Clear session.** `POST /settings/steam/session/clear` deletes the `ssfn*` files and `config/config.vdf` (and its `.bak`) in that folder, sets the status to `UNAUTHENTICATED` and reports the number of removed files in the message.
+- **Failures.** The driver stops the process and reports one failure per run:
 
-Not verified on a running host: whether SteamCMD really keeps its session files in the configured meta path.
+| Code                      | Cause                                                                                                                                     |
+| :------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------- |
+| `STEAM_PASSWORD_REJECTED` | SteamCMD printed `Invalid Password`                                                                                                       |
+| `STEAM_LOGIN_FAILED`      | Another `ERROR (<reason>)` line, also when it arrives in two pieces: the reason is the text in the brackets                               |
+| `STEAM_LOGIN_FAILED`      | An account sign-in ended with no success, no failure line and no Steam Guard challenge: `SteamCMD ended without signing in (exit code N)` |
+| `STEAM_LOGIN_FAILED`      | The time limit passed: `SteamCMD did not finish signing in. If a saved session exists, clear it and sign in again.`                       |
+
+Each failure sets the status to `UNAUTHENTICATED` and sends `steam.auth.status` and `steam.auth.failed` with `{ code, reason? }`.
+
+Not verified on a running host: a sign-in from a cached session that needs no password, and a full Steam Guard sign-in, and what SteamCMD does with a password line when a saved session exists outside the folder the check looks at.
 
 ## 4. Steam Guard challenge
 
 ```text
 Browser                         Daemon                              SteamCMD
   │ POST session/login            │                                    │
-  │ ─────────────────────────────►│ spawn +login user pass +quit       │
+  │ ─────────────────────────────►│ spawn +login user +quit            │
+  │                               │ no saved session: write the stored │
+  │                               │ password to stdin ────────────────►│
   │                               │◄── "Enter your Steam Guard code:" ─│
   │◄─ SSE steam.auth.challenge ───│  (challengeId, type, 90 s)         │
   │ POST challenge/respond        │                                    │
@@ -79,11 +98,14 @@ Browser                         Daemon                              SteamCMD
 - **Who sees it.** The events go to every connected operator through the broadcast hub, and any signed-in operator can answer.
 - **In the browser.** `useSteamAuthChallenge` opens its own `EventSource` (with its own ticket) on the Steam settings page and shows `SteamGuardChallengeModal`, which counts down the 90 s ([frontend](frontend.md#8-realtime)).
 
-| Event                          | Payload                                            |
-| :----------------------------- | :------------------------------------------------- |
-| `steam.auth.status`            | `{ status }`                                       |
-| `steam.auth.challenge`         | `{ challengeId, type, timeoutSeconds, createdAt }` |
-| `steam.auth.challenge.expired` | `{ challengeId }`                                  |
+| Event                          | Payload                                                                            |
+| :----------------------------- | :--------------------------------------------------------------------------------- |
+| `steam.auth.status`            | `{ status }`                                                                       |
+| `steam.auth.challenge`         | `{ challengeId, type, timeoutSeconds, createdAt }`                                 |
+| `steam.auth.challenge.expired` | `{ challengeId }`                                                                  |
+| `steam.auth.failed`            | `{ code, reason? }` (`reason` only for `STEAM_LOGIN_FAILED`, up to 200 characters) |
+
+On `steam.auth.failed` the hook shows a red toast and the page shows the reason next to the session status until the next sign-in. The reason is not stored: a browser that was not connected sees the `Unauthenticated` tag on its next load.
 
 ## 5. Workshop through the Steam Web API
 
@@ -102,7 +124,7 @@ Browser                         Daemon                              SteamCMD
 
 ## 6. Settings page (`/settings/steam`)
 
-`SteamSettingsView` is one form on `useEditableForm`: the SteamCMD, Workshop and meta paths, the auth mode (anonymous, or an account with user name and password), custom branch and branch password, the app ids, and the Web API key. A password or key field left empty keeps the stored value, and the page has explicit actions to change a password or to clear the key on save. The page also shows the session status tag (`Authenticated (Token Cached)`, `Steam Guard 2FA Pending`, `Session Expired`, `Unauthenticated`), the storage bar, the diagnostics modal and the Steam Guard modal.
+`SteamSettingsView` is one form on `useEditableForm`: the SteamCMD, Workshop and meta paths, the auth mode (anonymous, or an account with user name and password), custom branch and branch password, the app ids, and the Web API key. A password or key field left empty keeps the stored value, and the page has explicit actions to change a password or to clear the key on save. The meta path field is labelled `SteamCMD Working Folder`. The page also shows the sign-in failure message (`role="alert"`) and the session status tag (`Authenticated (Token Cached)`, `Steam Guard 2FA Pending`, `Session Expired`, `Unauthenticated`), the storage bar, the diagnostics modal and the Steam Guard modal.
 
 ## 7. Web and server drift check
 
@@ -116,5 +138,5 @@ Compared on 2026-11-24:
 
 - No install, update or download through SteamCMD yet (section 1).
 - Path validation exists in several copies (TD-13), and the free-space check falls back to a fixed 100 GB when the platform cannot report it (TD-14).
-- The location of SteamCMD's session files is unverified (section 3).
+- The Linux location of SteamCMD's session files is unverified. Until it is, the session check and Clear session only use the folder of the binary on every platform (section 3). A verified location is added in `getSteamSessionDirs`.
 - Steam features that do not exist yet in the backlog: `DSM-00133`, `DSM-00146`, `DSM-00159`.
