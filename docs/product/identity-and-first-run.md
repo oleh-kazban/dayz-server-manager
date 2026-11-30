@@ -36,7 +36,7 @@ The roadmap listed this as two packages (R1 and R7). They are one problem, so th
 - `initDatabase` reads the environment and creates a built-in `admin` account when the table is empty (`TD-07`, `TD-LIB-005`).
 - The session secret has a built-in default value, and the strength check runs only when `NODE_ENV` is `production`.
 - `HOST` defaults to `0.0.0.0`.
-- `users.username` is unique. `users.email` is not unique. There is no flag to disable an account.
+- `users.username` is unique. `users.email` is unique, ignoring ASCII case and surrounding spaces, and any number of accounts may have none (see [Persistence](../architecture/persistence.md)). There is no flag to disable an account.
 
 ## 4. Requirements
 

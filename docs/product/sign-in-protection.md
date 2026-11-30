@@ -2,7 +2,7 @@
 
 |              |                                                                                                                                                  |
 | :----------- | :----------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**   | Approved by the product owner                                                                                                                    |
+| **Status**   | Approved by the product owner. Implemented                                                                                                       |
 | **Audience** | Maintainers and AI agents                                                                                                                        |
 | **Covers**   | Response time of sign-in, repeated failed sign-ins, email uniqueness, the change-password rate limit (part of roadmap package R1)                |
 | **Related**  | [Identity and first-run setup](identity-and-first-run.md), [Session handling](session-handling.md), [Fix roadmap](../engineering/fix-roadmap.md) |

@@ -25,7 +25,7 @@ Aegis stores its own state in one SQLite file. Game files stay on disk in their 
 
 ## 2. Migrations
 
-- Migrations are written by hand in `migrations.ts`, in an ordered array. Each has an id (`0001_initial_users` ... `0013_session_refresh_rotation`), a name and an `up` function. Drizzle's own migrator and `drizzle-kit` are not used.
+- Migrations are written by hand in `migrations.ts`, in an ordered array. Each has an id (`0001_initial_users` ... `0014_user_email_unique`), a name and an `up` function. Drizzle's own migrator and `drizzle-kit` are not used.
 - Applied ids are recorded in `_dsm_migrations` (`id`, `name`, `applied_at`).
 - `runMigrations` runs all pending migrations inside one `IMMEDIATE` transaction, so two processes that start together do not apply them twice.
 - The existing migrations are idempotent: they use `CREATE TABLE IF NOT EXISTS` and check `table_info` before `ALTER TABLE`. A new migration follows the same pattern, gets the next number, and updates `schema.ts` in the same change.
@@ -55,6 +55,7 @@ Seven application tables.
 
 ### Notes on columns
 
+- **`users.email`** is unique ignoring ASCII case and surrounding spaces: the unique index `idx_users_email_normalized` is on `lower(trim(email))` for rows where `email IS NOT NULL`, so any number of accounts may have no email. Migration `0014_user_email_unique` and `prepareIdentity` (at every start) create it only when no two accounts share an email; otherwise the start continues, the log names the usernames (never the emails), and the index is created at the first start after the data is fixed. No row is rewritten. Until the index exists, the profile route checks on write. To undo it, run `DROP INDEX IF EXISTS idx_users_email_normalized;`.
 - **`users.role`** is `root`, `admin` or `setup`. There is at most one `root`. A `setup` account exists only until the root account is created. An account whose password hash is `!` (`UNUSABLE_PASSWORD_HASH`) cannot sign in, because no password verifies against it.
 - **Timestamps** are integers. Most columns are in seconds (`mode: 'timestamp'`). Runtime state and config tables use milliseconds (`mode: 'timestamp_ms'`): `process_started_at`, `last_exit_at`, `pending_stop_at`, `acquired_at`, `expires_at` and the revision `created_at`.
 - **`servers`** holds the supervision state that must survive an Aegis restart: the tracked process (`process_pid`, `process_start_token`, `process_started_at`), the last exit (`last_exit_reason`, `last_exit_code`, `last_exit_signal`, `last_exit_at`), a delayed graceful stop (`pending_stop_at`, `pending_stop_requested_at`) and a requested restart (`restart_requested`). `ServerLifecycleService.reconcile()` reads them at boot.

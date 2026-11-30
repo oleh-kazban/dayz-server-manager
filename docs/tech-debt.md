@@ -757,6 +757,12 @@ The audit read the daemon's source (36 files, about 10,300 lines), ran its tests
 - **Recommendation:** export one helper from `libs/dayz-config`.
 - **Decision:** no.
 
+#### TD-SRV-018 · Usernames are case-sensitive and not unique ignoring case · Low
+
+- **Code:** `users.username` is `UNIQUE` as typed, and sign-in matches it exactly, so `Admin` and `admin` can be two accounts. Emails are matched ignoring case; usernames are not.
+- **Recommendation:** keep as is (house style, decision D11 in [sign-in protection](product/sign-in-protection.md)). Revisit only if a collision causes a real problem.
+- **Decision:** no.
+
 ## 4. Web app (`apps/web`)
 
 The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the structure and the main flows of the source (147 files, about 16,300 lines), and then drove the running app with Playwright against a scratch database: sign-in (wrong and right password), all 18 routes at 1440 and 390 px, creating and saving a server with good and bad input, the `serverDZ.cfg` editor and its unsaved-changes guard, a mod add with bad and good input and a double click, the profile password form, the Steam settings and diagnostics, the notification bell, the help modal, the theme, sign-out, and a run with the API server stopped. **Verified** means seen in the running app, **Code** means read from the source.
