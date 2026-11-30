@@ -46,33 +46,33 @@ The daemon does not serve the web app yet. In production, one process is meant t
 
 Routes live in `apps/server/src/routes/`, one file per area, each registered with a prefix. Every route except health, login and refresh requires a valid access token.
 
-| Method and path                                                                                                     | Purpose                                                                                                   |
-| :------------------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------- |
-| `GET /api/v1/health`                                                                                                | Liveness: `200 {status: ok}` or `503` when SQLite fails                                                   |
-| `POST /api/v1/auth/login`                                                                                           | Sign in (rate limited: 10 per minute)                                                                     |
-| `POST /api/v1/auth/refresh`                                                                                         | Exchange a refresh token for a new access token and a new refresh token (rate limited: 30 per minute)     |
-| `POST /api/v1/auth/logout`                                                                                          | End the current session: `204`, idempotent, open to every role                                            |
-| `GET /api/v1/auth/me`                                                                                               | The current operator                                                                                      |
-| `POST /api/v1/setup/root`                                                                                           | Create the root account from the setup session (rate limited: 10 per minute)                              |
-| `GET`, `PATCH /api/v1/profile`, `POST /api/v1/profile/change-password`                                              | Profile and password (also under `/api/v1/auth/profile`)                                                  |
-| `GET /api/v1/auth/sessions`, `DELETE .../:id`, `POST .../revoke-others`                                             | List and revoke sessions                                                                                  |
-| `GET`, `POST /api/v1/servers`, `GET`, `PATCH`, `DELETE .../:id`                                                     | List, create, read, update and delete servers                                                             |
-| `POST /api/v1/servers/:id/validate-paths`                                                                           | Check the server paths on disk                                                                            |
-| `POST /api/v1/servers/:id/start`, `stop`, `restart`, `stop/cancel`, `force-stop`                                    | Lifecycle commands                                                                                        |
-| `GET /api/v1/servers/:id/launch-command`                                                                            | The compiled launch command                                                                               |
-| `GET`, `POST`, `PUT /api/v1/servers/:id/config/server-dz`                                                           | Read and write `serverDZ.cfg`, and create it from a template (`bootstrap`, only when the file is missing) |
-| `POST .../config/server-dz/validate`                                                                                | Validate text without saving                                                                              |
-| `POST .../config/server-dz/lock`, `lock/heartbeat`, `lock/release`                                                  | The edit lock                                                                                             |
-| `GET .../config/server-dz/revisions`, `.../:revisionId`, `POST .../:revisionId/restore`                             | Revision history and restore                                                                              |
-| `POST /api/v1/servers/:id/config/battleye/sync`                                                                     | Regenerate the BattlEye RCON config                                                                       |
-| `GET /api/v1/servers/:id/mods`, `GET .../mods/export-preset`                                                        | List mods, export a launcher preset                                                                       |
-| `POST .../mods`, `mods/batch`, `mods/import`, `mods/check-updates`                                                  | Add, batch add, import and check updates                                                                  |
-| `PATCH`, `DELETE .../mods/:modId`, `PUT .../mods/reorder`                                                           | Edit, remove and reorder mods                                                                             |
-| `GET /api/v1/servers/:id/logs/:kind`, `.../logs/:kind/stream`                                                       | Tail of the log, and a live stream (`kind` is only `rpt`)                                                 |
-| `POST /api/v1/realtime/ticket`, `GET /api/v1/realtime/sse`                                                          | SSE ticket and the broadcast stream                                                                       |
-| `GET`, `PATCH /api/v1/settings/steam`                                                                               | Steam settings                                                                                            |
-| `POST /api/v1/settings/steam/session/login`, `session/clear`, `challenge/respond`, `challenge/abort`, `diagnostics` | SteamCMD session and diagnostics                                                                          |
-| `POST /api/v1/workshop/lookup`, `GET /api/v1/workshop/search`                                                       | Workshop lookup and search                                                                                |
+| Method and path                                                                                                     | Purpose                                                                                                          |
+| :------------------------------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/health`                                                                                                | Liveness: `200 {status: ok}` or `503` when SQLite fails                                                          |
+| `POST /api/v1/auth/login`                                                                                           | Sign in (rate limited: 10 per minute)                                                                            |
+| `POST /api/v1/auth/refresh`                                                                                         | Exchange a refresh token for a new access token and a new refresh token (rate limited: 30 per minute)            |
+| `POST /api/v1/auth/logout`                                                                                          | End the current session: `204`, idempotent, open to every role                                                   |
+| `GET /api/v1/auth/me`                                                                                               | The current operator                                                                                             |
+| `POST /api/v1/setup/root`                                                                                           | Create the root account from the setup session (rate limited: 10 per minute)                                     |
+| `GET`, `PATCH /api/v1/profile`, `POST /api/v1/profile/change-password`                                              | Profile and password (also under `/api/v1/auth/profile`; change-password is rate limited: 5 per minute per user) |
+| `GET /api/v1/auth/sessions`, `DELETE .../:id`, `POST .../revoke-others`                                             | List and revoke sessions                                                                                         |
+| `GET`, `POST /api/v1/servers`, `GET`, `PATCH`, `DELETE .../:id`                                                     | List, create, read, update and delete servers                                                                    |
+| `POST /api/v1/servers/:id/validate-paths`                                                                           | Check the server paths on disk                                                                                   |
+| `POST /api/v1/servers/:id/start`, `stop`, `restart`, `stop/cancel`, `force-stop`                                    | Lifecycle commands                                                                                               |
+| `GET /api/v1/servers/:id/launch-command`                                                                            | The compiled launch command                                                                                      |
+| `GET`, `POST`, `PUT /api/v1/servers/:id/config/server-dz`                                                           | Read and write `serverDZ.cfg`, and create it from a template (`bootstrap`, only when the file is missing)        |
+| `POST .../config/server-dz/validate`                                                                                | Validate text without saving                                                                                     |
+| `POST .../config/server-dz/lock`, `lock/heartbeat`, `lock/release`                                                  | The edit lock                                                                                                    |
+| `GET .../config/server-dz/revisions`, `.../:revisionId`, `POST .../:revisionId/restore`                             | Revision history and restore                                                                                     |
+| `POST /api/v1/servers/:id/config/battleye/sync`                                                                     | Regenerate the BattlEye RCON config                                                                              |
+| `GET /api/v1/servers/:id/mods`, `GET .../mods/export-preset`                                                        | List mods, export a launcher preset                                                                              |
+| `POST .../mods`, `mods/batch`, `mods/import`, `mods/check-updates`                                                  | Add, batch add, import and check updates                                                                         |
+| `PATCH`, `DELETE .../mods/:modId`, `PUT .../mods/reorder`                                                           | Edit, remove and reorder mods                                                                                    |
+| `GET /api/v1/servers/:id/logs/:kind`, `.../logs/:kind/stream`                                                       | Tail of the log, and a live stream (`kind` is only `rpt`)                                                        |
+| `POST /api/v1/realtime/ticket`, `GET /api/v1/realtime/sse`                                                          | SSE ticket and the broadcast stream                                                                              |
+| `GET`, `PATCH /api/v1/settings/steam`                                                                               | Steam settings                                                                                                   |
+| `POST /api/v1/settings/steam/session/login`, `session/clear`, `challenge/respond`, `challenge/abort`, `diagnostics` | SteamCMD session and diagnostics                                                                                 |
+| `POST /api/v1/workshop/lookup`, `GET /api/v1/workshop/search`                                                       | Workshop lookup and search                                                                                       |
 
 The request and response shapes are Zod schemas in `libs/api-contracts`, and the typed calls are in `libs/api-client`.
 
@@ -80,16 +80,26 @@ The request and response shapes are Zod schemas in `libs/api-contracts`, and the
 
 **Authorization.** The roles are `root`, `admin` and `setup`. `authenticate` (and `authenticateSse`) is the choke point: after it verifies the token it applies a default-deny, so only `root` and `admin` pass, and a `setup`, missing or unknown role gets `403 AUTH_FORBIDDEN_ADMIN_REQUIRED`. The only exception is the allowlist `ROLE_GATE_OPEN_ROUTES` (`GET /api/v1/auth/me`, `POST /api/v1/auth/logout` and `POST /api/v1/setup/root`). Routes that need the admin role add `requireAdmin` after `authenticate` in `onRequest`, so a denied caller gets 403 before the body is parsed. `requireRoot` (`AUTH_FORBIDDEN_ROOT_REQUIRED`) exists, but no route uses it yet.
 
+**Sign-in protection.** `POST /api/v1/auth/login` runs `checkLogin` (`services/identity/login-attempt.ts`), which is synchronous from the lookup to the counter update.
+
+- A login name with `@` matches the email ignoring ASCII case and surrounding spaces; an email held by two accounts matches nothing. A name without `@` matches the username exactly as typed (case-sensitive, not trimmed).
+- Every attempt that is not delayed runs exactly one scrypt derivation: an unknown name, an ambiguous email and a locked account are checked against a dummy hash (`verifyPasswordEqualWork`, derived once at start). All of them answer `401 AUTH_INVALID_CREDENTIALS` with the same body.
+- `LoginAttemptGuard` counts consecutive failures in memory. From the fifth failure the next attempt is refused for 1 s, then 2, 4, 8, 16 and 30 s. A refused attempt does no password work, even with the correct password, and neither counts nor extends the delay. A success clears the counter, and a counter with no failure for 15 minutes restarts. The table holds at most 10 000 entries and drops the entry of an unknown login name first, then the one closest to expiry.
+- A known account is counted under its id, so its username and email share one counter. An unknown or ambiguous login name is counted under a hash of the name: exactly as typed when it has no `@`, trimmed and lower-cased when it is an email.
+- The counters live in one process and a restart clears them. Two processes on one database are not supported. The per-IP limit of 10 per minute runs before the lookup.
+
+**Profile email and change-password.** `PATCH /api/v1/profile` stores an email trimmed and in lower case. In one immediate transaction it checks that no other account holds the same email (ignoring ASCII case and surrounding spaces) and answers `409 AUTH_EMAIL_TAKEN` with `fieldErrors.email` if one does; nothing is written then, not even the other fields of the request. An email that is the same as the stored one after normalization is neither rewritten nor rechecked. An empty string or `null` clears the email. `POST /api/v1/profile/change-password` allows 5 calls per user per minute, counting every call, on both profile paths together. The sixth answers `429 AUTH_RATE_LIMIT_EXCEEDED`. One limiter handler (`changePasswordLimit`, created in `app.ts`) serves both paths, so they share one budget.
+
 **First-time setup.** `POST /api/v1/setup/root` takes `{username, password, confirmPassword}` with the `Authorization` header of a `setup` session (the account from `setup-credentials.txt`, signed in through `/auth/login`). In one immediate transaction `createRoot` (`services/identity/create-root.ts`) checks that no root exists and that the caller is the unexpired `setup` account, deletes the setup account and a locked seeded `admin`, and inserts the `root` account. After the commit the route deletes the file and answers with the same body as login. If a database failure happens while the tokens are issued after the commit, the route answers `500`; the root account exists and the operator signs in normally. Refusals: `409 AUTH_SETUP_ALREADY_COMPLETE`, `401 AUTH_SETUP_SESSION_EXPIRED`, `401 AUTH_SESSION_INVALID` (caller gone), `409 AUTH_USERNAME_TAKEN` (with `fieldErrors.username`), `403 AUTH_FORBIDDEN_ADMIN_REQUIRED` for any role but `setup`, `400 VALIDATION_FAILED`. Login answers `401 AUTH_SETUP_SESSION_EXPIRED` for a setup account older than 60 minutes, and a setup session never outlives that time. The guards are in `app/role-guards.ts`; see TD-01 in the [register](../tech-debt.md).
 
 ## 4. Errors
 
 Every error response uses one envelope, built by `sendApiError` (`utils/api-error.ts`): the HTTP status, a phrase, an `errorCode`, a message, and optional `params` and `fieldErrors`.
 
-- The codes are the `apiErrorCodeSchema` enum in `libs/api-contracts/src/lib/error.contract.ts` (71 codes). The web app maps each code to a translated message in `apps/web/src/core/i18n`.
+- The codes are the `apiErrorCodeSchema` enum in `libs/api-contracts/src/lib/error.contract.ts` (73 codes). The web app maps each code to a translated message in `apps/web/src/core/i18n`.
 - `formatZodFieldErrors` converts a `ZodError` into `fieldErrors` keyed by field name.
 - An unexpected error is logged in full and answered with `500 INTERNAL_SERVER_ERROR` and a generic message, so internals never reach the client.
-- Rate limiting answers `429 AUTH_RATE_LIMIT_EXCEEDED`.
+- Rate limiting answers `429 AUTH_RATE_LIMIT_EXCEEDED`. A delayed sign-in answers `429 AUTH_TOO_MANY_ATTEMPTS` with `params.retryAfterSeconds` and a `Retry-After` header.
 - The client address is `request.ip`, for the rate limit and for the address stored with a session. Fastify's `trustProxy` comes from `TRUST_PROXY` (off by default; an address or CIDR list, or `true`), validated by `config/trust-proxy.ts` so a bad value stops the start. A session stores the address only when it is a valid IP address, otherwise `unknown`. No code reads `X-Forwarded-For` itself.
 - Expired session rows are deleted when the daemon starts (`prepareIdentity`) and whenever a sign-in creates a session (`issueSignIn`).
 
@@ -156,6 +166,6 @@ Each route and service has a spec next to it (`*.spec.ts`). Route tests build th
 
 - No static serving of the web app (see section 1).
 - The profile routes are registered twice, under `/api/v1/profile` and `/api/v1/auth/profile`.
-- Only login, refresh and the setup route are rate limited.
+- Only login, refresh, the setup route and change-password are rate limited.
 - The log routes support only the `rpt` kind. The ADM and script logs are planned items in the [backlog](../product/backlog.md).
 - The defaults `HOST=0.0.0.0` and `CORS_ORIGIN` for the dev servers are not production settings (see the open deployment question in the [overview](overview.md#open)).

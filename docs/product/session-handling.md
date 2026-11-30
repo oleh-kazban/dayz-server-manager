@@ -85,7 +85,7 @@ A session ends when the operator ends it, and it ends everywhere: in the browser
 ## 5. Out of scope
 
 - Scoping events to a user (D8).
-- Sign-in timing, per-account backoff, unique email and the change-password rate limit (package B).
+- Sign-in timing, per-account backoff, unique email and the change-password rate limit (see [Sign-in protection](sign-in-protection.md)).
 - Security response headers, the JSON parser and the log redaction list (package C).
 - A UI that lists why a session ended.
 - A success toast on sign-out (it navigates to the sign-in page) and a final "session ended" event on a closing stream. The web app signs out through the next rejected ticket request.
