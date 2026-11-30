@@ -15,7 +15,9 @@ export function ensureUserEmailIndex(sqlite: Database.Database): { conflicts: st
     )
     .all() as { names: string }[];
   if (rows.length > 0) {
-    return { conflicts: rows.map(row => row.names.split('\u001f').sort()) };
+    return {
+      conflicts: rows.map(row => row.names.split('\u001f').sort((a, b) => a.localeCompare(b))),
+    };
   }
   sqlite.exec(
     `CREATE UNIQUE INDEX IF NOT EXISTS ${USER_EMAIL_INDEX} ON users (lower(trim(email))) WHERE email IS NOT NULL`,
