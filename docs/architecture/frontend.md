@@ -83,6 +83,10 @@ A placeholder route renders `PlaceholderView`. The [feature map](../product/feat
 
 - **Active server.** The selected server lives in the `serverId` search parameter. `useActiveServer` loads the server list and picks, in order, the server named in the URL, the default server, or the first one. It then rewrites the URL so `serverId` is present on server routes and absent elsewhere. Changing the server goes through the unsaved-changes guard.
 - **Scopes.** `core/navigation` sorts every route into one of three scopes: `server` (pages that belong to the active server), `appliance` (`/settings/steam`, `/settings/app`, `/settings/operators`, `/audit`) and `user` (`/profile`). The header and the sidebar change with the scope.
+- **Tab title.** `AuthedLayout` calls `useDocumentTitle` with the breadcrumb label of the active route. The title is `<page> · <server name> · Aegis`, and the server name appears only on server-scope routes. The sign-in and setup pages set their own title.
+- **Unknown URLs.** The root route has a `notFoundComponent` (`RootNotFound`): signed-in users get the "Page not found" error page inside the shell, signed-out users are redirected to sign-in. `useActiveServer` leaves paths that match no route alone, so the address stays as typed.
+- **Error pages.** `ErrorPage` (`components/layout`) is the one full-page error layout: label, heading, sentence, actions, hint and an optional closed "Technical details" section. `NotFound` and `RootErrorFallback` use it. A route crash renders inline in the shell (`RouteErrorFallback`, the router default); an app-level crash renders full window.
+- **Background mark.** `BackgroundMark` (in `AppShell`) draws the faint Aegis mark behind every page.
 - **Breadcrumbs and menu.** `ROUTE_BREADCRUMBS` holds the label of each route. `SERVER_NAVIGATION_SECTIONS` builds the sidebar, and an item can name a feature flag.
 
 ## 6. API access and authentication

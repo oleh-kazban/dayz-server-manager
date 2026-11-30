@@ -781,24 +781,24 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 
 ### Findings
 
-#### TD-WEB-001 · An unknown URL shows a blank page · High
+#### TD-WEB-001 · An unknown URL shows a blank page (resolved) · High
 
 - **Verified:** opening `/no-such-page` renders nothing: no header, no menu, no message. The console warns that `notFoundComponent` is not configured.
 - **Code:** `router.tsx` sets an `errorComponent` and `defaultErrorComponent`, but no `notFoundComponent` or `defaultNotFoundComponent`.
 - **Recommendation:** a not-found page inside the shell (with a link to the dashboard) for signed-in users, and a redirect to sign-in for signed-out users.
-- **Decision:** no.
+- **Resolved (app shell fixes).** The root route has a `notFoundComponent`. A signed-in user sees the "Page not found" error page inside the shell, with a "Back to dashboard" button. A signed-out user goes to sign-in.
 
-#### TD-WEB-002 · Every page has the same browser tab title · Medium
+#### TD-WEB-002 · Every page has the same browser tab title (resolved) · Medium
 
 - **Verified:** all 18 routes show "Aegis Console — DayZ Server Manager". A tab, the history list and a screen reader cannot tell the pages apart (WCAG 2.4.2).
 - **Recommendation:** set the title from the route (`ROUTE_BREADCRUMBS` already holds the labels), for example "Mods · Audit Server · Aegis".
-- **Decision:** no.
+- **Resolved (app shell fixes).** `useDocumentTitle` sets `<page> · <server> · Aegis` from the breadcrumb label. Appliance and user pages omit the server name.
 
-#### TD-WEB-003 · Pages without a registered server have no heading · Medium
+#### TD-WEB-003 · Pages without a registered server have no heading (resolved) · Medium
 
 - **Verified:** `/settings/server`, `/mods` and `/maintenance` show "No DayZ Servers Registered" with no `h1` (the dashboard has one). The empty state is an `h3`, so the page has no top-level heading.
 - **Recommendation:** keep the page `h1` in the empty state, or let the empty state use `h1` through its `titleAs` prop.
-- **Decision:** no.
+- **Resolved (app shell fixes).** Each page renders its `h1` above the empty state, and the empty state title is an `h2`.
 
 #### TD-WEB-004 · A server can be registered with an install path that does not exist · Medium
 
@@ -820,12 +820,12 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Recommendation:** focus the dialog heading or the first field when it opens.
 - **Decision:** no.
 
-#### TD-WEB-007 · The header search box is not a control · Medium
+#### TD-WEB-007 · The header search box is not a control (resolved) · Medium
 
 - **Verified:** the "Search anything... ⌘K" box in the header is a `span` inside a `div`. It has no input, cannot be focused, and Ctrl+K does nothing.
 - **Impact:** it looks like search and keyboard shortcut hints promise it. The design system document lists global search as an open question.
 - **Recommendation:** remove it until search exists, or build it.
-- **Decision:** no.
+- **Resolved (app shell fixes).** The search box is removed. Global search returns as its own feature.
 
 #### TD-WEB-008 · Connection loss is shown as a raw message, and the state is invisible · Medium
 
@@ -845,11 +845,11 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Recommendation:** split each into a data hook, a form hook and presentational parts, as `server-config` already does (`useConfigEditSession`, `ServerConfigCard`).
 - **Decision:** no.
 
-#### TD-WEB-011 · Dashboard shows internals · Low
+#### TD-WEB-011 · Dashboard shows internals (resolved) · Low
 
 - **Verified:** the dashboard shows "Role: admin", the session user id (a UUID) and the backend uptime in raw form. It is the `Partial` dashboard in the feature map, and these two cards read like debug output.
 - **Recommendation:** replace them when the server overview (`DSM-00184`) is built, and until then remove the user id.
-- **Decision:** no.
+- **Resolved (app shell fixes).** The user id is removed and the uptime is a duration (`formatUptime`). The full redesign waits for `DSM-00184`.
 
 #### TD-WEB-012 · Small conventions · Low
 
@@ -862,6 +862,22 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Code (Sonar, 26 issues, about 2 h 10 min):** 23 calls start a promise and ignore it: 17 `queryClient.invalidateQueries(...)` in `onSuccess` handlers (`ModsView`, `AddModModal`, `EditModModal`, `ImportModsModal`, `profile.mutations`, `CreateServerModal`, `ServerSettingsView`, `SteamSettingsView`, `useSteamAuthChallenge`), 5 `navigate(...)` calls (`useActiveServer`, `ServerSettingsView`) and one `router.invalidate()` in `App.tsx`. All run after the action has already succeeded. Three more issues are accessibility rules: a `<label>` without text in `ImportModsModal.tsx`, a non-native interactive `<div>` in `libs/ui/src/input/Input.tsx`, and `tabIndex` on a non-interactive element in `libs/ui/src/log-viewer/LogViewer.tsx`.
 - **Recommendation:** mark the 23 calls with `void`, because a failed refetch already shows through the query state and awaiting would keep the mutation busy longer. Handle each accessibility finding by its own cause. Consider the ESLint rule `@typescript-eslint/no-floating-promises` with `void` allowed, so lint catches new cases.
 - **Decision:** no (the lint rule needs a yes).
+
+#### TD-WEB-014 · A failed data load shows no error toast · Medium
+
+- **Verified (product owner, 2026-12-01):** with the API stopped, navigating through the side menu fills the browser console with 502 errors (`/servers`, `/health`, `/realtime/ticket`), and the app shows no red toast. Pages show an empty or loading state, so the operator cannot tell a lost connection from an empty server list.
+- **Code:** `core/query/query-client.ts` has no global `QueryCache` error handler. Only mutations toast their errors. Queries report errors through their own state, and several views ignore it. This is the other half of TD-WEB-008 (which covers the message text and the header state).
+- **Impact:** breaks the user-feedback rule that every failure gives a red toast, for loads as well as saves.
+- **Recommendation:** one global handler for query errors: a single red toast per outage, not one per failed request (de-duplicated by cause, for example a stable toast id), with the readable message from TD-WEB-008. Background polling (health, realtime ticket) must not toast on every retry. Decide together with TD-WEB-008.
+- **Decision:** no.
+
+#### TD-WEB-015 · The side menu shows server pages when no server is available · Medium
+
+- **Verified (product owner, 2026-12-01):** the server selector shows "No server registered", and the menu still lists the server pages (Players, Mods, Maintenance, Server logs, Tactical map, Loot heatmap, Types workbench, Server settings, Discord webhooks). The operator cannot tell which server "Mods" or "Maintenance" refers to. The same screen appears when no server exists and when the server list could not be loaded, and the two cases look identical.
+- **Code:** `Sidebar.tsx` chooses the menu sections only by route scope (`getNavigationScope`). `activeServer` decides the link search parameter and nothing else. `ServerSelector.tsx` prints "No server registered" when `activeServer` is empty, including after a failed load.
+- **Impact:** the menu leads to pages that can only show an empty state, and the operator gets no hint what is wrong.
+- **Recommendation:** when there is no active server, show only what works without one (Dashboard, the appliance settings, the profile) and keep the server pages visible but disabled, or hide them, with one line that says why ("Register a server to use these pages" or "Could not load servers"). Separate the "none registered" and "could not load" texts in the selector. Needs a product decision on disabled versus hidden.
+- **Decision:** no.
 
 ## 5. Libraries (`libs/*` except `ui`)
 
