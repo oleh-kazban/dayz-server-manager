@@ -781,24 +781,24 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 
 ### Findings
 
-#### TD-WEB-001 · An unknown URL shows a blank page · High
+#### TD-WEB-001 · An unknown URL shows a blank page (resolved) · High
 
 - **Verified:** opening `/no-such-page` renders nothing: no header, no menu, no message. The console warns that `notFoundComponent` is not configured.
 - **Code:** `router.tsx` sets an `errorComponent` and `defaultErrorComponent`, but no `notFoundComponent` or `defaultNotFoundComponent`.
 - **Recommendation:** a not-found page inside the shell (with a link to the dashboard) for signed-in users, and a redirect to sign-in for signed-out users.
-- **Decision:** no.
+- **Resolved (app shell fixes).** The root route has a `notFoundComponent`. A signed-in user sees the "Page not found" error page inside the shell, with a "Back to dashboard" button. A signed-out user goes to sign-in.
 
-#### TD-WEB-002 · Every page has the same browser tab title · Medium
+#### TD-WEB-002 · Every page has the same browser tab title (resolved) · Medium
 
 - **Verified:** all 18 routes show "Aegis Console — DayZ Server Manager". A tab, the history list and a screen reader cannot tell the pages apart (WCAG 2.4.2).
 - **Recommendation:** set the title from the route (`ROUTE_BREADCRUMBS` already holds the labels), for example "Mods · Audit Server · Aegis".
-- **Decision:** no.
+- **Resolved (app shell fixes).** `useDocumentTitle` sets `<page> · <server> · Aegis` from the breadcrumb label. Appliance and user pages omit the server name.
 
-#### TD-WEB-003 · Pages without a registered server have no heading · Medium
+#### TD-WEB-003 · Pages without a registered server have no heading (resolved) · Medium
 
 - **Verified:** `/settings/server`, `/mods` and `/maintenance` show "No DayZ Servers Registered" with no `h1` (the dashboard has one). The empty state is an `h3`, so the page has no top-level heading.
 - **Recommendation:** keep the page `h1` in the empty state, or let the empty state use `h1` through its `titleAs` prop.
-- **Decision:** no.
+- **Resolved (app shell fixes).** Each page renders its `h1` above the empty state, and the empty state title is an `h2`.
 
 #### TD-WEB-004 · A server can be registered with an install path that does not exist · Medium
 
@@ -820,12 +820,12 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Recommendation:** focus the dialog heading or the first field when it opens.
 - **Decision:** no.
 
-#### TD-WEB-007 · The header search box is not a control · Medium
+#### TD-WEB-007 · The header search box is not a control (resolved) · Medium
 
 - **Verified:** the "Search anything... ⌘K" box in the header is a `span` inside a `div`. It has no input, cannot be focused, and Ctrl+K does nothing.
 - **Impact:** it looks like search and keyboard shortcut hints promise it. The design system document lists global search as an open question.
 - **Recommendation:** remove it until search exists, or build it.
-- **Decision:** no.
+- **Resolved (app shell fixes).** The search box is removed. Global search returns as its own feature.
 
 #### TD-WEB-008 · Connection loss is shown as a raw message, and the state is invisible · Medium
 
@@ -845,11 +845,11 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Recommendation:** split each into a data hook, a form hook and presentational parts, as `server-config` already does (`useConfigEditSession`, `ServerConfigCard`).
 - **Decision:** no.
 
-#### TD-WEB-011 · Dashboard shows internals · Low
+#### TD-WEB-011 · Dashboard shows internals (resolved) · Low
 
 - **Verified:** the dashboard shows "Role: admin", the session user id (a UUID) and the backend uptime in raw form. It is the `Partial` dashboard in the feature map, and these two cards read like debug output.
 - **Recommendation:** replace them when the server overview (`DSM-00184`) is built, and until then remove the user id.
-- **Decision:** no.
+- **Resolved (app shell fixes).** The user id is removed and the uptime is a duration (`formatUptime`). The full redesign waits for `DSM-00184`.
 
 #### TD-WEB-012 · Small conventions · Low
 
