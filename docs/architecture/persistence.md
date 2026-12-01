@@ -11,7 +11,7 @@ Aegis stores its own state in one SQLite file. Game files stay on disk in their 
 ## 1. Engine and connection
 
 - `better-sqlite3` with Drizzle ORM. The code lives in `libs/database` (`db.ts`, `schema.ts`, `migrations.ts`, `crypto.ts`).
-- The file is `manager-data/database/manager.sqlite`, relative to the working directory. `DATABASE_PATH` overrides it. `manager-data/` is runtime state: gitignored and never part of an update.
+- The file is `database/manager.sqlite` in the data folder `DSM_DATA_DIR` (default `manager-data` in the working directory, resolved once at start; the log prints the absolute path). The data folder is runtime state: gitignored and never part of an update.
 - `initDatabase` creates the folder, opens the file with a 5 s busy timeout and sets these pragmas:
 
 | Pragma         | Value    | Why                                          |

@@ -8,9 +8,9 @@
 
 ## Prerequisites
 
-- **Node.js:** the latest LTS (currently 26). The version is not pinned yet; pinning it in `engines` and `.nvmrc`, and aligning CI (Node 24) and the README (20 or 22), is a pending task.
+- **Node.js:** 26, the latest LTS. `.nvmrc` and `engines` in `package.json` pin it, and CI reads `.nvmrc`.
 - **pnpm:** the version in the `packageManager` field of `package.json`. Run `corepack enable` to use it.
-- **After a Node upgrade:** the native SQLite module is built for one Node version. If the server or the tests fail with `compiled against a different Node.js version` (`NODE_MODULE_VERSION`), run `pnpm rebuild better-sqlite3`.
+- **After a Node upgrade:** the native SQLite module is built for one Node version. If the server or the tests fail with `compiled against a different Node.js version` (`NODE_MODULE_VERSION`), run `pnpm rebuild better-sqlite3`. The daemon checks this at start: it prints one message that names the Node version and this command, and exits with code 1.
 
 ## Install and run
 
@@ -44,7 +44,7 @@ Copy `.env.example` to `.env.local`. The daemon validates its environment with Z
 | `CORS_ORIGIN`                      | `http://localhost:4200,http://127.0.0.1:4200` | Allowed browser origins, comma-separated                                                   |
 | `LOG_LEVEL`                        | `info`                                        | Pino level                                                                                 |
 | `SESSION_SECRET`                   | none                                          | Optional, at least 32 characters. Empty: Aegis keeps a key in `manager-data/.session.key`  |
-| `DATABASE_PATH`                    | `manager-data/database/manager.sqlite`        | SQLite file                                                                                |
+| `DSM_DATA_DIR`                     | `manager-data`                                | Folder for the database, keys, setup file and config backups. The log prints it at start   |
 | `TRUST_PROXY`                      | off                                           | Reverse proxy to trust: an address or CIDR list, or `true`. See "Behind a reverse proxy"   |
 | `DSM_SERVER_STARTUP_WINDOW_MS`     | `60000`                                       | How long a starting server may take before it counts as failed                             |
 | `DSM_SERVER_POLL_INTERVAL_MS`      | `5000`                                        | Liveness poll for supervised processes                                                     |
