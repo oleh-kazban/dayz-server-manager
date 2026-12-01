@@ -806,12 +806,13 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Code:** the create route checks the path text (no `..`, absolute) and reads defaults from the disk if it can, but does not require the folder to exist. The "Validate paths" button is separate and optional. `DSM-00123` says "register servers, validate paths".
 - **Decision (product owner):** creation is allowed with a warning when the install path does not exist or has no server executable. The warning toast and a status on the server tell the operator, so a server can be prepared before its files exist (the clean-install wizard `DSM-00146` needs that).
 
-#### TD-WEB-005 · The config card keeps a stale error after the path is fixed · Medium
+#### TD-WEB-005 · The config card keeps a stale error after the path is fixed (resolved) · Medium
 
 - **Verified:** after saving a corrected install path, the `serverDZ.cfg` card kept showing "Installation directory does not exist on the host" until the page was reloaded.
 - **Code:** the server save (`ServerSettingsView.tsx`, lines 525 to 579) updates only `serverQueryKeys.list()` and `.detail()`. The config query (`serverConfigQueryKeys.server(serverId)`) is not invalidated.
 - **Recommendation:** invalidate the config query when a path, port or name changes. A shared "server changed" helper would avoid missing one.
 - **Decision:** no.
+- **Resolved (data freshness and errors).** A saved server now reloads the list, the detail and every `serverDZ.cfg` query through one shared step (`invalidateServerChanged`), so the config card no longer keeps a stale error.
 
 #### TD-WEB-006 · Modals do not move focus into the dialog · Medium
 
@@ -827,17 +828,19 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Recommendation:** remove it until search exists, or build it.
 - **Resolved (app shell fixes).** The search box is removed. Global search returns as its own feature.
 
-#### TD-WEB-008 · Connection loss is shown as a raw message, and the state is invisible · Medium
+#### TD-WEB-008 · Connection loss is shown as a raw message, and the state is invisible (resolved) · Medium
 
 - **Verified:** with the API stopped, adding a mod showed the red toast "Failed to Add Local Mod: HTTP request failed with status 502" (the status comes from the dev proxy; production, on one origin, was not tested). The dialog stayed open with the typed values, and a retry worked when the server was back. Nothing on the page said the connection was lost, even though the app knows (`RealtimeProvider` tracks `connecting`, `open`, `reconnecting` and `closed`).
 - **Recommendation:** map network failures to a readable message ("Cannot reach the Aegis server"), and show the realtime state in the header when it is not `open`.
 - **Decision:** no.
+- **Resolved (data freshness and errors).** Network failures, timeouts and 502, 503 or 504 answers without an Aegis error code show "Connection problem" with a readable text. The header shows "Reconnecting…" or "Connection lost" after 2 seconds, and one green toast says "Connection restored".
 
-#### TD-WEB-009 · Error messages that do not match the cause · Low
+#### TD-WEB-009 · Error messages that do not match the cause (resolved) · Low
 
 - **Verified:** saving the Steam settings with a relative path shows the inline message "Path must be an absolute filesystem path." and the red toast "The provided storage path is invalid or contains forbidden traversal sequences." The toast text belongs to the error code `STORAGE_PATH_INVALID`, which covers several different problems.
 - **Recommendation:** use the specific server message as the toast description when the code is generic.
 - **Decision:** no.
+- **Resolved (data freshness and errors).** For the four path and storage codes the toast description is the server message, so the toast and the inline text agree. An `ApiError` with no message never shows "HTTP request failed".
 
 #### TD-WEB-010 · Very large view components · Medium
 
@@ -863,13 +866,14 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Recommendation:** mark the 23 calls with `void`, because a failed refetch already shows through the query state and awaiting would keep the mutation busy longer. Handle each accessibility finding by its own cause. Consider the ESLint rule `@typescript-eslint/no-floating-promises` with `void` allowed, so lint catches new cases.
 - **Decision:** no (the lint rule needs a yes).
 
-#### TD-WEB-014 · A failed data load shows no error toast · Medium
+#### TD-WEB-014 · A failed data load shows no error toast (resolved) · Medium
 
 - **Verified (product owner, 2026-12-01):** with the API stopped, navigating through the side menu fills the browser console with 502 errors (`/servers`, `/health`, `/realtime/ticket`), and the app shows no red toast. Pages show an empty or loading state, so the operator cannot tell a lost connection from an empty server list.
 - **Code:** `core/query/query-client.ts` has no global `QueryCache` error handler. Only mutations toast their errors. Queries report errors through their own state, and several views ignore it. This is the other half of TD-WEB-008 (which covers the message text and the header state).
 - **Impact:** breaks the user-feedback rule that every failure gives a red toast, for loads as well as saves.
 - **Recommendation:** one global handler for query errors: a single red toast per outage, not one per failed request (de-duplicated by cause, for example a stable toast id), with the readable message from TD-WEB-008. Background polling (health, realtime ticket) must not toast on every retry. Decide together with TD-WEB-008.
 - **Decision:** no.
+- **Resolved (data freshness and errors).** A global query error handler toasts failed loads: one toast per outage, one per distinct message per minute, none for 401, cancelled queries or queries that opt out with `meta.suppressErrorToast`.
 
 #### TD-WEB-015 · The side menu shows server pages when no server is available · Medium
 
@@ -877,6 +881,13 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Code:** `Sidebar.tsx` chooses the menu sections only by route scope (`getNavigationScope`). `activeServer` decides the link search parameter and nothing else. `ServerSelector.tsx` prints "No server registered" when `activeServer` is empty, including after a failed load.
 - **Impact:** the menu leads to pages that can only show an empty state, and the operator gets no hint what is wrong.
 - **Recommendation:** when there is no active server, show only what works without one (Dashboard, the appliance settings, the profile) and keep the server pages visible but disabled, or hide them, with one line that says why ("Register a server to use these pages" or "Could not load servers"). Separate the "none registered" and "could not load" texts in the selector. Needs a product decision on disabled versus hidden.
+- **Decision:** no.
+
+#### TD-WEB-016 · A response that fails schema validation shows its raw text · Low
+
+- **Code:** when a response does not match its Zod schema, `HttpClient` throws `ValidationError("Response schema validation failed")`. `resolveApiErrorMessage` falls through to its last branch and shows that text as the toast description.
+- **Impact:** the operator sees an internal phrase with no hint what to do. It points at a version mismatch between the web app and the server, or a proxy that rewrites answers.
+- **Recommendation:** map `ValidationError` to the same "unexpected response" text as an unreadable body, and keep the issues in the console for support.
 - **Decision:** no.
 
 ## 5. Libraries (`libs/*` except `ui`)
@@ -903,11 +914,12 @@ No library has `any`, non-null assertions or TODO comments. The only `eslint-dis
 - **Recommendation:** add a depth limit (an error diagnostic such as `NESTING_TOO_DEEP` at depth 32) or make the parser iterative, and catch parser failures in the editor.
 - **Decision:** no.
 
-#### TD-LIB-002 · The HTTP client has no timeout and does not wrap odd successful responses · Low
+#### TD-LIB-002 · The HTTP client has no timeout and does not wrap odd successful responses (resolved) · Low
 
 - **Code:** `HttpClient.request` calls `fetch` with no `AbortController`, so a request to a server that accepts the connection and never answers stays pending forever and the form's spinner never ends. A successful response with an empty or non-JSON body (a proxy page, a `204`) makes `response.json()` throw a plain `SyntaxError`, which is not an `ApiError` or a `ValidationError`, so the UI shows its generic fallback. `init.headers` is cast to a plain record, so a `Headers` object would be ignored.
 - **Recommendation:** a default timeout (with the caller able to override it) that fails as an `ApiError` with a readable message, and one place that turns every failure into `ApiError`.
 - **Decision:** no.
+- **Resolved (data freshness and errors).** Every request has a 30 s limit (60 s for workshop calls, 120 s for SteamCMD calls). Timeouts, network failures and unreadable successful bodies throw an `ApiError` with a `kind`. A `Headers` object or a list of pairs is merged like a plain object.
 
 #### TD-LIB-003 · The RCON client ignores server messages and sends no keep-alive · Low
 

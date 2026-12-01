@@ -33,7 +33,7 @@ This roadmap puts every finding of the first audit pass into one ordered list of
 | :-- | :----------------------------------------- | :-------------------------------------------------------------------------------------------------------------- | :--- | :--------- | :--- |
 | R1  | Security hardening                         | The private list (`.agents/security-notes.md`). The first item is the one the product owner named               | M    | none       | 0    |
 | R2  | App shell fixes                            | `TD-WEB-001`, `002`, `003`, `007`, `011`                                                                        | S    | none       | 1    |
-| R3  | Data freshness and error messages          | `TD-WEB-005`, `008`, `009`, `TD-LIB-002`                                                                        | M    | none       | 1    |
+| R3  | Data freshness and error messages          | `TD-WEB-005`, `008`, `009`, `014`, `TD-LIB-002`                                                                 | M    | none       | 1    |
 | R4  | Server registration and data location      | `TD-WEB-004`, `TD-SRV-001`, `002`, `008`, `013`, `TD-03`                                                        | M    | none       | 1    |
 | R5  | Accessibility fixes in components in use   | `TD-LIB-001`, `TD-UI-047`, `049`, `052`, `053`, `055`, `059`, `071` (package 1 of the UI kit plan)              | M    | none       | 1    |
 | R6  | Contracts and constants cleanup            | `TD-13`, `TD-12`, `TD-09`, `TD-10`, `TD-14`, `TD-LIB-004`, `TD-SRV-017`                                         | M    | none       | 2    |
@@ -62,7 +62,7 @@ Already done: `TD-04` (the README was rewritten), and `TD-UI-001` and `TD-UI-002
 
 - **R1 Security hardening.** Start-up defaults, sign-in and session handling, response headers, the Steam login handling. The list and the reasoning are in a private note, and the package description is written when the work starts.
 - **R2 App shell fixes.** A not-found page, one browser title per route, a heading on the empty states, removal of the header search box until search exists, and no raw internals on the dashboard.
-- **R3 Data freshness and error messages.** Invalidate the config query when a server changes, readable network errors, a connection indicator in the header, specific messages instead of generic ones, and a timeout in the HTTP client.
+- **R3 Data freshness and error messages.** Invalidate the config query when a server changes, readable network errors, a connection indicator in the header, specific messages instead of generic ones, and a timeout in the HTTP client. _Done:_ the global query error handler (`TD-WEB-014`) joined the package.
 - **R4 Server registration and data location.** A warning (not a refusal) when the install path is missing, one `DSM_DATA_DIR` setting for the database, the vault key and the backups, the Node version pinned with a clear error when the native module needs a rebuild, and an explicit step for syncing the config file into the database instead of a `GET` that writes.
 - **R5 Accessibility fixes in components in use.** The parser depth limit, a focusable read-only editor and diff, a focusable and correctly named table region, the column menu focus, tabs that scroll, the notification panel width, and pagination that wraps and keeps focus.
 - **R6 Contracts and constants cleanup.** One definition for each path rule, port default, password rule and timeout, and removal of the error codes nothing emits.
