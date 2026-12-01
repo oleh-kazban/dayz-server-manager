@@ -2,7 +2,7 @@
 
 Status: Approved.
 
-Scope: package R9 of the [fix roadmap](../engineering/fix-roadmap.md). Findings from the tech debt register: `TD-SRV-003`, `TD-SRV-004`, `TD-SRV-005`, `TD-SRV-009`, `TD-SRV-010`, `TD-SRV-011`, `TD-SRV-012`, `TD-SRV-014`, `TD-SRV-016`, `TD-LIB-006` and the date split of `TD-LIB-004`. `TD-SRV-006` and `TD-SRV-007` are already resolved. The daemon keeps its behavior; the code moves into services and shared helpers. The two exceptions are the password hash format (R-HASH) and the new log entries (R-LOG).
+Scope: package R9 of the [fix roadmap](../engineering/fix-roadmap.md). Findings from the tech debt register: `TD-SRV-003`, `TD-SRV-004`, `TD-SRV-005`, `TD-SRV-009`, `TD-SRV-010`, `TD-SRV-011`, `TD-SRV-012`, `TD-SRV-014`, `TD-SRV-016`, and the date split of `TD-LIB-004`. `TD-SRV-006` and `TD-SRV-007` are already resolved. The daemon keeps its behavior; the code moves into services and shared helpers. The two exceptions are the password hash format (R-HASH) and the new log entries (R-LOG).
 
 ## 1. Decisions
 
@@ -24,19 +24,19 @@ Scope: package R9 of the [fix roadmap](../engineering/fix-roadmap.md). Findings 
 
 ### Shared helpers (TD-SRV-004, TD-SRV-005)
 
-- R-HELP-1: One session helper decides whether a session is active and when its last activity is stored (the 60 second throttle). `app.ts` and the refresh route use it.
+- R-HELP-1: The session activity throttle (60 seconds) is defined once in `touchSession`. Verified: the register entry about a second copy in the refresh route is stale, so no code change is needed for it.
 - R-HELP-2: One SSE writer serves both `SseHub.subscribe` and `openEventStream`. The heartbeat and the `reply.hijack()` handling exist once. Event format and heartbeat interval do not change.
 - R-HELP-3: One helper parses a request part with a Zod schema or sends the standard validation error. The inline blocks that build the same error response are replaced with it. The error body does not change.
 - R-HELP-4: The central role check (`TD-01`) is already in place and is not touched.
 
 ### Hygiene (TD-SRV-009, TD-SRV-010, TD-SRV-011, TD-SRV-016)
 
-- R-CATCH-1: Each of the empty or swallowing `catch` blocks in the daemon either gets a one-line comment with the reason (a process that already exited, a best-effort cleanup) or logs the error at `debug`. No `catch` that hides a real failure remains.
-- R-CATCH-2: Synchronous file calls (`existsSync`, `statSync`, `readdirSync`, `statfsSync`) in request paths of the Steam runner and the Steam path service use the promise-based `fs` API. Results are unchanged.
+- R-CATCH-1: Each of the 31 swallowing `catch` blocks in the daemon either gets a one-line comment with the reason (a process that already exited, a best-effort cleanup) or logs the error at `debug`. No `catch` that hides a real failure remains.
+- R-CATCH-2: Synchronous file calls (`existsSync`, `statSync`, `readdirSync`, `statfsSync`) in request paths of the Steam runner and the Steam path service use the promise-based `fs` API (6 calls in the runner, 12 in the path service, and `steam-session-dir.ts`). Results are unchanged.
 - R-LOG-1: A failed sign-in (wrong password, unknown user) and a rate-limit hit write a `warn` log line with the user name as typed, the client address and the reason. The log never contains a password, a token or a hash.
 - R-LOG-2: The response to the client does not change and still does not say whether the user exists.
-- R-DEP-1: A `pnpm-workspace.yaml` override pins `fast-uri` to 3.1.9 or later, as is done for `undici`. `pnpm audit --prod` reports no advisory for it.
-- R-NNA-1: `@typescript-eslint/no-non-null-assertion` is an error in the lint configuration, and the seven existing uses are replaced with a check or a typed helper. This changes `eslint.config`, which is not `.agents/checks.json`.
+- R-DEP-1: A `pnpm-workspace.yaml` override with the selector `fast-uri@<3.1.9` set to 3.1.9, so newer copies are not downgraded. `pnpm audit --prod` reports no advisory for it.
+- R-NNA-1: `@typescript-eslint/no-non-null-assertion` is an error for production code (spec, test, fixture and story files are exempt), and the seven existing uses are replaced with a check or a typed helper. This changes `eslint.config`, which is not `.agents/checks.json`.
 
 ### Password hash (TD-SRV-012)
 
@@ -48,16 +48,10 @@ Scope: package R9 of the [fix roadmap](../engineering/fix-roadmap.md). Findings 
 
 ### Path inspector (TD-SRV-014)
 
-- R-FS-1: One builder creates a path status from a base and an issue. The 28 hand-written literals and the eight repeated early returns use it. The output for every existing input is identical.
+- R-FS-1: One builder creates a path status from a base and an issue. The 27 hand-written literals and the eight repeated early returns use it. The output for every existing input is identical.
 - R-FS-2: The permission problem gets its own code and message instead of `INSTALL_DIR_MISSING`. This is a contract change: the code is added to `libs/api-contracts` and to the web messages.
 - R-FS-3: `inspect()` takes the platform as an input instead of reading `process.platform`.
-- R-FS-4: The response says that the check writes and removes a probe file. A probe file left by an earlier crash (`.dsm_fs_probe_*.tmp`) is removed at the next check.
-
-### Process check (TD-LIB-006)
-
-- R-PROC-1: On Windows, the process identity is read once when a process is adopted. A later liveness check uses the pid and a cheap start-time source and does not start PowerShell.
-- R-PROC-2: A reused pid (a different process with the same pid) is still detected as not the same process.
-- R-PROC-3: Linux behavior does not change.
+- R-FS-4: The validate-paths response carries a required `writesProbeFile: true` field, and the path-check UI shows one line under the check button: "The check briefly writes and removes a small temporary file in the profile and BattlEye folders." A probe file left by an earlier crash (`.dsm_fs_probe_*.tmp`) is removed at the next check.
 
 ### Date split (TD-LIB-004)
 
@@ -73,6 +67,7 @@ Scope: package R9 of the [fix roadmap](../engineering/fix-roadmap.md). Findings 
 ## 3. Out of scope
 
 - Response schemas for every route, and Fastify schemas generated from the contracts (D1).
+- The Windows process check (`TD-LIB-006`): the poll only checks the pid, so the register entry is corrected and no code changes.
 - Config and Steam sign-in services that already exist.
 - Audit trail storage for failed sign-ins (R-LOG-1 writes the log only).
 
@@ -82,11 +77,10 @@ Scope: package R9 of the [fix roadmap](../engineering/fix-roadmap.md). Findings 
 2. Shared helpers: session helper, SSE writer, parse-or-send helper (R-HELP).
 3. Services: `ServerService`, `ModService`, `SteamSettingsService` (R-SVC), one commit each.
 4. Path inspector (R-FS).
-5. Process check (R-PROC).
-6. Password hash (R-HASH).
-7. Date split (R-DATE), after the services.
-8. Hygiene: catch blocks, async fs, sign-in log, `fast-uri`, non-null rule (R-CATCH, R-LOG, R-DEP, R-NNA).
-9. Register and docs (R-DOC).
+5. Password hash (R-HASH).
+6. Date split (R-DATE), after the services.
+7. Hygiene: catch blocks, async fs, sign-in log, `fast-uri`, non-null rule (R-CATCH, R-LOG, R-DEP, R-NNA).
+8. Register and docs (R-DOC).
 
 ## 5. Open points
 
