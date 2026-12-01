@@ -11,7 +11,7 @@ import type { ModService } from '../services/server/mod.service';
 import type { ServerService } from '../services/server/server.service';
 import type { ServerDzConfigService } from '../services/server/server-dz-config.service';
 import type { ServerLifecycleService } from '../services/server/server-lifecycle.service';
-
+import type { SteamSettingsService } from '../services/steam/steam-settings.service';
 declare module 'fastify' {
   interface FastifyInstance {
     authenticate: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
@@ -37,6 +37,7 @@ declare module 'fastify' {
     serverDzConfig: ServerDzConfigService;
     serverService: ServerService;
     modService: ModService;
+    steamSettingsService: SteamSettingsService;
   }
 }
 

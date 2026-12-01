@@ -43,6 +43,7 @@ import {
   type RconSessionFactory,
   ServerLifecycleService,
 } from '../services/server/server-lifecycle.service';
+import { SteamSettingsService } from '../services/steam/steam-settings.service';
 import { sendApiError } from '../utils/api-error';
 import { serializeRequest } from '../utils/log-redaction';
 
@@ -101,6 +102,10 @@ export function buildApp(options: BuildAppOptions): FastifyInstance {
     backupRootDir: paths.configBackups,
   });
   app.decorate('serverDzConfig', serverDzConfig);
+  app.decorate(
+    'steamSettingsService',
+    new SteamSettingsService({ db: dbInstance.db, hub: sseHub }),
+  );
   app.decorate('modService', new ModService({ db: dbInstance.db, sqlite: dbInstance.sqlite }));
   app.decorate(
     'serverService',
