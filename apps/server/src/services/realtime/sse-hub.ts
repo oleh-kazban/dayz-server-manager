@@ -1,7 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import crypto from 'node:crypto';
 
-import { SECURITY_HEADERS } from '../../app/security-headers';
+import { formatSseEvent, openSseResponse, SSE_HEARTBEAT_MS, SSE_PING } from './sse-writer';
 
 export interface SseClient {
   id: string;
@@ -21,7 +21,7 @@ export class SseHub {
   constructor() {
     this.heartbeatInterval = setInterval(() => {
       this.heartbeat();
-    }, 15_000);
+    }, SSE_HEARTBEAT_MS);
     this.heartbeatInterval.unref();
   }
 
@@ -53,36 +53,18 @@ export class SseHub {
   ): string {
     const clientId = crypto.randomUUID();
 
-    reply.raw.writeHead(200, {
-      'Content-Type': 'text/event-stream',
-      'Cache-Control': 'no-cache, no-transform',
-      Connection: 'keep-alive',
-      'X-Accel-Buffering': 'no',
-      ...SECURITY_HEADERS,
-    });
-
-    const write = (chunk: string) => {
-      if (!reply.raw.writableEnded && !reply.raw.destroyed) {
-        reply.raw.write(chunk);
-      }
-    };
+    const sse = openSseResponse(reply, `: connected client=${clientId}\n\n`);
 
     const client: SseClient = {
       id: clientId,
       userId: identity.userId,
       sid: identity.sid,
       reply,
-      write,
-      close: () => {
-        if (!reply.raw.writableEnded) {
-          reply.raw.end();
-        }
-      },
+      write: sse.write,
+      close: sse.end,
     };
 
     this.clients.set(clientId, client);
-
-    write(`: connected client=${clientId}\n\n`);
 
     const cleanup = () => {
       this.clients.delete(clientId);
@@ -99,7 +81,7 @@ export class SseHub {
   }
 
   public broadcast(event: string, data: unknown): void {
-    const payload = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+    const payload = formatSseEvent(event, data);
     for (const [id, client] of this.clients.entries()) {
       try {
         client.write(payload);
@@ -113,8 +95,7 @@ export class SseHub {
     const client = this.clients.get(clientId);
     if (!client) return false;
     try {
-      const payload = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
-      client.write(payload);
+      client.write(formatSseEvent(event, data));
       return true;
     } catch {
       this.clients.delete(clientId);
@@ -140,10 +121,9 @@ export class SseHub {
 
   public heartbeat(): void {
     this.closeEndedSessions();
-    const ping = ': ping\n\n';
     for (const [id, client] of this.clients.entries()) {
       try {
-        client.write(ping);
+        client.write(SSE_PING);
       } catch {
         this.clients.delete(id);
       }
