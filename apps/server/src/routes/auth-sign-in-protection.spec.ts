@@ -6,7 +6,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiErrorResponseSchema } from '@aegis/api-contracts';
 import { type DatabaseInstance, initDatabase, sessions, users } from '@aegis/database';
 
-import { DEFAULT_TEST_PASSWORD, dropEmailIndex, insertUser } from '../__fixtures__/users';
+import {
+  DEFAULT_TEST_PASSWORD,
+  dropEmailIndex,
+  insertUser,
+  legacyPasswordHash,
+} from '../__fixtures__/users';
 import { buildApp } from '../app/app';
 import { loadEnv } from '../config/env';
 import { LoginAttemptGuard } from '../services/identity/attempt-guard';
@@ -263,5 +268,71 @@ describe('Sign-in protection (AC-1, AC-2, AC-3, AC-7..AC-10)', () => {
       expect((await login('first', first.password)).statusCode).toBe(200);
       expect((await login('second', second.password)).statusCode).toBe(200);
     });
+  });
+});
+
+describe('Password hash upgrade on sign-in (R-HASH-2, R-HASH-3)', () => {
+  let app: FastifyInstance;
+  let dbInstance: DatabaseInstance;
+  let lines: string[];
+
+  beforeEach(async () => {
+    lines = [];
+    dbInstance = initDatabase({ dbPath: ':memory:' });
+    app = buildApp({
+      config: loadEnv({
+        SESSION_SECRET: 'test-session-secret-at-least-32-chars-long!',
+        LOG_LEVEL: 'info',
+      }),
+      db: dbInstance,
+      logStream: { write: line => lines.push(line) },
+    });
+    await app.ready();
+  });
+
+  afterEach(async () => {
+    await app.close();
+    dbInstance.close();
+  });
+
+  const login = (usernameOrEmail: string, password: string) =>
+    app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/login',
+      payload: { usernameOrEmail, password },
+    });
+  const storedHash = (id: string) =>
+    dbInstance.db.select().from(users).where(eq(users.id, id)).get()?.passwordHash;
+
+  it('signs in a legacy row and upgrades its hash', async () => {
+    const legacy = legacyPasswordHash(DEFAULT_TEST_PASSWORD);
+    const user = insertUser(dbInstance, { username: 'admin', passwordHash: legacy });
+
+    const res = await login('admin', DEFAULT_TEST_PASSWORD);
+
+    expect(res.statusCode).toBe(200);
+    expect(storedHash(user.id)).toMatch(/^scrypt\$16384\$8\$1\$[0-9a-f]{32}\$[0-9a-f]{128}$/);
+    expect((await login('admin', DEFAULT_TEST_PASSWORD)).statusCode).toBe(200);
+  });
+
+  it('signs in and logs a warning with only the user id when the hash write fails', async () => {
+    const legacy = legacyPasswordHash(DEFAULT_TEST_PASSWORD);
+    const user = insertUser(dbInstance, { username: 'admin', passwordHash: legacy });
+    dbInstance.sqlite.exec(
+      `CREATE TRIGGER block_hash_update BEFORE UPDATE OF password_hash ON users
+       BEGIN SELECT RAISE(ABORT, 'blocked'); END`,
+    );
+
+    const res = await login('admin', DEFAULT_TEST_PASSWORD);
+
+    expect(res.statusCode).toBe(200);
+    expect(storedHash(user.id)).toBe(legacy);
+    const text = lines.join('');
+    const warn = lines
+      .map(line => JSON.parse(line) as Record<string, unknown>)
+      .find(entry => entry.msg === 'Password hash upgrade failed');
+    expect(warn).toMatchObject({ userId: user.id });
+    expect(text).not.toContain(DEFAULT_TEST_PASSWORD);
+    expect(text).not.toContain(legacy);
   });
 });

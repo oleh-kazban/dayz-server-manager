@@ -3,12 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   type DatabaseInstance,
+  hashPassword,
   initDatabase,
   UNUSABLE_PASSWORD_HASH,
   users,
+  verifyPassword,
+  verifyPasswordEqualWork,
 } from '@aegis/database';
 
-import { dropEmailIndex, insertUser } from '../../__fixtures__/users';
+import { dropEmailIndex, insertUser, legacyPasswordHash } from '../../__fixtures__/users';
 
 import { LoginAttemptGuard } from './attempt-guard';
 import { checkLogin } from './login-attempt';
@@ -56,7 +59,7 @@ describe('checkLogin', () => {
       attempt('admin');
 
       expect(verify).toHaveBeenCalledTimes(1);
-      expect(verify).toHaveBeenCalledWith('wrong', expect.stringContaining(':'));
+      expect(verify).toHaveBeenCalledWith('wrong', expect.stringMatching(/^scrypt\$/));
     });
 
     it('verifies once for a known account with the right password', () => {
@@ -98,7 +101,7 @@ describe('checkLogin', () => {
       attempt(' Admin@DSM.local ');
 
       expect(verify).toHaveBeenCalledTimes(1);
-      expect(verify).toHaveBeenCalledWith('wrong', expect.stringContaining(':'));
+      expect(verify).toHaveBeenCalledWith('wrong', expect.stringMatching(/^scrypt\$/));
     });
   });
 
@@ -109,6 +112,7 @@ describe('checkLogin', () => {
       expect(attempt('admin', RIGHT)).toEqual({
         kind: 'ok',
         user: expect.objectContaining({ id: admin.id, username: 'admin' }),
+        rehash: 'none',
       });
     });
 
@@ -118,6 +122,7 @@ describe('checkLogin', () => {
       expect(attempt(' ADMIN@dsm.local ', RIGHT)).toEqual({
         kind: 'ok',
         user: expect.objectContaining({ id: admin.id }),
+        rehash: 'none',
       });
     });
 
@@ -153,6 +158,117 @@ describe('checkLogin', () => {
 
       expect(attempt('first', RIGHT)).toMatchObject({ kind: 'ok', user: { id: first.id } });
       expect(attempt('second', RIGHT)).toMatchObject({ kind: 'ok', user: { id: second.id } });
+    });
+  });
+
+  describe('password hash upgrade on sign-in (R-HASH-3)', () => {
+    const V1 = /^scrypt\$16384\$8\$1\$[0-9a-f]{32}\$[0-9a-f]{128}$/;
+    const storedHash = (id: string) =>
+      dbi.db.select().from(users).where(eq(users.id, id)).get()?.passwordHash;
+    // The real password check, not the stub: the hash column is what is under test.
+    const realAttempt = (
+      usernameOrEmail: string,
+      password: string,
+      rehash?: (password: string, storedHash: string) => string | null,
+    ) =>
+      checkLogin(
+        { db: dbi.db, guard, verify: verifyPasswordEqualWork, ...(rehash ? { rehash } : {}) },
+        { usernameOrEmail, password },
+      );
+    const legacyUser = () => {
+      const legacy = legacyPasswordHash(RIGHT);
+      const user = insertUser(dbi, { username: 'admin', passwordHash: legacy });
+      return { id: user.id, legacy };
+    };
+
+    it('rewrites a legacy hash to the new format after the right password', () => {
+      const { id, legacy } = legacyUser();
+
+      expect(realAttempt('admin', RIGHT)).toMatchObject({ kind: 'ok', rehash: 'done' });
+
+      const fresh = storedHash(id);
+      expect(fresh).not.toBe(legacy);
+      expect(fresh).toMatch(V1);
+      expect(verifyPassword(RIGHT, fresh ?? '')).toBe(true);
+    });
+
+    it('does not rewrite the hash on the second sign-in', () => {
+      const { id } = legacyUser();
+      realAttempt('admin', RIGHT);
+      const afterFirst = storedHash(id);
+
+      expect(realAttempt('admin', RIGHT)).toMatchObject({ kind: 'ok', rehash: 'none' });
+
+      expect(storedHash(id)).toBe(afterFirst);
+    });
+
+    it('does not rewrite a hash already in the new format', () => {
+      const user = insertUser(dbi, { username: 'admin', password: RIGHT });
+      const before = storedHash(user.id);
+
+      expect(realAttempt('admin', RIGHT)).toMatchObject({ rehash: 'none' });
+
+      expect(storedHash(user.id)).toBe(before);
+    });
+
+    it('leaves the hash unchanged after a wrong password', () => {
+      const { id, legacy } = legacyUser();
+
+      expect(realAttempt('admin', 'wrong')).toEqual({ kind: 'invalid' });
+
+      expect(storedHash(id)).toBe(legacy);
+    });
+
+    it('leaves every hash unchanged for an unknown user', () => {
+      const { id, legacy } = legacyUser();
+
+      expect(realAttempt('ghost', RIGHT)).toEqual({ kind: 'invalid' });
+
+      expect(storedHash(id)).toBe(legacy);
+    });
+
+    it('does not rehash during the delay, even with the right password', () => {
+      const { id, legacy } = legacyUser();
+      for (let i = 0; i < 5; i++) realAttempt('admin', 'wrong');
+      const rehash = vi.fn(() => 'scrypt$never');
+
+      expect(realAttempt('admin', RIGHT, rehash)).toMatchObject({ kind: 'delayed' });
+
+      expect(rehash).not.toHaveBeenCalled();
+      expect(storedHash(id)).toBe(legacy);
+    });
+
+    it('does not call rehash for a failed sign-in', () => {
+      legacyUser();
+      const rehash = vi.fn(() => 'scrypt$never');
+
+      realAttempt('admin', 'wrong', rehash);
+
+      expect(rehash).not.toHaveBeenCalled();
+    });
+
+    it('still signs in when the rehash throws, and keeps the old hash', () => {
+      const { id, legacy } = legacyUser();
+
+      const result = realAttempt('admin', RIGHT, () => {
+        throw new Error('disk full');
+      });
+
+      expect(result).toMatchObject({ kind: 'ok', user: { id }, rehash: 'failed' });
+      expect(storedHash(id)).toBe(legacy);
+    });
+
+    it('lets a concurrent password change win over the rehash', () => {
+      const { id } = legacyUser();
+      const changed = hashPassword('changed-meanwhile');
+
+      const result = realAttempt('admin', RIGHT, () => {
+        dbi.db.update(users).set({ passwordHash: changed }).where(eq(users.id, id)).run();
+        return hashPassword(RIGHT);
+      });
+
+      expect(result).toMatchObject({ kind: 'ok' });
+      expect(storedHash(id)).toBe(changed);
     });
   });
 

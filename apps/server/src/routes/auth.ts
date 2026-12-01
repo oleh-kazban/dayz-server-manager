@@ -87,6 +87,9 @@ export const registerAuthRoutes: FastifyPluginAsync = async fastify => {
       if (result.kind === 'invalid') {
         return sendApiError(reply, 401, 'AUTH_INVALID_CREDENTIALS', 'Invalid username or password');
       }
+      if (result.rehash === 'failed') {
+        request.log.warn({ userId: result.user.id }, 'Password hash upgrade failed');
+      }
       const { user } = result;
 
       const ctx = signInContext(request, Boolean(parsed.rememberMe));
