@@ -735,20 +735,21 @@ describe('Servers Routes (/api/v1/servers)', () => {
         .where(eq(servers.id, secondServerId))
         .run();
 
+      const updatedInstallPath = path.resolve(os.tmpdir(), 'dayz-server-updated');
       const response = await app.inject({
         method: 'PATCH',
         url: `/api/v1/servers/${secondServerId}`,
         headers: { authorization: `Bearer ${adminToken}` },
         payload: {
           gamePort: 2502,
-          installPath: 'C:\\DayZServerUpdated',
+          installPath: updatedInstallPath,
         },
       });
 
       expect(response.statusCode).toBe(200);
       const updated = response.json();
       expect(updated.gamePort).toBe(2502);
-      expect(updated.installPath).toBe('C:\\DayZServerUpdated');
+      expect(updated.installPath).toBe(updatedInstallPath);
 
       // Reset port, installPath, and status to stopped for subsequent tests
       dbInstance.db
@@ -1831,7 +1832,7 @@ describe('Servers Routes (/api/v1/servers)', () => {
 
     it('handles vault errors on create and patch', async () => {
       const payload = {
-        installPath: 'C:\\MissingInstall',
+        installPath: path.resolve(os.tmpdir(), 'dayz-missing-install'),
         gamePort: 2902,
         queryPort: 29016,
         rconPort: 2910,
@@ -1914,7 +1915,7 @@ describe('Servers Routes (/api/v1/servers)', () => {
       );
       const created = await create({
         name: 'Vanishing',
-        installPath: 'C:\\Nowhere',
+        installPath: path.resolve(os.tmpdir(), 'dayz-nowhere'),
         gamePort: 2892,
         queryPort: 28916,
         rconPort: 2890,
