@@ -97,6 +97,7 @@ The request and response shapes are Zod schemas in `libs/api-contracts`, and the
 Every error response uses one envelope, built by `sendApiError` (`utils/api-error.ts`): the HTTP status, a phrase, an `errorCode`, a message, and optional `params` and `fieldErrors`.
 
 - The codes are the `apiErrorCodeSchema` enum in `libs/api-contracts/src/lib/error.contract.ts` (75 codes). The web app maps each code to a translated message in `apps/web/src/core/i18n`.
+- Client-only conditions (timeout, network failure, unreadable body) are not server codes and never enter `apiErrorCodeSchema`. The codes `STORAGE_PATH_INVALID`, `STORAGE_PATH_NOT_WRITABLE`, `INVALID_STEAMCMD_PATH` and `INSUFFICIENT_STORAGE_SPACE` show the server message in the web toast.
 - `formatZodFieldErrors` converts a `ZodError` into `fieldErrors` keyed by field name.
 - An unexpected error is logged in full and answered with `500 INTERNAL_SERVER_ERROR` and a generic message, so internals never reach the client.
 - Rate limiting answers `429 AUTH_RATE_LIMIT_EXCEEDED`. A delayed sign-in answers `429 AUTH_TOO_MANY_ATTEMPTS` with `params.retryAfterSeconds` and a `Retry-After` header.

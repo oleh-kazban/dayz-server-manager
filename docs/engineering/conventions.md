@@ -66,9 +66,10 @@ Rules:
 
 - Never call `showToast.*` directly in feature code. Use `notifySuccess`, `notifyApiError` and `notifyInfo`: they translate API error codes into messages.
 - Toasts report the result of a request. The notification centre (the bell) is for background events, such as the result of a delayed task that no request is waiting for. Warning and info toasts are not in use yet. Today the three helpers also write every toast into the bell, which is a known deviation (TD-08 in the [register](../tech-debt.md)).
+- Queries toast through the global handler in `core/query`: do not toast a query error in a component. A query that shows its own error text sets `meta: { suppressErrorToast: true }`. A connection problem gives one toast per outage, whatever the flag says, and a user action that fails still gets its own red toast.
 - Never return early from `onError` after setting field errors. The toast is still required, because the field may not be on screen.
 - Every `mutate(...)` with an `onSuccess` also has an `onError`, on the mutation or at the call site.
-- Background reads never toast.
+- Background reads toast only through the global handler: once per outage, or once per message per minute.
 
 ## 7. Forms
 

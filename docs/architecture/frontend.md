@@ -38,21 +38,21 @@ Imports use the aliases `@aegis/web/core` and `@aegis/web/components`. A feature
 
 ## 3. Core modules
 
-| Module               | Purpose                                                                    |
-| :------------------- | :------------------------------------------------------------------------- |
-| `core/query`         | The query client (30 s stale time, one retry, no refetch on window focus)  |
-| `core/server`        | Server queries and keys, and `useActiveServer`                             |
-| `core/server-status` | Display helpers for the server status                                      |
-| `core/realtime`      | The SSE connection and the handlers that update the query cache            |
-| `core/forms`         | `useEditableForm`, form utilities, the unsaved-changes guard               |
-| `core/notifications` | `notifySuccess`, `notifyInfo`, `notifyApiError` and the notification store |
-| `core/i18n`          | i18next setup and the message catalog                                      |
-| `core/navigation`    | Route paths, scopes, breadcrumbs and the sidebar configuration             |
-| `core/features`      | Module feature flags                                                       |
-| `core/storage`       | Typed `localStorage` and `sessionStorage` drivers, validated with Zod      |
-| `core/layout`        | The layout store (mobile sidebar) and `useModalDialog`                     |
-| `core/markdown`      | A sanitized Markdown viewer, used by the help modal                        |
-| `core/config`        | The app version                                                            |
+| Module               | Purpose                                                                                                      |
+| :------------------- | :----------------------------------------------------------------------------------------------------------- |
+| `core/query`         | The query client (30 s stale time, one retry, no refetch on window focus) and the global query error handler |
+| `core/server`        | Server queries and keys, and `useActiveServer`                                                               |
+| `core/server-status` | Display helpers for the server status                                                                        |
+| `core/realtime`      | The SSE connection and the handlers that update the query cache                                              |
+| `core/forms`         | `useEditableForm`, form utilities, the unsaved-changes guard                                                 |
+| `core/notifications` | `notifySuccess`, `notifyInfo`, `notifyApiError` and the notification store                                   |
+| `core/i18n`          | i18next setup and the message catalog                                                                        |
+| `core/navigation`    | Route paths, scopes, breadcrumbs and the sidebar configuration                                               |
+| `core/features`      | Module feature flags                                                                                         |
+| `core/storage`       | Typed `localStorage` and `sessionStorage` drivers, validated with Zod                                        |
+| `core/layout`        | The layout store (mobile sidebar) and `useModalDialog`                                                       |
+| `core/markdown`      | A sanitized Markdown viewer, used by the help modal                                                          |
+| `core/config`        | The app version                                                                                              |
 
 ## 4. Routing
 
@@ -93,6 +93,8 @@ A placeholder route renders `PlaceholderView`. The [feature map](../product/feat
 
 **API client.** `libs/api-client` exposes `apiClient` with one module per API area. `HttpClient` sends requests to `VITE_API_URL` (empty means the same origin, through the Vite proxy in development) and parses every response with the Zod schema from `libs/api-contracts`. Failures throw `ApiError` (the error envelope) or `ValidationError` (a response that does not match its schema).
 
+Every request has a time limit: 30 s by default, 60 s for the workshop calls and 120 s for the SteamCMD calls (`timeoutMs` in the request options). `ApiError.kind` is `http`, `timeout`, `network` or `unexpected-response` (a successful answer with an empty or non-JSON body). `ApiError.method` records the request method. A timeout of a POST, PUT, PATCH or DELETE has `mayHaveSucceeded` (the server may still finish the work) and shows its own text ("No answer in time") instead of the connection text. `isConnectionProblem(error)` is true for a timeout of a read, a network failure and a 502, 503 or 504 answer without an Aegis error code. Headers given as a `Headers` object or a list of pairs are merged like a plain object.
+
 **Tokens.** After sign-in the access token goes to the client, and both tokens are stored in the browser: in `sessionStorage` by default, or in `localStorage` when the operator picks "remember me". The access token is read at module load, so the first queries after a reload are already authenticated.
 
 **Refresh.** When a request answers `401`, the client calls the refresh handler once (concurrent requests share the call), stores the new access token and repeats the request. If there is no refresh token or the refresh fails, the handler signs the user out. Sign-in and refresh requests are never retried.
@@ -103,6 +105,8 @@ A placeholder route renders `PlaceholderView`. The [feature map](../product/feat
 
 TanStack Query holds all server data. Each area has a `*.queries.ts` file with its keys and `queryOptions` (for example `core/server/server.queries.ts`, `features/mods/mods.queries.ts`). Mutations invalidate or update the cache, and realtime events write into it directly.
 
+**Query errors.** `core/query/query-error-handler.ts` is wired into the query cache and shows the red toast for a failed query. A connection problem gives one toast per outage (and at most one a minute when a single endpoint keeps failing): the gate in `core/notifications/connection-outage.ts` is set by `notifyApiError` and cleared when any request succeeds or the realtime connection is restored. Other errors toast once per distinct message per minute. A 401 and a cancelled query never toast. A query that shows its own error text opts out with `meta: { suppressErrorToast: true }`; this never hides a connection problem. After a save, `invalidateServerChanged` (`features/server-settings/server-cache.ts`) reloads the server list, detail and config queries.
+
 Zustand is used for three small client-only stores: the layout (mobile sidebar), the notification list, and the help modal (`useFaqStore`).
 
 ## 8. Realtime
@@ -112,6 +116,7 @@ Zustand is used for three small client-only stores: the layout (mobile sidebar),
 - **Ticket.** The browser asks `POST /realtime/ticket` and opens `GET /realtime/sse?ticket=...`. A ticket is single use, so every connection attempt gets a new one.
 - **Reconnect.** `RealtimeConnection` owns the reconnect: after a failure it waits 1 s, then doubles the wait up to 30 s. The connection state is `connecting`, `open`, `reconnecting` or `closed`.
 - **Handlers.** `server.status.changed`, `server.stop.failed` and `server.restart.failed` update the query cache (`server-status.realtime.ts` and the two others). Background events never show a toast.
+- **Restore and indicator.** On `reconnecting` to `open`, `applyRealtimeStateChange` clears the outage gate, shows one green "Connection restored" toast and refetches the active queries that are in error. `ConnectionStatus` in the header shows "Reconnecting…" or "Connection lost" once the state has lasted 2 seconds (`useConnectionIssue`), and nothing during the first connect.
 - **Second connection.** The Steam settings page opens its own `EventSource` through `useSteamAuthChallenge`, with its own ticket, for the `steam.auth.*` events (login status and the Steam Guard challenge). The two connections do not share a state.
 
 ## 9. Forms and feedback
