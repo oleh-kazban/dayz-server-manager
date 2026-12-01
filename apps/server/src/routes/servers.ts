@@ -60,7 +60,8 @@ import {
   decryptServerSecrets,
   resolveEncryptedServerSecrets,
 } from '../services/server/server-secrets';
-import { formatZodFieldErrors, sendApiError } from '../utils/api-error';
+import { sendApiError } from '../utils/api-error';
+import { parseOrSend } from '../utils/request-parse';
 
 const PORT_FIELD_KEYS = ['gamePort', 'queryPort', 'rconPort'] as const;
 
@@ -425,16 +426,10 @@ export function resolveServerByIdOrSendError(
   params: unknown,
   reply: FastifyReply,
 ): Server | null {
-  const paramResult = serverIdParamSchema.safeParse(params);
-  if (!paramResult.success) {
-    sendApiError(reply, 400, 'VALIDATION_FAILED', {
-      message: paramResult.error.issues[0].message,
-      fieldErrors: formatZodFieldErrors(paramResult.error),
-    });
-    return null;
-  }
+  const paramResult = parseOrSend(reply, serverIdParamSchema, params);
+  if (!paramResult) return null;
 
-  const { id } = paramResult.data;
+  const { id } = paramResult;
   const server = fastify.db.select().from(servers).where(eq(servers.id, id)).get();
 
   if (!server) {
@@ -501,15 +496,8 @@ export const registerServersRoutes: FastifyPluginAsync = async fastify => {
       onRequest: [fastify.authenticate, requireAdmin],
     },
     async (request, reply) => {
-      const parseResult = createServerSchema.safeParse(request.body);
-      if (!parseResult.success) {
-        return sendApiError(reply, 400, 'VALIDATION_FAILED', {
-          message: parseResult.error.issues[0].message,
-          fieldErrors: formatZodFieldErrors(parseResult.error),
-        });
-      }
-
-      const data = parseResult.data;
+      const data = parseOrSend(reply, createServerSchema, request.body);
+      if (!data) return;
       if (!isHostAbsolutePath(data.installPath.trim(), process.platform)) {
         return sendRelativeInstallPathError(reply);
       }
@@ -617,15 +605,8 @@ export const registerServersRoutes: FastifyPluginAsync = async fastify => {
       }
       const { id } = existing;
 
-      const parseResult = updateServerSchema.safeParse(request.body);
-      if (!parseResult.success) {
-        return sendApiError(reply, 400, 'VALIDATION_FAILED', {
-          message: parseResult.error.issues[0].message,
-          fieldErrors: formatZodFieldErrors(parseResult.error),
-        });
-      }
-
-      const data: UpdateServerDto = parseResult.data;
+      const data = parseOrSend(reply, updateServerSchema, request.body);
+      if (!data) return;
 
       if (data.installPath && !isHostAbsolutePath(data.installPath.trim(), process.platform)) {
         return sendRelativeInstallPathError(reply);
@@ -786,14 +767,9 @@ export const registerServersRoutes: FastifyPluginAsync = async fastify => {
 
       let overrides: ValidateServerPathsRequestDto = {};
       if (request.body !== undefined) {
-        const parseResult = validateServerPathsRequestSchema.safeParse(request.body);
-        if (!parseResult.success) {
-          return sendApiError(reply, 400, 'VALIDATION_FAILED', {
-            message: parseResult.error.issues[0].message,
-            fieldErrors: formatZodFieldErrors(parseResult.error),
-          });
-        }
-        overrides = parseResult.data;
+        const parsed = parseOrSend(reply, validateServerPathsRequestSchema, request.body);
+        if (!parsed) return;
+        overrides = parsed;
       }
 
       const result = serverFsInspectorService.inspect({

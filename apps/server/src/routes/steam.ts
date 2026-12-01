@@ -26,7 +26,8 @@ import {
   steamRunnerService,
   type SteamSessionStatusType,
 } from '../services/steam/steam-runner.service';
-import { formatZodFieldErrors, sendApiError } from '../utils/api-error';
+import { sendApiError } from '../utils/api-error';
+import { parseOrSend } from '../utils/request-parse';
 
 function toSafeIsoDate(date: Date): string {
   if (date.getFullYear() > 9999) {
@@ -288,15 +289,8 @@ export const registerSteamRoutes: FastifyPluginAsync = async fastify => {
       onRequest: [fastify.authenticate, requireAdmin],
     },
     async (request, reply) => {
-      const parseResult = updateSteamSettingsSchema.safeParse(request.body);
-      if (!parseResult.success) {
-        return sendApiError(reply, 400, 'VALIDATION_FAILED', {
-          message: parseResult.error.issues[0].message,
-          fieldErrors: formatZodFieldErrors(parseResult.error),
-        });
-      }
-
-      const data = parseResult.data;
+      const data = parseOrSend(reply, updateSteamSettingsSchema, request.body);
+      if (!data) return;
       const current = getOrCreateDefaultSettings(fastify);
 
       if (!validatePathPreconditions(data, reply)) {
@@ -447,15 +441,10 @@ export const registerSteamRoutes: FastifyPluginAsync = async fastify => {
       onRequest: [fastify.authenticate, requireAdmin],
     },
     async (request, reply) => {
-      const parseResult = steamChallengeResponseSchema.safeParse(request.body);
-      if (!parseResult.success) {
-        return sendApiError(reply, 400, 'VALIDATION_FAILED', {
-          message: parseResult.error.issues[0].message,
-          fieldErrors: formatZodFieldErrors(parseResult.error),
-        });
-      }
+      const parsed = parseOrSend(reply, steamChallengeResponseSchema, request.body);
+      if (!parsed) return;
 
-      const { challengeId, code } = parseResult.data;
+      const { challengeId, code } = parsed;
 
       try {
         steamRunnerService.submitChallengeOtp(challengeId, code);
@@ -479,15 +468,10 @@ export const registerSteamRoutes: FastifyPluginAsync = async fastify => {
       onRequest: [fastify.authenticate, requireAdmin],
     },
     async (request, reply) => {
-      const parseResult = steamChallengeAbortSchema.safeParse(request.body);
-      if (!parseResult.success) {
-        return sendApiError(reply, 400, 'VALIDATION_FAILED', {
-          message: parseResult.error.issues[0].message,
-          fieldErrors: formatZodFieldErrors(parseResult.error),
-        });
-      }
+      const parsed = parseOrSend(reply, steamChallengeAbortSchema, request.body);
+      if (!parsed) return;
 
-      const { challengeId } = parseResult.data;
+      const { challengeId } = parsed;
 
       try {
         steamRunnerService.abortChallenge(challengeId);

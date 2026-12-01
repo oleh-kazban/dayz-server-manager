@@ -16,7 +16,8 @@ import { rotateRefreshToken } from '../services/identity/refresh-rotation';
 import { revokeSessions } from '../services/identity/sessions';
 import { isSetupExpired } from '../services/identity/setup-account';
 import { issueSignIn, signInContext } from '../services/identity/sign-in';
-import { formatZodFieldErrors, sendApiError } from '../utils/api-error';
+import { sendApiError } from '../utils/api-error';
+import { parseOrSend } from '../utils/request-parse';
 
 export const registerAuthRoutes: FastifyPluginAsync = async fastify => {
   fastify.post(
@@ -62,15 +63,12 @@ export const registerAuthRoutes: FastifyPluginAsync = async fastify => {
       },
     },
     async (request, reply) => {
-      const parseResult = signInRequestSchema.safeParse(request.body);
-      if (!parseResult.success) {
-        return sendApiError(reply, 400, 'VALIDATION_FAILED', {
-          message: 'Invalid request payload',
-          fieldErrors: formatZodFieldErrors(parseResult.error),
-        });
-      }
+      const parsed = parseOrSend(reply, signInRequestSchema, request.body, {
+        message: 'Invalid request payload',
+      });
+      if (!parsed) return;
 
-      const { usernameOrEmail, password } = parseResult.data;
+      const { usernameOrEmail, password } = parsed;
       const result = checkLogin(
         { db: fastify.db, guard: fastify.loginGuard },
         {
@@ -91,7 +89,7 @@ export const registerAuthRoutes: FastifyPluginAsync = async fastify => {
       }
       const { user } = result;
 
-      const ctx = signInContext(request, Boolean(parseResult.data.rememberMe));
+      const ctx = signInContext(request, Boolean(parsed.rememberMe));
       if (user.role === 'setup' && isSetupExpired(user.createdAt, ctx.now)) {
         return sendApiError(
           reply,
@@ -144,15 +142,12 @@ export const registerAuthRoutes: FastifyPluginAsync = async fastify => {
       },
     },
     async (request, reply) => {
-      const parseResult = refreshRequestSchema.safeParse(request.body);
-      if (!parseResult.success) {
-        return sendApiError(reply, 400, 'VALIDATION_FAILED', {
-          message: 'Invalid request payload',
-          fieldErrors: formatZodFieldErrors(parseResult.error),
-        });
-      }
+      const parsed = parseOrSend(reply, refreshRequestSchema, request.body, {
+        message: 'Invalid request payload',
+      });
+      if (!parsed) return;
 
-      const { refreshToken } = parseResult.data;
+      const { refreshToken } = parsed;
 
       try {
         const payload = fastify.jwt.verify<{

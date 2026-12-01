@@ -19,7 +19,6 @@ import {
   type ModPresetItemDto,
   type ModSyncStatus,
   reorderServerModsSchema,
-  serverIdParamSchema,
   type ServerModDto,
   serverModSchema,
   type ServerModsListResponseDto,
@@ -36,7 +35,10 @@ import {
   steamWorkshopService,
   suggestModFolderName,
 } from '../services/steam/steam-workshop.service';
-import { formatZodFieldErrors, sendApiError } from '../utils/api-error';
+import { sendApiError } from '../utils/api-error';
+import { parseOrSend } from '../utils/request-parse';
+
+import { resolveServerByIdOrSendError } from './servers';
 
 export function computeModSyncStatus(
   mod: Pick<ServerMod, 'sourceType' | 'remoteUpdatedAt' | 'syncedWorkshopUpdatedAt'>,
@@ -115,51 +117,19 @@ export function listServerModRows(fastify: FastifyInstance, serverId: string): S
     .all();
 }
 
-function resolveServerOrSendError(
-  fastify: FastifyInstance,
-  params: unknown,
-  reply: FastifyReply,
-): Server | null {
-  const parsed = serverIdParamSchema.safeParse(params);
-  if (!parsed.success) {
-    sendApiError(reply, 400, 'VALIDATION_FAILED', {
-      message: parsed.error.issues[0].message,
-      fieldErrors: formatZodFieldErrors(parsed.error),
-    });
-    return null;
-  }
-
-  const server = fastify.db.select().from(servers).where(eq(servers.id, parsed.data.id)).get();
-  if (!server) {
-    sendApiError(reply, 404, 'SERVER_NOT_FOUND', {
-      message: `Server with ID '${parsed.data.id}' not found`,
-      params: { id: parsed.data.id },
-    });
-    return null;
-  }
-
-  return server;
-}
-
 function resolveServerAndModOrSendError(
   fastify: FastifyInstance,
   params: unknown,
   reply: FastifyReply,
 ): { server: Server; mod: ServerMod } | null {
-  const parsed = modIdParamSchema.safeParse(params);
-  if (!parsed.success) {
-    sendApiError(reply, 400, 'VALIDATION_FAILED', {
-      message: parsed.error.issues[0].message,
-      fieldErrors: formatZodFieldErrors(parsed.error),
-    });
-    return null;
-  }
+  const parsed = parseOrSend(reply, modIdParamSchema, params);
+  if (!parsed) return null;
 
-  const server = fastify.db.select().from(servers).where(eq(servers.id, parsed.data.id)).get();
+  const server = fastify.db.select().from(servers).where(eq(servers.id, parsed.id)).get();
   if (!server) {
     sendApiError(reply, 404, 'SERVER_NOT_FOUND', {
-      message: `Server with ID '${parsed.data.id}' not found`,
-      params: { id: parsed.data.id },
+      message: `Server with ID '${parsed.id}' not found`,
+      params: { id: parsed.id },
     });
     return null;
   }
@@ -167,13 +137,13 @@ function resolveServerAndModOrSendError(
   const mod = fastify.db
     .select()
     .from(serverMods)
-    .where(and(eq(serverMods.id, parsed.data.modId), eq(serverMods.serverId, parsed.data.id)))
+    .where(and(eq(serverMods.id, parsed.modId), eq(serverMods.serverId, parsed.id)))
     .get();
 
   if (!mod) {
     sendApiError(reply, 404, 'MOD_NOT_FOUND', {
-      message: `Mod with ID '${parsed.data.modId}' not found on server '${server.name}'`,
-      params: { modId: parsed.data.modId, serverId: server.id },
+      message: `Mod with ID '${parsed.modId}' not found on server '${server.name}'`,
+      params: { modId: parsed.modId, serverId: server.id },
     });
     return null;
   }
@@ -499,7 +469,7 @@ export const registerServerModsRoutes: FastifyPluginAsync = async fastify => {
     '/:id/mods',
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
-      const server = resolveServerOrSendError(fastify, request.params, reply);
+      const server = resolveServerByIdOrSendError(fastify, request.params, reply);
       if (!server) return;
 
       const rows = listServerModRows(fastify, server.id);
@@ -511,18 +481,13 @@ export const registerServerModsRoutes: FastifyPluginAsync = async fastify => {
     '/:id/mods/export-preset',
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
-      const server = resolveServerOrSendError(fastify, request.params, reply);
+      const server = resolveServerByIdOrSendError(fastify, request.params, reply);
       if (!server) return;
 
-      const parseResult = exportServerModsQuerySchema.safeParse(request.query);
-      if (!parseResult.success) {
-        return sendApiError(reply, 400, 'VALIDATION_FAILED', {
-          message: parseResult.error.issues[0].message,
-          fieldErrors: formatZodFieldErrors(parseResult.error),
-        });
-      }
+      const query = parseOrSend(reply, exportServerModsQuerySchema, request.query);
+      if (!query) return;
 
-      const { includeDisabled } = parseResult.data;
+      const { includeDisabled } = query;
       const allMods = listServerModRows(fastify, server.id);
 
       // Local mods (sourceType === 'local') are strictly omitted
@@ -561,18 +526,11 @@ export const registerServerModsRoutes: FastifyPluginAsync = async fastify => {
     '/:id/mods',
     { onRequest: [fastify.authenticate, requireAdmin] },
     async (request, reply) => {
-      const server = resolveServerOrSendError(fastify, request.params, reply);
+      const server = resolveServerByIdOrSendError(fastify, request.params, reply);
       if (!server || !guardServerConfigUnlocked(server, reply)) return;
 
-      const parseResult = addServerModSchema.safeParse(request.body);
-      if (!parseResult.success) {
-        return sendApiError(reply, 400, 'VALIDATION_FAILED', {
-          message: parseResult.error.issues[0].message,
-          fieldErrors: formatZodFieldErrors(parseResult.error),
-        });
-      }
-
-      const data = parseResult.data;
+      const data = parseOrSend(reply, addServerModSchema, request.body);
+      if (!data) return;
       const existingMods = listServerModRows(fastify, server.id);
 
       if (
@@ -649,18 +607,11 @@ export const registerServerModsRoutes: FastifyPluginAsync = async fastify => {
     '/:id/mods/batch',
     { onRequest: [fastify.authenticate, requireAdmin] },
     async (request, reply) => {
-      const server = resolveServerOrSendError(fastify, request.params, reply);
+      const server = resolveServerByIdOrSendError(fastify, request.params, reply);
       if (!server || !guardServerConfigUnlocked(server, reply)) return;
 
-      const parseResult = batchAddServerModsSchema.safeParse(request.body);
-      if (!parseResult.success) {
-        return sendApiError(reply, 400, 'VALIDATION_FAILED', {
-          message: parseResult.error.issues[0].message,
-          fieldErrors: formatZodFieldErrors(parseResult.error),
-        });
-      }
-
-      const data = parseResult.data;
+      const data = parseOrSend(reply, batchAddServerModsSchema, request.body);
+      if (!data) return;
       const runBatch = fastify.sqlite.transaction(() => {
         const existingMods = listServerModRows(fastify, server.id);
         const inputs: NewWorkshopModInput[] = data.mods.map(item => ({
@@ -695,18 +646,13 @@ export const registerServerModsRoutes: FastifyPluginAsync = async fastify => {
     '/:id/mods/import',
     { onRequest: [fastify.authenticate, requireAdmin] },
     async (request, reply) => {
-      const server = resolveServerOrSendError(fastify, request.params, reply);
+      const server = resolveServerByIdOrSendError(fastify, request.params, reply);
       if (!server || !guardServerConfigUnlocked(server, reply)) return;
 
-      const parseResult = importServerModsSchema.safeParse(request.body);
-      if (!parseResult.success) {
-        return sendApiError(reply, 400, 'VALIDATION_FAILED', {
-          message: parseResult.error.issues[0].message,
-          fieldErrors: formatZodFieldErrors(parseResult.error),
-        });
-      }
+      const parsed = parseOrSend(reply, importServerModsSchema, request.body);
+      if (!parsed) return;
 
-      const { preset, mode } = parseResult.data;
+      const { preset, mode } = parsed;
       const { presetItems, duplicateCount } = deduplicatePresetItems(preset);
       const hydratedItems = await hydratePresetItems(presetItems);
 
@@ -781,15 +727,8 @@ export const registerServerModsRoutes: FastifyPluginAsync = async fastify => {
       const { server, mod } = resolved;
       if (!guardServerConfigUnlocked(server, reply)) return;
 
-      const parseResult = updateServerModSchema.safeParse(request.body);
-      if (!parseResult.success) {
-        return sendApiError(reply, 400, 'VALIDATION_FAILED', {
-          message: parseResult.error.issues[0].message,
-          fieldErrors: formatZodFieldErrors(parseResult.error),
-        });
-      }
-
-      const data = parseResult.data;
+      const data = parseOrSend(reply, updateServerModSchema, request.body);
+      if (!data) return;
       const nextFolderName =
         data.folderName !== undefined ? data.folderName.trim() : mod.folderName;
 
@@ -884,18 +823,13 @@ export const registerServerModsRoutes: FastifyPluginAsync = async fastify => {
     '/:id/mods/reorder',
     { onRequest: [fastify.authenticate, requireAdmin] },
     async (request, reply) => {
-      const server = resolveServerOrSendError(fastify, request.params, reply);
+      const server = resolveServerByIdOrSendError(fastify, request.params, reply);
       if (!server || !guardServerConfigUnlocked(server, reply)) return;
 
-      const parseResult = reorderServerModsSchema.safeParse(request.body);
-      if (!parseResult.success) {
-        return sendApiError(reply, 400, 'VALIDATION_FAILED', {
-          message: parseResult.error.issues[0].message,
-          fieldErrors: formatZodFieldErrors(parseResult.error),
-        });
-      }
+      const parsed = parseOrSend(reply, reorderServerModsSchema, request.body);
+      if (!parsed) return;
 
-      const { modIds } = parseResult.data;
+      const { modIds } = parsed;
       const existingMods = listServerModRows(fastify, server.id);
       const existingIdSet = new Set(existingMods.map(m => m.id));
       const requestedIdSet = new Set(modIds);
@@ -933,7 +867,7 @@ export const registerServerModsRoutes: FastifyPluginAsync = async fastify => {
     '/:id/mods/check-updates',
     { onRequest: [fastify.authenticate, requireAdmin] },
     async (request, reply) => {
-      const server = resolveServerOrSendError(fastify, request.params, reply);
+      const server = resolveServerByIdOrSendError(fastify, request.params, reply);
       if (!server) return;
 
       const existingMods = listServerModRows(fastify, server.id);
