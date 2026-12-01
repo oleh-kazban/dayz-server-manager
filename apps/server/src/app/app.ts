@@ -36,6 +36,7 @@ import { findLiveSession, touchSession } from '../services/identity/sessions';
 import { sseHub } from '../services/realtime/sse-hub';
 import { SseTicketStore } from '../services/realtime/sse-ticket-store';
 import { ConfigEditLockService } from '../services/server/config-edit-lock.service';
+import { ModService } from '../services/server/mod.service';
 import { ServerService } from '../services/server/server.service';
 import { ServerDzConfigService } from '../services/server/server-dz-config.service';
 import {
@@ -100,6 +101,7 @@ export function buildApp(options: BuildAppOptions): FastifyInstance {
     backupRootDir: paths.configBackups,
   });
   app.decorate('serverDzConfig', serverDzConfig);
+  app.decorate('modService', new ModService({ db: dbInstance.db, sqlite: dbInstance.sqlite }));
   app.decorate(
     'serverService',
     new ServerService({

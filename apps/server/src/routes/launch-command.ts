@@ -6,7 +6,6 @@ import { requireAdmin } from '../app/role-guards';
 import { ConfigEditLockService } from '../services/server/config-edit-lock.service';
 import { buildLaunchCommandPreview } from '../services/server/launch-command.service';
 
-import { listServerModRows } from './server-mods';
 import { resolveServerByIdOrSendError } from './servers';
 
 export const registerLaunchCommandRoutes: FastifyPluginAsync = async fastify => {
@@ -27,7 +26,7 @@ export const registerLaunchCommandRoutes: FastifyPluginAsync = async fastify => 
         CONFIG_FILE_KIND.SERVER_DZ,
       );
       return reply.send({
-        ...buildLaunchCommandPreview(server, listServerModRows(fastify, id)),
+        ...buildLaunchCommandPreview(server, fastify.modService.list(id)),
         editLock: lock
           ? { holderName: lock.holderName, acquiredAt: lock.acquiredAt.toISOString() }
           : null,

@@ -7,6 +7,7 @@ import type { DataPaths } from '../config/data-dir';
 import type { LoginAttemptGuard } from '../services/identity/attempt-guard';
 import type { SseHub } from '../services/realtime/sse-hub';
 import type { SseTicketStore } from '../services/realtime/sse-ticket-store';
+import type { ModService } from '../services/server/mod.service';
 import type { ServerService } from '../services/server/server.service';
 import type { ServerDzConfigService } from '../services/server/server-dz-config.service';
 import type { ServerLifecycleService } from '../services/server/server-lifecycle.service';
@@ -35,6 +36,7 @@ declare module 'fastify' {
     dataPaths: DataPaths;
     serverDzConfig: ServerDzConfigService;
     serverService: ServerService;
+    modService: ModService;
   }
 }
 
