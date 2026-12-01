@@ -698,6 +698,7 @@ describe('ServerService', () => {
       expect(out).toBe(result);
       expect(inspect).toHaveBeenCalledWith({
         serverId: ID_A,
+        platform: process.platform,
         installPath: path.join(tempRoot, 'stored'),
         profilePath: 'profiles',
         missionPath: 'mpmissions/stored.map',
@@ -716,6 +717,7 @@ describe('ServerService', () => {
 
       expect(inspect).toHaveBeenCalledWith({
         serverId: ID_A,
+        platform: process.platform,
         installPath: path.join(tempRoot, 'draft'),
         profilePath: 'draftProfiles',
         missionPath: 'mpmissions/draft.map',

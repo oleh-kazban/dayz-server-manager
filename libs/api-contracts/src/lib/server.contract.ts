@@ -399,6 +399,7 @@ export const SERVER_FS_ISSUE_CODE_VALUES = [
   'PATH_PLATFORM_MISMATCH',
   'INSTALL_PATH_NOT_ABSOLUTE',
   'INSTALL_DIR_MISSING',
+  'INSTALL_DIR_NOT_READABLE',
   'INSTALL_PATH_NOT_DIRECTORY',
   'EXECUTABLE_MISSING',
   'EXECUTABLE_NOT_FILE',
@@ -470,6 +471,7 @@ export const validateServerPathsResponseSchema = z.object({
   valid: z.boolean(),
   platform: z.string().min(1),
   checkedAt: z.string().datetime(),
+  writesProbeFile: z.literal(true),
   paths: z.object({
     installPath: serverFsPathStatusSchema,
     profilePath: serverFsPathStatusSchema,

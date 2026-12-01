@@ -669,6 +669,7 @@ describe('Server Contracts (@aegis/api-contracts)', () => {
       valid: true,
       platform: 'win32',
       checkedAt: '2026-11-14T12:00:00.000Z',
+      writesProbeFile: true,
       paths: {
         installPath: {
           target: SERVER_FS_PATH_TARGET.INSTALL_PATH,
@@ -739,12 +740,13 @@ describe('Server Contracts (@aegis/api-contracts)', () => {
       ]);
       expect(SERVER_FS_CHECK_STATUS_VALUES).toEqual(['valid', 'warning', 'error', 'skipped']);
       expect(SERVER_FS_ISSUE_SEVERITY_VALUES).toEqual(['error', 'warning']);
-      expect(SERVER_FS_ISSUE_CODE_VALUES).toHaveLength(24);
+      expect(SERVER_FS_ISSUE_CODE_VALUES).toHaveLength(25);
       expect(SERVER_FS_ISSUE_CODE_VALUES).toEqual(
         expect.arrayContaining([
           'PROFILE_PATH_NOT_RELATIVE',
           'PROFILE_SYMLINK_ESCAPE',
           'MISSION_PATH_NOT_RELATIVE',
+          'INSTALL_DIR_NOT_READABLE',
         ]),
       );
 
@@ -828,6 +830,32 @@ describe('Server Contracts (@aegis/api-contracts)', () => {
           hasEconomyDb: false,
         }).success,
       ).toBe(true);
+    });
+
+    it('accepts INSTALL_DIR_NOT_READABLE as an issue code', () => {
+      expect(
+        serverFsDiagnosticIssueSchema.safeParse({
+          target: 'installPath',
+          severity: 'error',
+          code: 'INSTALL_DIR_NOT_READABLE',
+          message: 'Permission denied',
+          path: null,
+        }).success,
+      ).toBe(true);
+    });
+
+    it('rejects a response without writesProbeFile', () => {
+      expect(
+        validateServerPathsResponseSchema.safeParse({ ...validReport, writesProbeFile: undefined })
+          .success,
+      ).toBe(false);
+    });
+
+    it('rejects a response with writesProbeFile other than true', () => {
+      expect(
+        validateServerPathsResponseSchema.safeParse({ ...validReport, writesProbeFile: false })
+          .success,
+      ).toBe(false);
     });
 
     it('rejects malformed diagnostic response fields and unknown issue/status codes', () => {
