@@ -400,13 +400,14 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Recommendation:** one `useMenuKeyboard` hook for both, disabled options in both, and a key from a stable id.
 - **Decision:** no.
 
-#### TD-UI-047 · `NotificationMenu` · Medium
+#### TD-UI-047 · `NotificationMenu` (resolved) · Medium
 
 - **Verified:** at a 390 px viewport the panel is 384 px wide and spans 8 to 392 px, so it overflows the right edge (more on a 360 px phone). `usePopup` returns a `maxWidth`, but the panel ignores it and uses a fixed `w-96`.
 - **Verified:** the per-item dismiss button (22 × 22 px) has `opacity: 0` at rest and appears on hover or focus, so touch users never see it.
 - **Code:** the row content is written twice (button variant and `div` variant, about 35 duplicated lines). The empty state re-implements `EmptyState`. The panel is a `role="dialog"` popover that moves focus in but does not trap it. It hardcodes `text-[10px]`, `text-[11px]` and `max-h-84`. It has one consumer (`Header`).
 - **Recommendation:** apply `maxWidth` from `usePopup` with a `w-[min(24rem,100vw-1rem)]` style size, always show the dismiss control (or show it on touch), extract one row layout, and reuse `EmptyState`.
 - **Decision:** no.
+- **Resolved (accessibility fixes in components in use).** The panel width follows the viewport and the dismiss button is always visible. The duplicated row layout and the `EmptyState` reuse remain (R8).
 
 #### TD-UI-048 · `usePopup` · Medium
 
@@ -418,7 +419,7 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 
 > The next five findings cover `Table`, `TableColumnVisibility` and `TableBulkActions` (one consumer: `ModsView`). The drag-and-drop hook `useSortableList` is covered in TD-UI-075.
 
-#### TD-UI-049 · `Table` accessibility · High
+#### TD-UI-049 · `Table` accessibility (resolved) · High
 
 - **Verified:** the scroll region (`role="region"`) has no `tabindex`, though it carries focus styles. A keyboard user cannot scroll a table that is wider than its container.
 - **Verified:** `aria-selected` is set on three `<tr>` elements in a plain table. ARIA allows it on rows only in a `grid` or `treegrid`, so the selection is not announced.
@@ -426,6 +427,7 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Code:** when a consumer passes `aria-label` (`ModsView` does), the region and the `<table>` both receive it, so the name is read twice. `isClickable` rows only change the cursor: they have no keyboard access and no role.
 - **Recommendation:** make the region focusable (`tabIndex={0}`) and name only one element, put a `<button>` inside sortable headers (keep `aria-sort` on the `<th>`), show selection with a checkbox column instead of `aria-selected`, and open a clickable row from a link or button in its first cell.
 - **Decision:** no.
+- **Resolved (accessibility fixes in components in use).** The scroll region is focusable and named once, sortable headers contain a button and `aria-selected` is removed. A checkbox column and keyboard access for clickable rows are not built because no screen uses them.
 
 #### TD-UI-050 · `Table` API · Medium
 
@@ -442,20 +444,22 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Recommendation:** `TableEmpty` and `NotificationMenu` render `EmptyState` with a compact variant.
 - **Decision:** no.
 
-#### TD-UI-052 · `TableColumnVisibility` · Medium
+#### TD-UI-052 · `TableColumnVisibility` (resolved) · Medium
 
 - **Verified:** after the menu opens, focus stays on the trigger and does not move to the search field. The focus effect runs while the popup is still `visibility: hidden`, so `focus()` has no effect (`DatePicker` avoids this by waiting for the position).
 - **Verified:** the search field has no label. "Show all" and "Reset to default" are raw buttons of 48 × 16 px and 89 × 16 px (TD-UI-021) styled as links. They should use the `text` `Button` variant (TD-UI-007). The reorder handle is 22 × 22 px. At 390 px the panel fits (8 to 296 px).
 - **Code:** Escape is handled twice (the component and `usePopup`). `w-72`, `maxHeight ?? 400`, `text-[10px]` and `text-[11px]` are hardcoded. The panel is the second copy of "search inside a popup" (`TagSelect` has the first). A stale comment refers to an image, "Header matching Editor.png". The popup uses `animate-in` (TD-UI-034).
 - **Recommendation:** focus the field once the popup is positioned, use `Input` and `Button` inside the panel, and share the popup shell (TD-UI-029).
 - **Decision:** no.
+- **Resolved (accessibility fixes in components in use).** Focus moves to the search field when the menu opens (the popup is no longer `visibility: hidden` while it is placed) and the field has a name. The kit `Button`/`Input` swap remains (R8).
 
-#### TD-UI-053 · `TableBulkActions` · Low
+#### TD-UI-053 · `TableBulkActions` (resolved) · Low
 
 - **Verified (also in the product owner's screenshots):** the bar overflows and its items overlap. At 390 px "Bulk edit" and "Clear selection" overlap. In a wider container (about 470 px) "Clear selection" overlaps "Delete". The action group is `whitespace-nowrap` with `min-w-0` and the clear button is `shrink-0`, so nothing wraps or shrinks. The bar needs to wrap its actions (or scroll them) at any width.
 - **Code:** no consumer (keep: built in advance). The selected count is not in a live region, so a screen reader does not hear it change. The region name "Table bulk actions" and the "item(s) selected" plural are fixed English text. The clear button is a raw 36 px button (TD-UI-005, TD-UI-007), and `px-5` repeats the table's cell padding as a magic number.
 - **Recommendation:** make the count a polite live region, take the strings as props with defaults, and use the kit `Button`.
 - **Decision:** no.
+- **Resolved (accessibility fixes in components in use).** The bar wraps and the count is a polite live region. Strings as props and the kit `Button` remain (R13, R8).
 
 #### TD-UI-054 · `Table` on phones · Medium
 
@@ -465,11 +469,12 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 
 > The next four findings cover `Tabs` (`Tabs`, `TabList`, `TabTrigger`, `TabContent`). The app uses `Tabs` with the `items` prop in three places (`FaqModal`, `AddModModal`, `ImportModsModal`) and `TabContent` in two. `TabList` and `TabTrigger` are used only in stories.
 
-#### TD-UI-055 · Tab lists overflow on narrow screens · Medium
+#### TD-UI-055 · Tab lists overflow on narrow screens (resolved) · Medium
 
 - **Verified:** at 320 px wide, all three tested stories overflow. The underline list ends at 489 px (the page grows to 489 px wide), and the segmented lists end at 475 px and 405 px. The list has `overflow: visible`, so nothing scrolls or wraps. The measured lists are 362 to 432 px wide, so the four-tab segmented list also overflows a 390 px phone.
 - **Recommendation:** make the list horizontally scrollable (with the active tab scrolled into view and no visible scrollbar), as the product owner accepted for tables.
 - **Decision (product owner):** yes, a horizontally scrollable tab list with the active tab scrolled into view.
+- **Resolved (accessibility fixes in components in use).** The tab list scrolls horizontally and the active tab scrolls into view.
 
 #### TD-UI-056 · `Tabs` accessibility and keyboard order · Medium
 
@@ -493,12 +498,13 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 
 > The next four findings cover `CodeEditor` and `CodeDiffView` (CodeMirror 6), each used once in the app (`ServerConfigCard`, `ConfigRevisionsPanel`). This component is in good shape. **Verified** as correct: Tab leaves the editor (no keyboard trap), the content has `role="textbox"`, `aria-multiline="true"` and the label. **Code:** both are lazy-loaded in the app, every token the theme uses is defined, and the utilities and the language mode have their own tests.
 
-#### TD-UI-059 · Read-only editor and diff cannot be reached with the keyboard · High
+#### TD-UI-059 · Read-only editor and diff cannot be reached with the keyboard (resolved) · High
 
 - **Verified:** in `readOnly` mode the content has `contenteditable="false"` and no `tabindex`, and the scroller has `tabindex="-1"`. Pressing Tab skips the editor, although its content scrolls. A keyboard or screen-reader user cannot scroll or select the text. `ServerConfigCard` shows the config this way whenever the user is not editing.
 - **Verified:** the diff container (`role="group"`) has `tabindex="-1"`, and the diff content is read-only, so the same applies to `CodeDiffView`.
 - **Recommendation:** add `tabindex="0"` to the read-only content (through `EditorView.contentAttributes`) and to the diff panes, and keep the visible focus style.
 - **Decision:** no.
+- **Resolved (accessibility fixes in components in use).** The read-only editor and the diff panes take focus with Tab and show a focus ring.
 
 #### TD-UI-060 · The search panel and the theme do not follow the kit · Medium
 
@@ -583,13 +589,14 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Recommendation:** one `Loader` (or one `Spinner` primitive) used by `Button`, `Autosuggest`, `FaqModal`, `RootFallback` and `SteamDiagnosticsModal`, with a `currentColor` option, tokens for sizes, and a reduced-motion behavior (slower spin, or a non-moving indicator).
 - **Decision (product owner):** keep the `dots` and `pulse` variants.
 
-#### TD-UI-071 · `Pagination` · Medium
+#### TD-UI-071 · `Pagination` (resolved) · Medium
 
 - **Verified:** at 390 px the full footer story overflows: the last button ends at 880 px and the page becomes 880 px wide. The root is `flex` without `flex-wrap`. The one consumer (`AddModModal`) works around it with `className="flex-wrap gap-y-2"`.
 - **Verified:** a focused page button that becomes `disabled` drops focus to `body`. The consumer passes `disabled={searchMutation.isPending}`, so after a keyboard user presses a page button, every button is disabled while the search runs and focus is lost.
 - **Code:** nothing announces a page change (no live region and no focus move to the results). `role="navigation"` is redundant on `<nav>`. The buttons are raw `<button>` elements with a 2 px ring without offset (TD-UI-005, TD-UI-020). The strings ("Showing ... items", "Rows per page:", "Go to next page", "Page 3") are fixed English (see TD-UI-072). The select width `w-20` is hardcoded, and a `pageSize` that is not in `pageSizeOptions` shows an empty select. The ellipsis is the text "..." instead of one character or icon. `getPaginationItems` has no test of its own and is covered only through the component test.
 - **Recommendation:** wrap by default and stack the counter above the buttons on narrow screens, keep focus (use `aria-disabled` while loading, as the pending state is short), announce "Page 3 of 10" in a polite status, and add a unit test for `getPaginationItems`.
 - **Decision (product owner):** use `aria-disabled` while loading so keyboard focus stays on the button.
+- **Resolved (accessibility fixes in components in use).** The footer wraps, page buttons use `aria-disabled` while loading so focus stays, and a polite status announces the page. Strings as props remain (R13).
 
 #### TD-UI-072 · Kit strings are fixed English · Medium
 
@@ -908,12 +915,13 @@ No library has `any`, non-null assertions or TODO comments. The only `eslint-dis
 
 ### Findings
 
-#### TD-LIB-001 · The `serverDZ.cfg` parser overflows the stack on deeply nested classes · Medium
+#### TD-LIB-001 · The `serverDZ.cfg` parser overflows the stack on deeply nested classes (resolved) · Medium
 
 - **Verified:** `analyzeServerConfig` throws `RangeError: Maximum call stack size exceeded` for about 2,500 nested `class a {` blocks (25 KB). The config limit is 64 KiB, which allows about 6,500 levels. Other adversarial inputs (a 1 MB string, an unterminated comment, 60,000 assignments, 20,000 nested array braces) took between 2 and 150 ms and did not fail.
 - **Code, not tried in the browser:** the web editor runs the same function while the operator types (`useMemo` in `ServerConfigCard`), so pasting such content would throw during render and reach the error boundary. On the server, `validate` and `save` call it without a guard, so the request ends as a 500. Real DayZ files nest three levels at most.
 - **Recommendation:** add a depth limit (an error diagnostic such as `NESTING_TOO_DEEP` at depth 32) or make the parser iterative, and catch parser failures in the editor.
 - **Decision:** no.
+- **Resolved (accessibility fixes in components in use).** The parser handles classes with an explicit stack, so any nesting depth within the size limit parses without an error.
 
 #### TD-LIB-002 · The HTTP client has no timeout and does not wrap odd successful responses (resolved) · Low
 
