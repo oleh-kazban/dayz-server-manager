@@ -110,6 +110,17 @@ Left as is, with the reason (the lint rule that rejects new ones is R14):
 - **Controls are 36 px high** (`h-9`). The kit has no `size` prop. A control that wraps an input exposes `containerClassName`.
 - Prefer a fine border plus a soft shadow over a heavy shadow alone. Elevation signals hierarchy or interaction, so not every card gets a different shadow.
 
+### Shared blocks
+
+Build new controls and popups from these blocks, not from copies of their markup.
+
+- **`FormField`** is the shell of every form control: outer wrapper (`containerClassName`), label (`text-form-label`, required asterisk hidden from assistive tech), and one message line below the control. The error (`role="alert"`, id `{id}-error`) replaces the hint (id `{id}-hint`). The control renders itself as a child and lists the message ids in `aria-describedby` through `getFieldDescribedBy`.
+- **`controlSurfaceClasses({ error, disabled, focusWithin })`** gives a bordered control its surface, border color, focus ring and disabled state. Use `focusWithin` when the ring belongs to a wrapper around an inner input.
+- **`PopupSurface`** is the floating panel of every dropdown, picker and menu: fixed position, `--z-popup`, `--shadow-dropdown`, `rounded-xl`, one border and surface color, and the `animate-popup-enter` motion. The caller sets position and size through `style` and `className`, and renders it in a portal.
+- **`OptionRow`** is the row of every list popup (`role="option"`). One highlight style (`--color-surface-subtle`), one selected style (primary tint), one disabled style. Render it as `li`, `div` or `button` through `as`.
+- **`useMergedRef(...refs)`** merges a forwarded ref with internal refs into one callback ref. Never write `'current' in ref` by hand.
+- The outer wrapper class is `containerClassName` on every control. `className` styles the control itself. There is no `customClassName`.
+
 ## 6. Layout
 
 The application is desktop-first and also works on a phone.
