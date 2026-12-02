@@ -149,13 +149,14 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Decision:** yes.
 - **Resolved (UI foundations, part A).** Segmented `Tabs` are `h-9`.
 
-#### TD-UI-013 · `customClassName` duplicates `containerClassName` · Medium
+#### TD-UI-013 · `customClassName` duplicates `containerClassName` (resolved) · Medium
 
 - **Where:** `Input`, `PasswordInput`, `Select`, `Toggle`, `Autosuggest`, `Checkbox`, `DatePicker` and `FileUploader` declare both props, and `Loader` has only `customClassName`. `Select` labels it a "legacy container className alias".
 - **Evidence:** `Input.tsx` resolves `containerClassName || customClassName`. No code outside the kit passes `customClassName`. The standard (`containerClassName` on the outermost wrapper) is the documented one.
 - **Impact:** two names for one hook, with an unclear winner. It breaks the consistency pillar.
 - **Recommendation:** remove `customClassName` everywhere and give `Loader` a `className`. Check each remaining control against the same rule.
 - **Decision:** no (it follows the existing standard).
+- **Resolved (UI foundations, part C).** `customClassName` is removed from every component. `containerClassName` is the outer wrapper name on the form controls, and `Loader`, `Tag`, `StatusTag`, `ProgressBar`, the toast and both floating menus take `className`.
 
 #### TD-UI-014 · Arbitrary font sizes across the kit (resolved) · Medium
 
@@ -187,17 +188,19 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Recommendation:** derive the props from `InputProps`, and remove `showToggle` (the toggle is the point of the component).
 - **Decision:** no.
 
-#### TD-UI-017 · `Input` small cleanups · Low
+#### TD-UI-017 · `Input` small cleanups (resolved) · Low
 
 - **Evidence:** the input sets both `disabled` and `aria-disabled`, and renders `aria-disabled="false"` when enabled. The ref merge uses a type assertion. The Storybook story text cites a section of the old specification ("§2.2.1") that no longer exists.
 - **Recommendation:** drop `aria-disabled`, simplify the ref handling, and remove the reference.
 - **Decision:** no.
+- **Resolved (UI foundations, part C).** `Input` no longer sets `aria-disabled`, merges refs through `useMergedRef`, and the story title has no section reference.
 
-#### TD-UI-019 · Ref-merge code is copied into 10 components · Medium
+#### TD-UI-019 · Ref-merge code is copied into 10 components (resolved) · Medium
 
 - **Evidence:** the same "assign a function or object ref" block (`'current' in ref`, often with a type assertion) appears in `DatePicker`, `Input`, `DotsFloatingMenu`, `FloatingMenu`, `NotificationMenu`, `Select` (as `assignRef`), `TableColumnVisibility`, `Tabs`, `TagInput` and `TagSelect`. `Checkbox` has a variant of it.
 - **Recommendation:** one tested `useMergedRef` helper in `libs/ui/src/hooks`, used everywhere.
 - **Decision:** no.
+- **Resolved (UI foundations, part C).** `useMergedRef` replaces all copies, including the `Checkbox` variant and the `Tabs` tab registry.
 
 #### TD-UI-020 · Focus indicators differ across components (resolved) · Medium
 
@@ -254,18 +257,20 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 
 > The next six findings come from reading the source of `Autosuggest`, `DatePicker`, `TagInput` and `TagSelect`, then checking the doubtful ones in a Storybook build with Playwright. **Verified** marks a behavior seen in the browser, **Code** a fact read from the source, and **Not verified** an item no story could show.
 
-#### TD-UI-028 · Each form control re-implements the field shell · Medium
+#### TD-UI-028 · Each form control re-implements the field shell (resolved) · Medium
 
 - **Evidence:** the label block, the error paragraph (`text-[11px] ... leading-tight`), the `containerClassName || customClassName` resolution, the border classes for the error state and the ref merge are copied into `Input`, `Select`, `Autosuggest`, `DatePicker`, `TagInput` and `TagSelect`. `TagInput` and `TagSelect` each define their own `getContainerBorderClasses` or `getTriggerBorderClasses`. `Autosuggest` has a fixed search icon and no `leftIcon`, while `Input` has one.
 - **Impact:** every design decision (TD-UI-020, TD-UI-022, TD-UI-014) must be applied six times, and the copies already drift.
 - **Recommendation:** one `FormField` wrapper for label, hint and error, one shared control-surface class helper (border, ring, disabled state), and `useMergedRef` (TD-UI-019). This is the structural fix behind most form-related findings.
 - **Decision:** no.
+- **Resolved (UI foundations, part C).** `FormField` and `controlSurfaceClasses` serve `Input`, `Select`, `Autosuggest`, `DatePicker`, `TagInput`, `TagSelect`, `Checkbox`, `Toggle` and `FileUploader`. `Checkbox` and `Toggle` use the shell for the wrapper and the error only, and `FileUploader` keeps its own helper line (`{id}-helper`, locked by its tests) and its label link guard. The `FileUploader` error no longer has its alert icon.
 
-#### TD-UI-029 · Popup surfaces and option rows differ between controls · Medium
+#### TD-UI-029 · Popup surfaces and option rows differ between controls (resolved) · Medium
 
 - **Evidence:** the dropdown surface is written out in `Select`, `Autosuggest`, `DatePicker`, `TagInput` and `TagSelect`. `Autosuggest` and `DatePicker` use `shadow-[var(--shadow-card)]`, the other three use `shadow-lg`, and a `--shadow-dropdown` token exists. `TagInput` and `TagSelect` animate in (`animate-in fade-in zoom-in-95`), the others do not. `z-50` is a class in some and an inline `zIndex: 50` in others. Option rows are copied four times (`Select`, `Autosuggest`, `TagInput`, `TagSelect`) with different highlight colors: `Autosuggest` highlights in the primary tint, `TagInput` in the subtle surface. `TagSelect` hardcodes a minimum width of 220 px.
 - **Recommendation:** a shared `PopupSurface` and `OptionRow` (or tokens plus one class helper) with one shadow, one radius, one motion and one z-index token (TD-UI-018).
 - **Decision:** no.
+- **Resolved (UI foundations, part C).** `PopupSurface` serves every popup (`Select`, `Autosuggest`, `DatePicker`, `TagInput`, `TagSelect`, `FloatingMenu`, `DotsFloatingMenu`, `NotificationMenu`, `TableColumnVisibility`). `OptionRow` serves `Select`, `Autosuggest`, `TagInput` and `TagSelect`; the menus keep their own row buttons. The highlight is the subtle surface everywhere. The `TagSelect` minimum width of 220 px stays (R12).
 
 #### TD-UI-030 · `TagSelect` accessibility and keyboard · High
 
