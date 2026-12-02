@@ -333,13 +333,13 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Decision:** no.
 - **Resolved (UI foundations, part A).** One global `prefers-reduced-motion` rule shortens animations and transitions. The loader spin keeps a slow 1.5 s turn. The loader variants follow R-LOAD-2.
 
-#### TD-UI-035 · Semantic color maps are copied between `Tag`, `StatusTag` and `Notice` · Medium
+#### TD-UI-035 · Semantic color maps are copied between `Tag`, `StatusTag` and `Notice` (resolved) · Medium
 
 - **Code:** `Tag` and `StatusTag` each hold the same three maps (subtle, solid, outline) over the same six colors, plus identical shape maps and icon renderers (`renderTagIcon`, `renderStatusTagIcon`). `Notice` holds a fourth copy of the subtle map. `Tag` has a `neutral` variant that duplicates `variant="subtle"` with `color="default"`. `Tag` and `StatusTag` both use `customClassName || className`.
 - **Impact:** a color change must be made in three files. `StatusTag` is a `Tag` with a dot, so it can be built on `Tag`.
 - **Recommendation:** one shared tone map (`tone.utils.ts`) used by all three, `StatusTag` composed from `Tag`, and `neutral` removed.
 - **Open question:** `Notice` with `variant="info"` uses the brand color (`--color-primary`), while `Tag` and `StatusTag` use `--color-status-info`. **Decision (product owner):** `info` uses the info token everywhere, for consistency.
-- **Decision:** no.
+- **Resolved (UI foundations, part C).** `tone/tone.utils.ts` is the one tone map. `Tag`, `Notice` and the toast read it, `StatusTag` is composed from `Tag`, the `neutral` variant is removed and `info` uses `--color-status-info` everywhere.
 
 #### TD-UI-036 · `StatusTag` is a live region by default, and `Tag` names a plain `span` · Medium
 
@@ -348,19 +348,19 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Recommendation:** make `role` opt-in on `StatusTag` (use it for a single indicator that changes while the user watches). Drop `aria-label` from `Tag`, or give the element a role when a name is passed.
 - **Decision:** no.
 
-#### TD-UI-037 · `Notice` ARIA and heading · Medium
+#### TD-UI-037 · `Notice` ARIA and heading (resolved) · Medium
 
 - **Verified:** the `warning` notice has `role="alert"` and `aria-live="polite"`, which contradict each other (an alert is assertive). `error` is `alert` and `assertive`, `info` is `status` and `polite`.
 - **Verified:** the title is always an `h5`. `Card` offers `titleLevel` and `EmptyState` offers `titleAs` for the same purpose, so three components solve the heading level in three ways.
 - **Code:** `variant` accepts both `error` and `danger` (an alias). The app passes `error` 9 times and `danger` once, and `ConfigLockBanner` mixes `warning`, `info` and `danger` in one file. The other components use `danger`. The close button is a hardcoded 36 px square with a 1 px focus ring (TD-UI-020).
 - **Recommendation:** drop the `aria-live` override and let the role decide (warning becomes `status` unless it blocks work). Use one heading prop name (`titleAs`) with a sensible default in all three components. Settle on `danger` as the only name and migrate the 10 call sites.
-- **Decision:** no.
+- **Resolved (UI foundations, part C).** `Notice` and the toast accept `danger` only (`showToast.error` stays as a helper that makes a danger toast) and the 9 app call sites are migrated. `danger` is `role="alert"`, the other variants are `role="status"`, and no `aria-live` is set on `Notice`. `Notice`, `Card` and `EmptyState` share `titleAs`; `titleLevel` is removed.
 
-#### TD-UI-038 · Test hooks ship in the production DOM · Low
+#### TD-UI-038 · Test hooks ship in the production DOM (resolved) · Low
 
 - **Verified:** `data-testid="kpi-sparkline"` is present in the rendered `KpiCard`. **Code:** `kpi-skeleton`, `empty-state-icon`, `hero-banner-bg` and `hero-banner-scrim` are the same. The testing rules say to query by role, label and text.
 - **Recommendation:** remove the fixed test IDs from the components and let tests query by role or by a passed-in `data-testid`.
-- **Decision:** no.
+- **Resolved (UI foundations, part C).** No kit source sets a fixed `data-testid`. A `data-testid` passed by the caller still lands on the root element.
 
 #### TD-UI-039 · `Tag` small details · Low
 
@@ -375,12 +375,12 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Recommendation:** add `role="group"`, a loading label, tokens for size and one sparkline element.
 - **Decision (product owner):** keep it; it was built in advance for a planned feature.
 
-#### TD-UI-041 · `Card` and `EmptyState` · Low
+#### TD-UI-041 · `Card` and `EmptyState` (partly resolved) · Low
 
 - **Code:** `Card` has 16 uses in 11 files. `EmptyState` has 2 (`MarkdownViewer`, `FaqModal`). An earlier version of this entry said "no consumer" for `EmptyState` because a search missed JSX that wraps onto the next line; the counts here were redone with a multi-line aware search.
 - **Code:** `Card` renders `children &&`, so a child of `0` shows nothing, uses a type assertion for `ref` and has a fixed `p-5` with no density option. `EmptyState` has `text-sm sm:text-base`, `sm:text-[13px]` and fixed widths (`max-w-sm`, `max-w-md`) that are not tokens. `Card` takes props (`title`, `actions`, `footer`) while `KpiCard` and `EmptyState` use slots, so the kit has two composition styles.
 - **Recommendation:** pick one composition style for new components (props with optional slots), and use tokens for sizes.
-- **Decision:** no.
+- **Partly resolved (UI foundations, part C).** `Card` takes `titleAs` (default `h3`) and `EmptyState` has a `compact` prop. The `children &&` check, the fixed `p-5` and the non-token sizes remain open.
 
 > The next seven findings cover the overlays: `Confirmation`, `KeywordConfirmation`, `Tooltip`, `Toast`, the three menus and `usePopup`. Use counts in the app: `Confirmation` 10 (6 files), `KeywordConfirmation` 1, `Tooltip` 1, `DotsFloatingMenu` 1, `NotificationMenu` 1, `FloatingMenu` 0, toasts through `notify.ts`.
 
@@ -460,11 +460,11 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Recommendation:** spread `props` first, then the internal handlers, and use one sort-state type (`'asc' | 'desc' | 'none'`, with sortability from `onSort`). Add a loading state, because every list needs one for the feedback rules.
 - **Decision:** no.
 
-#### TD-UI-051 · Empty states are built four times · Medium
+#### TD-UI-051 · Empty states are built four times (resolved) · Medium
 
 - **Code:** `TableEmpty`, `NotificationEmptyState` (in `NotificationMenu`), `EmptyState`, and the plain text rows in `TagSelect` all draw an icon circle, a title and a description with different sizes and heading levels (`h5`, `p`, `h3`).
 - **Recommendation:** `TableEmpty` and `NotificationMenu` render `EmptyState` with a compact variant.
-- **Decision:** no.
+- **Resolved (UI foundations, part C).** `EmptyState` has a `compact` prop. `TableEmpty` and the `NotificationMenu` empty state render it. The plain text row in `TagSelect` is unchanged.
 
 #### TD-UI-052 · `TableColumnVisibility` (resolved) · Medium
 
@@ -603,13 +603,14 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Recommendation:** encode the image URL (or set it through a CSS variable), keep a minimum contrast scrim whatever `scrimClassName` says, type the ref from `as`, and use tokens for sizes.
 - **Decision:** no.
 
-#### TD-UI-070 · `Loader` and the other spinners · Medium
+#### TD-UI-070 · `Loader` and the other spinners (partly resolved) · Medium
 
 - **Verified:** with `prefers-reduced-motion: reduce` emulated, all three variants keep animating (`spin`, `loader-bounce`, `loader-pulse`). This extends TD-UI-034.
 - **Code:** the app draws a spinner in five ways. The kit `Loader` has one use (`ActiveSessionsCard`). `FaqModal` uses `Loader2` directly, `RootFallback` and `SteamDiagnosticsModal` draw a CSS ring by hand, and `Autosuggest` and `Button` use `Loader2` with their own sizes. Only the `spinner` variant is used; `dots` and `pulse` have no consumer.
 - **Code:** `customClassName` duplicates the container class prop (TD-UI-013). The color is fixed to the brand color with no way to inherit it. The animation delays, bounce heights and sizes are inline or hardcoded (TD-UI-018). The default label "Loading..." is fixed English. Every `Loader` is a `role="status"` live region (TD-UI-036).
 - **Recommendation:** one `Loader` (or one `Spinner` primitive) used by `Button`, `Autosuggest`, `FaqModal`, `RootFallback` and `SteamDiagnosticsModal`, with a `currentColor` option, tokens for sizes, and a reduced-motion behavior (slower spin, or a non-moving indicator).
 - **Decision (product owner):** keep the `dots` and `pulse` variants.
+- **Partly resolved (UI foundations, part C).** One `Loader` (`variant`, `size`, `label`, `decorative`, `className`) takes its color from `currentColor`. `Button`, `Autosuggest`, `FaqModal`, `RootFallback` and `SteamDiagnosticsModal` use it, and the label comes from the message provider. The reduced-motion behavior remains open (TD-UI-034).
 
 #### TD-UI-071 · `Pagination` (resolved) · Medium
 
@@ -620,10 +621,11 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Decision (product owner):** use `aria-disabled` while loading so keyboard focus stays on the button.
 - **Resolved (accessibility fixes in components in use).** The footer wraps, page buttons use `aria-disabled` while loading so focus stays, and a polite status announces the page. Strings as props remain (R13).
 
-#### TD-UI-072 · Kit strings are fixed English · Medium
+#### TD-UI-072 · Kit strings are fixed English (partly resolved) · Medium
 
 - **Code:** the kit renders user-facing English text that a consumer cannot translate without a prop on every use: "Searching...", "Clear search", "A date is required.", "Cancel", "Confirm", "Dismiss notification", "Show more breadcrumbs", "Rows per page:", "Showing ... items", "Click to upload or drag and drop", "No records found", "No options found", "Loading...", "Jump to latest", the search panel labels in the code editor and more. The web app has its own i18n resources (`apps/web/src/core/i18n`), and the product owner wants locale support for `DatePicker` (TD-UI-032).
 - **Decision (product owner):** the web app will be translated into at least Ukrainian, Polish, German, Italian and French, besides English. The kit therefore needs a way to receive its strings (a provider with a message map and English defaults), and its components must not build sentences from fragments. Plural rules differ between these languages (Ukrainian and Polish have several plural forms), so counts such as "3 items selected" need plural-aware messages. Dates and numbers follow the same locale (TD-UI-032).
+- **Partly resolved (UI foundations, part C).** `UiMessagesProvider` and `useUiMessages` (`libs/ui/src/messages`) carry the message map with English defaults. Every kit `aria-label` literal and the loader, toast, notice, pagination, table, select, file uploader and notification menu strings come from it. Plural-aware messages, translations and the code editor phrases remain open.
 
 #### TD-UI-073 · `ProgressBar` · Low
 
