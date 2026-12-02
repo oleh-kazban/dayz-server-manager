@@ -199,6 +199,42 @@ describe('SteamSettingsService', () => {
       expect(dto.updatedAt).toBe('2026-11-01T10:00:00.000Z');
     });
 
+    it('writes the response with the stored dates as the same ISO strings', async () => {
+      const service = await setRow({
+        steamCmdPath: '/opt/steamcmd/steamcmd.sh',
+        steamWorkshopPath: '/opt/workshop',
+        steamMetaPath: '/opt/steamapps',
+        authMode: 'anonymous',
+        steamUsername: null,
+        branch: 'public',
+        createdAt: new Date('2026-11-01T10:00:00.000Z'),
+        updatedAt: new Date('2026-11-02T11:30:00.000Z'),
+      });
+
+      const dto = await service.get();
+
+      expect(JSON.stringify(dto)).toBe(
+        JSON.stringify({
+          id: 'default',
+          steamCmdPath: '/opt/steamcmd/steamcmd.sh',
+          steamWorkshopPath: '/opt/workshop',
+          steamMetaPath: '/opt/steamapps',
+          authMode: 'anonymous',
+          steamUsername: null,
+          hasPassword: false,
+          gameServerAppId: dto.gameServerAppId,
+          workshopAppId: dto.workshopAppId,
+          branch: 'public',
+          hasBranchPassword: false,
+          hasSteamWebApiKey: false,
+          sessionStatus: dto.sessionStatus,
+          storageStats: {},
+          createdAt: '2026-11-01T10:00:00.000Z',
+          updatedAt: '2026-11-02T11:30:00.000Z',
+        }),
+      );
+    });
+
     it('never exposes a secret and only reports that one is stored', async () => {
       const service = await setRow({
         steamPasswordEncrypted: 'iv:tag:a',

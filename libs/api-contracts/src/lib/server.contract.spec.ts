@@ -236,13 +236,13 @@ describe('Server Contracts (@aegis/api-contracts)', () => {
       expect(res.success).toBe(true);
     });
 
-    it('validates a complete valid summary object with Date instances', () => {
+    it('rejects a Date instance for a wire date', () => {
       const res = serverSummarySchema.safeParse({
         ...validSummary,
         createdAt: new Date('2026-11-01T12:00:00.000Z'),
         updatedAt: new Date('2026-11-02T15:30:00.000Z'),
       });
-      expect(res.success).toBe(true);
+      expect(res.success).toBe(false);
     });
 
     it('handles nullable and optional description', () => {
@@ -1140,5 +1140,36 @@ describe('create server response contracts', () => {
     expect(createServerResponseSchema.safeParse({ ...withoutName, warnings: [] }).success).toBe(
       false,
     );
+  });
+});
+
+describe('server summary wire dates (R-DATE-1)', () => {
+  const ISO = '2026-11-01T12:00:00.000Z';
+  const summary = {
+    id: '123e4567-e89b-12d3-a456-426614174000',
+    name: 'DayZ Livonia',
+    description: null,
+    status: 'stopped' as const,
+    gamePort: 2302,
+    queryPort: 27016,
+    rconPort: 2310,
+    isDefault: false,
+    lastExit: null,
+    createdAt: ISO,
+    updatedAt: ISO,
+  };
+
+  describe.each(['createdAt', 'updatedAt'])('serverSummarySchema.%s', field => {
+    it('accepts an ISO string', () => {
+      expect(serverSummarySchema.safeParse({ ...summary, [field]: ISO }).success).toBe(true);
+    });
+
+    it.each([
+      ['a Date object', new Date(ISO)],
+      ['an epoch number', 1730462400000],
+      ['a non-ISO string', 'yesterday'],
+    ])('rejects %s', (_name, value) => {
+      expect(serverSummarySchema.safeParse({ ...summary, [field]: value }).success).toBe(false);
+    });
   });
 });

@@ -6,6 +6,7 @@ import {
 } from '@aegis/api-contracts';
 import type { Server } from '@aegis/database';
 
+import { toIso } from '../../utils/iso-date';
 import { ServiceError } from '../service-error';
 
 import { readLaunchOptions } from './launch-command.service';
@@ -23,8 +24,8 @@ export function toServerSummaryDto(s: Server) {
     rconPort: s.rconPort,
     isDefault: s.isDefault,
     lastExit: toServerLastExit(s),
-    createdAt: s.createdAt.toISOString(),
-    updatedAt: s.updatedAt.toISOString(),
+    createdAt: toIso(s.createdAt),
+    updatedAt: toIso(s.updatedAt),
   });
 }
 
@@ -54,8 +55,8 @@ export function toServerDetailDto(s: Server, warnings?: ServerWarningDto[]) {
     pendingStop: toServerPendingStop(s),
     restartRequested: s.restartRequested,
     lastExit: toServerLastExit(s),
-    createdAt: s.createdAt.toISOString(),
-    updatedAt: s.updatedAt.toISOString(),
+    createdAt: toIso(s.createdAt),
+    updatedAt: toIso(s.updatedAt),
   };
   return warnings
     ? createServerResponseSchema.parse({ ...detail, warnings })

@@ -10,6 +10,8 @@ import {
 import type { ServerMod } from '@aegis/database';
 import { collectModLaunchFolders, formatModFlags } from '@aegis/dayz-config';
 
+import { toIso, toIsoOrNull } from '../../utils/iso-date';
+
 export function computeModSyncStatus(
   mod: Pick<ServerMod, 'sourceType' | 'remoteUpdatedAt' | 'syncedWorkshopUpdatedAt'>,
 ): ModSyncStatus {
@@ -55,16 +57,14 @@ export function toServerModDto(row: ServerMod): ServerModDto {
     folderName: row.folderName,
     name: row.name,
     sizeBytes: row.sizeBytes,
-    remoteUpdatedAt: row.remoteUpdatedAt ? row.remoteUpdatedAt.toISOString() : null,
-    syncedWorkshopUpdatedAt: row.syncedWorkshopUpdatedAt
-      ? row.syncedWorkshopUpdatedAt.toISOString()
-      : null,
-    lastSyncedAt: row.lastSyncedAt ? row.lastSyncedAt.toISOString() : null,
+    remoteUpdatedAt: toIsoOrNull(row.remoteUpdatedAt),
+    syncedWorkshopUpdatedAt: toIsoOrNull(row.syncedWorkshopUpdatedAt),
+    lastSyncedAt: toIsoOrNull(row.lastSyncedAt),
     syncStatus: computeModSyncStatus(row),
     enabled: row.enabled,
     loadOrder: row.loadOrder,
-    createdAt: row.createdAt.toISOString(),
-    updatedAt: row.updatedAt.toISOString(),
+    createdAt: toIso(row.createdAt),
+    updatedAt: toIso(row.updatedAt),
   });
 }
 

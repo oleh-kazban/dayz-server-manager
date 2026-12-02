@@ -163,8 +163,8 @@ export const serverSummarySchema = z.object({
   isDefault: z.boolean(),
   /** Why the process last ended (DSM-00164: shown in the shell after an unexpected exit). */
   lastExit: serverLastExitSchema.nullable(),
-  createdAt: z.string().datetime().or(z.date()),
-  updatedAt: z.string().datetime().or(z.date()),
+  createdAt: z.string().datetime(),
+  updatedAt: z.string().datetime(),
 });
 export type ServerSummaryDto = z.infer<typeof serverSummarySchema>;
 

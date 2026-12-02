@@ -17,6 +17,7 @@ import {
   verifyVaultKey,
 } from '@aegis/database';
 
+import { toSafeIso } from '../../utils/iso-date';
 import { ServiceError } from '../service-error';
 
 import {
@@ -79,13 +80,6 @@ interface CodedError {
   message?: string;
 }
 
-function toSafeIsoDate(date: Date): string {
-  if (date.getFullYear() > 9999) {
-    return new Date(Math.floor(date.getTime() / 1000)).toISOString();
-  }
-  return date.toISOString();
-}
-
 function mapSteamSettingsDetail(row: SteamSettings, storageStats?: StorageStats): SteamSettingsDto {
   return steamSettingsSchema.parse({
     id: row.id,
@@ -102,8 +96,8 @@ function mapSteamSettingsDetail(row: SteamSettings, storageStats?: StorageStats)
     hasSteamWebApiKey: Boolean(row.steamWebApiKeyEncrypted),
     sessionStatus: row.sessionStatus,
     storageStats,
-    createdAt: toSafeIsoDate(row.createdAt),
-    updatedAt: toSafeIsoDate(row.updatedAt),
+    createdAt: toSafeIso(row.createdAt),
+    updatedAt: toSafeIso(row.updatedAt),
   });
 }
 
