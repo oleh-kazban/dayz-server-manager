@@ -80,6 +80,7 @@ export class SteamPathService {
           try {
             await fs.promises.access(resolved, fs.constants.X_OK);
           } catch {
+            // access() with X_OK fails only for a missing execute bit; the message says so.
             return {
               valid: false,
               errorCode: 'INVALID_STEAMCMD_PATH',
@@ -165,7 +166,7 @@ export class SteamPathService {
         return Number(stats.bavail) * Number(stats.bsize);
       }
     } catch {
-      // Fallback
+      // statfs unsupported or failed on this volume: fall through to "unknown".
     }
 
     // statfs is not available here: report "unknown" instead of a made-up value.
@@ -189,7 +190,7 @@ export class SteamPathService {
         return { totalBytes, freeBytes };
       }
     } catch {
-      // Return null if statfs fails
+      // statfs unsupported or failed on this volume: capacity is unknown (null).
     }
     return null;
   }

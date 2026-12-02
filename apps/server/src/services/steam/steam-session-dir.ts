@@ -17,6 +17,7 @@ export async function getSteamSessionDirs(
   try {
     return (await fs.promises.stat(binaryPath)).isFile() ? [path.dirname(binaryPath)] : [];
   } catch {
+    // The binary path does not exist: there is no session folder.
     return [];
   }
 }

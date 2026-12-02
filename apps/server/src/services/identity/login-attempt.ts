@@ -42,6 +42,7 @@ function upgradeHash(
       .run();
     return changes > 0 ? 'done' : 'none';
   } catch {
+    // The failure is reported to the caller as 'failed'; the error text is not kept.
     return 'failed';
   }
 }

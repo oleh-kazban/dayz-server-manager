@@ -124,6 +124,7 @@ export function safeRealpath(targetPath: string): string | null {
   try {
     return fs.realpathSync(targetPath);
   } catch {
+    // A path that does not resolve (missing, dangling link) has no real path.
     return null;
   }
 }
@@ -134,6 +135,7 @@ export function isDirectoryReadable(dirPath: string, platform: NodeJS.Platform):
     fs.accessSync(dirPath, mode);
     return true;
   } catch {
+    // access() throws when the directory is missing or not readable.
     return false;
   }
 }
@@ -172,6 +174,7 @@ export function probeDirectoryWritable(dirPath: string, pathImpl: PlatformPathIm
     fs.unlinkSync(probeFile);
     return true;
   } catch {
+    // Any failure to create or remove the probe file means not writable.
     return false;
   }
 }

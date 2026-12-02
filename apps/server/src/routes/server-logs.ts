@@ -127,6 +127,7 @@ export const registerServerLogRoutes: FastifyPluginAsync = async fastify => {
             const current = resolveProfileDirectory(server);
             return current ? await findNewestLogFile(current) : null;
           } catch {
+            // A profile directory that cannot be resolved or listed means "no file yet"; the follower retries.
             return null;
           }
         },

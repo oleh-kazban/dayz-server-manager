@@ -86,6 +86,7 @@ export class SseHub {
       try {
         client.write(payload);
       } catch {
+        // Dead client: drop it, the stream is gone.
         this.clients.delete(id);
       }
     }
@@ -98,6 +99,7 @@ export class SseHub {
       client.write(formatSseEvent(event, data));
       return true;
     } catch {
+      // Dead client: drop it and report "not delivered".
       this.clients.delete(clientId);
       return false;
     }
@@ -113,7 +115,7 @@ export class SseHub {
       try {
         client.close();
       } catch {
-        // Ignore: the remaining streams must still close
+        // The socket is already closed or broken; the remaining streams must still close.
       }
     }
     return closed;
@@ -125,6 +127,7 @@ export class SseHub {
       try {
         client.write(SSE_PING);
       } catch {
+        // Dead client: drop it, the stream is gone.
         this.clients.delete(id);
       }
     }
@@ -142,7 +145,7 @@ export class SseHub {
         try {
           this.onCheckError?.(error, sid);
         } catch {
-          // Ignore: logging must not stop the heartbeat
+          // The error callback itself failed; it must not stop the heartbeat.
         }
       }
     }
@@ -157,7 +160,7 @@ export class SseHub {
       try {
         client.close();
       } catch {
-        // Ignore
+        // Shutdown: a stream that cannot close is already gone.
       }
     }
     this.clients.clear();

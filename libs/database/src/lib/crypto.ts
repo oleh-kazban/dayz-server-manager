@@ -73,6 +73,7 @@ function verifyParsed(password: string, { legacy, salt, key, N, r, p }: ParsedHa
     );
     return key.length === derivedKey.length && crypto.timingSafeEqual(key, derivedKey);
   } catch {
+    // scrypt rejected the stored parameters: the password does not verify.
     return false;
   }
 }
@@ -166,6 +167,7 @@ export function verifyVaultKey(secretKey: string | Buffer): boolean {
     const decrypted = decryptVaultSecret(encrypted, key);
     return decrypted === testSecret;
   } catch {
+    // A key that cannot encrypt and decrypt the test vector is not usable.
     return false;
   }
 }

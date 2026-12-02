@@ -6,6 +6,7 @@ export async function pathExists(target: string): Promise<boolean> {
     await fs.promises.access(target);
     return true;
   } catch {
+    // access() throws when the path is missing or not accessible.
     return false;
   }
 }
