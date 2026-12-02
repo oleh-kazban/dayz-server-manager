@@ -12,7 +12,6 @@ import {
 import { sessions, users } from '@aegis/database';
 
 import { checkLogin } from '../services/identity/login-attempt';
-import { findLoginAccount } from '../services/identity/login-name';
 import { rotateRefreshToken } from '../services/identity/refresh-rotation';
 import { revokeSessions } from '../services/identity/sessions';
 import { isSetupExpired } from '../services/identity/setup-account';
@@ -79,12 +78,7 @@ export const registerAuthRoutes: FastifyPluginAsync = async fastify => {
       );
       if (result.kind !== 'ok') {
         // The 401 body stays identical for both reasons; only the log tells them apart.
-        let reason = 'too_many_attempts';
-        if (result.kind === 'invalid') {
-          reason = findLoginAccount(fastify.db, usernameOrEmail).user
-            ? 'wrong_password'
-            : 'unknown_user';
-        }
+        const reason = result.kind === 'invalid' ? result.reason : 'too_many_attempts';
         request.log.warn(
           {
             event: 'sign_in_failed',

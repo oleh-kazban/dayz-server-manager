@@ -41,6 +41,10 @@ function coded(message: string, errorCode?: string): Error {
   return Object.assign(new Error(message), { errorCode });
 }
 
+function codedWithoutMessage(errorCode: string): Error {
+  return Object.assign(new Error('x'), { errorCode, message: undefined });
+}
+
 describe('SteamSettingsService', () => {
   let dbInstance: DatabaseInstance;
   let hub: { broadcast: ReturnType<typeof vi.fn> };
@@ -114,6 +118,35 @@ describe('SteamSettingsService', () => {
 
   afterEach(() => {
     dbInstance.close();
+  });
+
+  describe('update concurrency', () => {
+    it('keeps both changes when two updates overlap during path validation', async () => {
+      const service = await setRow({
+        steamUsername: 'user',
+        steamPasswordEncrypted: 'iv:tag:pw',
+        branchPasswordEncrypted: 'iv:tag:bp',
+        steamWebApiKeyEncrypted: 'iv:tag:key',
+      });
+      const before = readRow();
+      const release: (() => void)[] = [];
+      pathService.validateSteamCmdPath.mockImplementation(
+        () => new Promise(resolve => release.push(() => resolve({ valid: true }))),
+      );
+
+      const a = service.update({ steamCmdPath: '/new/steamcmd' });
+      const b = service.update({ branch: 'beta' });
+      await new Promise(resolve => setTimeout(resolve, 0));
+      release.forEach(fn => fn());
+      await Promise.all([a, b]);
+
+      const row = readRow();
+      expect(row.steamCmdPath).toBe('/new/steamcmd');
+      expect(row.branch).toBe('beta');
+      expect(row.steamPasswordEncrypted).toBe(before.steamPasswordEncrypted);
+      expect(row.branchPasswordEncrypted).toBe(before.branchPasswordEncrypted);
+      expect(row.steamWebApiKeyEncrypted).toBe(before.steamWebApiKeyEncrypted);
+    });
   });
 
   describe('get', () => {
@@ -645,8 +678,9 @@ describe('SteamSettingsService', () => {
         'TASK_CONCURRENCY_CONFLICT',
         'Task in progress',
       ],
+      [coded('', 'TASK_CONCURRENCY_CONFLICT'), 409, 'TASK_CONCURRENCY_CONFLICT', ''],
       [
-        coded('', 'TASK_CONCURRENCY_CONFLICT'),
+        codedWithoutMessage('TASK_CONCURRENCY_CONFLICT'),
         409,
         'TASK_CONCURRENCY_CONFLICT',
         'Another Steam task is already in progress.',
@@ -679,8 +713,9 @@ describe('SteamSettingsService', () => {
       ],
       [coded('Exited', 'CHALLENGE_PROCESS_INVALID'), 409, 'CHALLENGE_PROCESS_INVALID', 'Exited'],
       [coded('plain'), 409, 'CHALLENGE_PROCESS_INVALID', 'plain'],
+      [coded('', 'CHALLENGE_PROCESS_INVALID'), 409, 'CHALLENGE_PROCESS_INVALID', ''],
       [
-        coded('', 'CHALLENGE_PROCESS_INVALID'),
+        codedWithoutMessage('CHALLENGE_PROCESS_INVALID'),
         409,
         'CHALLENGE_PROCESS_INVALID',
         'Failed to submit challenge OTP',
@@ -707,8 +742,9 @@ describe('SteamSettingsService', () => {
     it.each([
       [coded('Gone', 'CHALLENGE_PROCESS_INVALID'), 'CHALLENGE_PROCESS_INVALID', 'Gone'],
       [coded('plain'), 'CHALLENGE_NOT_FOUND_OR_EXPIRED', 'plain'],
+      [coded('', 'CHALLENGE_NOT_FOUND_OR_EXPIRED'), 'CHALLENGE_NOT_FOUND_OR_EXPIRED', ''],
       [
-        coded('', 'CHALLENGE_NOT_FOUND_OR_EXPIRED'),
+        codedWithoutMessage('CHALLENGE_NOT_FOUND_OR_EXPIRED'),
         'CHALLENGE_NOT_FOUND_OR_EXPIRED',
         'Failed to abort challenge',
       ],
@@ -775,7 +811,13 @@ describe('SteamSettingsService', () => {
 
     it.each([
       [coded('Busy', 'TASK_CONCURRENCY_CONFLICT'), 409, 'TASK_CONCURRENCY_CONFLICT', 'Busy'],
-      [coded('', 'TASK_CONCURRENCY_CONFLICT'), 409, 'TASK_CONCURRENCY_CONFLICT', 'Task conflict'],
+      [coded('', 'TASK_CONCURRENCY_CONFLICT'), 409, 'TASK_CONCURRENCY_CONFLICT', ''],
+      [
+        codedWithoutMessage('TASK_CONCURRENCY_CONFLICT'),
+        409,
+        'TASK_CONCURRENCY_CONFLICT',
+        'Task conflict',
+      ],
       [coded('probe exploded'), 500, 'INTERNAL_SERVER_ERROR', 'probe exploded'],
     ] as const)('maps the runner failure %#', async (failure, status, code, message) => {
       runner.runDiagnostics.mockRejectedValue(failure);

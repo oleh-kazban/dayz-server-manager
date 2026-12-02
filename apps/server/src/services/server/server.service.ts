@@ -332,7 +332,7 @@ export class ServerService {
     const inspector = this.deps.inspector ?? serverFsInspectorService;
     return inspector.inspect({
       serverId: existing.id,
-      platform: process.platform,
+      platform: this.platform,
       installPath: overrides.installPath ?? existing.installPath,
       profilePath: overrides.profilePath ?? DEFAULT_PROFILE_PATH,
       missionPath: overrides.missionPath ?? existing.missionPath,

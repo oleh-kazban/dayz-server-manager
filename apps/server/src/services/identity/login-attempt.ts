@@ -14,7 +14,7 @@ import { findLoginAccount } from './login-name';
 
 export type LoginCheck =
   | { kind: 'ok'; user: typeof users.$inferSelect; rehash: 'none' | 'done' | 'failed' }
-  | { kind: 'invalid' }
+  | { kind: 'invalid'; reason: 'wrong_password' | 'unknown_user' }
   | { kind: 'delayed'; retryAfterSeconds: number };
 
 export interface LoginCheckDeps {
@@ -64,7 +64,7 @@ export function checkLogin(
 
   if (!verify(input.password, user?.passwordHash) || !user) {
     guard.recordFailure(key);
-    return { kind: 'invalid' };
+    return { kind: 'invalid', reason: user ? 'wrong_password' : 'unknown_user' };
   }
   guard.recordSuccess(key);
   return { kind: 'ok', user, rehash: upgradeHash(db, user, input.password, rehash) };

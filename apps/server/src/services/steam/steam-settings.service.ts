@@ -217,9 +217,9 @@ export class SteamSettingsService {
   }
 
   async update(data: UpdateSteamSettingsDto): Promise<SteamSettingsDto> {
-    const current = this.getOrCreateDefaultSettings();
-
     await this.validatePathPreconditions(data);
+
+    const current = this.getOrCreateDefaultSettings();
 
     const effectiveMode = data.authMode ?? current.authMode;
     const effectiveUsername =
@@ -314,7 +314,7 @@ export class SteamSettingsService {
       const error = err as CodedError;
       const errorCode = error.errorCode ?? 'CHALLENGE_PROCESS_INVALID';
       const status = errorCode === 'CHALLENGE_NOT_FOUND_OR_EXPIRED' ? 404 : 409;
-      throw new ServiceError(status, errorCode, error.message || 'Failed to submit challenge OTP');
+      throw new ServiceError(status, errorCode, error.message ?? 'Failed to submit challenge OTP');
     }
     return { success: true, message: 'Challenge response submitted.' };
   }
@@ -327,7 +327,7 @@ export class SteamSettingsService {
       throw new ServiceError(
         404,
         error.errorCode ?? 'CHALLENGE_NOT_FOUND_OR_EXPIRED',
-        error.message || 'Failed to abort challenge',
+        error.message ?? 'Failed to abort challenge',
       );
     }
     return { success: true, message: 'Challenge aborted.' };
@@ -356,7 +356,7 @@ export class SteamSettingsService {
   private taskFailure(err: unknown, conflictMessage: string): ServiceError {
     const error = err as CodedError;
     if (error.errorCode === 'TASK_CONCURRENCY_CONFLICT') {
-      return new ServiceError(409, 'TASK_CONCURRENCY_CONFLICT', error.message || conflictMessage);
+      return new ServiceError(409, 'TASK_CONCURRENCY_CONFLICT', error.message ?? conflictMessage);
     }
     return new ServiceError(500, 'INTERNAL_SERVER_ERROR', (err as Error).message);
   }

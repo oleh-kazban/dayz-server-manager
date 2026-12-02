@@ -705,6 +705,23 @@ describe('ServerService', () => {
       });
     });
 
+    it('passes the injected platform to the inspector', () => {
+      const other: NodeJS.Platform = process.platform === 'win32' ? 'linux' : 'win32';
+      const custom = new ServerService({
+        db: dbInstance.db,
+        sqlite: dbInstance.sqlite,
+        backupRootDir: path.join(tempRoot, 'backups'),
+        platform: other,
+        inspector: { inspect },
+      });
+      const existing = seed({ id: ID_A, name: 'A' });
+      inspect.mockReturnValue(result);
+
+      custom.validatePaths(existing, {});
+
+      expect(inspect).toHaveBeenCalledWith(expect.objectContaining({ platform: other }));
+    });
+
     it('prefers the overrides over the stored values', () => {
       const existing = seed({ id: ID_A, name: 'A' });
       inspect.mockReturnValue(result);

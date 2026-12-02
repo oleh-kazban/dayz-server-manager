@@ -68,8 +68,10 @@ export class SteamRunnerService {
         const shExe = path.join(resolved, 'steamcmd.sh');
         if (await pathExists(shExe)) return shExe;
       }
-    } catch {
-      // a path that cannot be inspected resolves to itself
+    } catch (err) {
+      // an absent path resolves to itself; any other failure is real
+      const code = (err as NodeJS.ErrnoException).code;
+      if (code !== 'ENOENT' && code !== 'ENOTDIR') throw err;
     }
     return resolved;
   }

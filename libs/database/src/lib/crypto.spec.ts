@@ -85,8 +85,8 @@ describe('needsRehash', () => {
   });
 
   it.each([
-    ['N', `scrypt$32768$8$1$${'a'.repeat(32)}$${'b'.repeat(128)}`],
-    ['r', `scrypt$16384$16$1$${'a'.repeat(32)}$${'b'.repeat(128)}`],
+    ['N', `scrypt$8192$8$1$${'a'.repeat(32)}$${'b'.repeat(128)}`],
+    ['r', `scrypt$16384$4$1$${'a'.repeat(32)}$${'b'.repeat(128)}`],
     ['p', `scrypt$16384$8$2$${'a'.repeat(32)}$${'b'.repeat(128)}`],
   ])('is true for a v1 hash with an outdated %s', (_label, stored) => {
     expect(needsRehash(stored)).toBe(true);
@@ -415,6 +415,40 @@ describe('verifyPasswordEqualWork (equal password work, AC-1)', () => {
     expect(verifyPasswordEqualWork('some-password', stored)).toBe(false);
 
     expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  describe('stored cost above the current cost', () => {
+    const fields = `$${'a'.repeat(32)}$${'b'.repeat(128)}`;
+
+    it.each([
+      ['N above 32768', `scrypt$65536$8$1${fields}`],
+      ['r above 8', `scrypt$16384$9$1${fields}`],
+      ['p above 2', `scrypt$16384$8$3${fields}`],
+    ])('runs one scrypt and returns false for %s', (_label, stored) => {
+      const spy = scryptCalls();
+
+      expect(verifyPasswordEqualWork('some-password', stored)).toBe(false);
+
+      expect(spy).toHaveBeenCalledTimes(1);
+      // The one call is the dummy at the current cost, not the stored cost.
+      expect(spy).toHaveBeenCalledWith(
+        'some-password',
+        expect.any(String),
+        64,
+        expect.objectContaining({ N: 16384, r: 8, p: 1 }),
+      );
+    });
+
+    it.each([
+      ['the current cost', PASSWORD_HASH_COST],
+      ['N=1024', { N: 1024, r: 8, p: 1 }],
+    ])('still verifies a v1 hash with %s', (_label, cost) => {
+      const salt = '01'.repeat(16);
+      const key = nodeCrypto.scryptSync('pw', salt, 64, { ...cost, maxmem: 64 * 1024 * 1024 });
+      const stored = `scrypt$${cost.N}$${cost.r}$${cost.p}$${salt}$${key.toString('hex')}`;
+
+      expect(verifyPasswordEqualWork('pw', stored)).toBe(true);
+    });
   });
 
   it('verifies a legacy hash with one scrypt', () => {

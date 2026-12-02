@@ -253,6 +253,14 @@ describe('SteamRunnerService (apps/server/src/services/steam)', () => {
       expect(stat).toHaveBeenCalledWith(path.resolve(dir));
     });
 
+    it('rejects when an existing path cannot be inspected for a reason other than absence', async () => {
+      vi.spyOn(fs.promises, 'stat').mockRejectedValue(
+        Object.assign(new Error('EACCES: permission denied'), { code: 'EACCES' }),
+      );
+
+      await expect(runner.resolveBinaryPath(dir)).rejects.toThrow('EACCES');
+    });
+
     it('returns the resolved path when the path cannot be inspected', async () => {
       vi.spyOn(fs.promises, 'stat').mockRejectedValue(
         Object.assign(new Error('ENOENT: no such file'), { code: 'ENOENT' }),

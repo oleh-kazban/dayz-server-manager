@@ -5,9 +5,9 @@ import path from 'node:path';
 export const PASSWORD_HASH_COST = { N: 16384, r: 8, p: 1, keyLength: 64 } as const;
 
 const MIN_N = 1024;
-const MAX_N = 131072;
-const MAX_R = 32;
-const MAX_P = 16;
+const MAX_N = 32768;
+const MAX_R = 8;
+const MAX_P = 2;
 const MAX_KEY_BYTES = 128;
 
 interface ParsedHash {

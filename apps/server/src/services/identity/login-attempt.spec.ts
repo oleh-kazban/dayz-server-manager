@@ -81,7 +81,7 @@ describe('checkLogin', () => {
       const result = attempt('locked', RIGHT);
 
       expect(verify).toHaveBeenCalledTimes(1);
-      expect(result).toEqual({ kind: 'invalid' });
+      expect(result).toEqual({ kind: 'invalid', reason: 'wrong_password' });
     });
 
     it('verifies once for an email held by two accounts', () => {
@@ -131,14 +131,14 @@ describe('checkLogin', () => {
       name => {
         insertUser(dbi, { username: 'admin', email: 'admin@dsm.local' });
 
-        expect(attempt(name, RIGHT)).toEqual({ kind: 'invalid' });
+        expect(attempt(name, RIGHT)).toEqual({ kind: 'invalid', reason: 'unknown_user' });
       },
     );
 
     it('returns invalid for a wrong password', () => {
       insertUser(dbi, { username: 'admin' });
 
-      expect(attempt('admin')).toEqual({ kind: 'invalid' });
+      expect(attempt('admin')).toEqual({ kind: 'invalid', reason: 'wrong_password' });
     });
 
     it('refuses an email held by two accounts even with the right password (AC-3)', () => {
@@ -147,7 +147,7 @@ describe('checkLogin', () => {
       insertUser(dbi, { username: 'first', email: 'x@y.com' });
       insertUser(dbi, { username: 'second', email: 'x@y.com' });
 
-      expect(attempt('x@y.com', RIGHT)).toEqual({ kind: 'invalid' });
+      expect(attempt('x@y.com', RIGHT)).toEqual({ kind: 'invalid', reason: 'unknown_user' });
     });
 
     it('still signs in each account of a shared email by its username (AC-3)', () => {
@@ -214,7 +214,7 @@ describe('checkLogin', () => {
     it('leaves the hash unchanged after a wrong password', () => {
       const { id, legacy } = legacyUser();
 
-      expect(realAttempt('admin', 'wrong')).toEqual({ kind: 'invalid' });
+      expect(realAttempt('admin', 'wrong')).toEqual({ kind: 'invalid', reason: 'wrong_password' });
 
       expect(storedHash(id)).toBe(legacy);
     });
@@ -222,7 +222,7 @@ describe('checkLogin', () => {
     it('leaves every hash unchanged for an unknown user', () => {
       const { id, legacy } = legacyUser();
 
-      expect(realAttempt('ghost', RIGHT)).toEqual({ kind: 'invalid' });
+      expect(realAttempt('ghost', RIGHT)).toEqual({ kind: 'invalid', reason: 'unknown_user' });
 
       expect(storedHash(id)).toBe(legacy);
     });
@@ -276,7 +276,8 @@ describe('checkLogin', () => {
     it('answers the first five failures as invalid', () => {
       insertUser(dbi, { username: 'admin' });
 
-      for (let i = 0; i < 5; i++) expect(attempt('admin')).toEqual({ kind: 'invalid' });
+      for (let i = 0; i < 5; i++)
+        expect(attempt('admin')).toEqual({ kind: 'invalid', reason: 'wrong_password' });
     });
 
     it('delays the sixth attempt without any password work', () => {
@@ -321,7 +322,7 @@ describe('checkLogin', () => {
 
       clock.now = T0 + 1000;
 
-      expect(attempt('admin')).toEqual({ kind: 'invalid' });
+      expect(attempt('admin')).toEqual({ kind: 'invalid', reason: 'wrong_password' });
       expect(attempt('admin')).toEqual({ kind: 'delayed', retryAfterSeconds: 2 });
     });
 
@@ -343,7 +344,7 @@ describe('checkLogin', () => {
       attempt('admin', RIGHT);
       failTimes('admin', 4);
 
-      expect(attempt('admin')).toEqual({ kind: 'invalid' });
+      expect(attempt('admin')).toEqual({ kind: 'invalid', reason: 'wrong_password' });
     });
 
     it('starts counting again after 15 minutes without a failure', () => {
@@ -353,7 +354,7 @@ describe('checkLogin', () => {
       clock.now = T0 + 15 * 60_000;
       failTimes('admin', 4);
 
-      expect(attempt('admin')).toEqual({ kind: 'invalid' });
+      expect(attempt('admin')).toEqual({ kind: 'invalid', reason: 'wrong_password' });
     });
   });
 
@@ -382,7 +383,7 @@ describe('checkLogin', () => {
       failTimes(' ghost ', 3);
       failTimes('GHOST', 3);
 
-      expect(attempt('ghost')).toEqual({ kind: 'invalid' });
+      expect(attempt('ghost')).toEqual({ kind: 'invalid', reason: 'unknown_user' });
     });
 
     it('does not let failures of another spelling delay a real username', () => {
@@ -397,7 +398,7 @@ describe('checkLogin', () => {
       failTimes('Ghost', 5);
 
       expect(attempt('Ghost')).toMatchObject({ kind: 'delayed' });
-      expect(attempt('ghost')).toEqual({ kind: 'invalid' });
+      expect(attempt('ghost')).toEqual({ kind: 'invalid', reason: 'unknown_user' });
     });
 
     it('folds case and surrounding spaces of an unknown email into one counter', () => {
@@ -410,7 +411,7 @@ describe('checkLogin', () => {
     it('keeps separate counters for different unknown names', () => {
       failTimes('ghost', 5);
 
-      expect(attempt('phantom')).toEqual({ kind: 'invalid' });
+      expect(attempt('phantom')).toEqual({ kind: 'invalid', reason: 'unknown_user' });
     });
 
     it('keeps the counter of a known account apart from a different-case unknown name', () => {

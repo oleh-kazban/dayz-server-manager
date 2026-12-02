@@ -168,7 +168,8 @@ export class ModService {
 
     // Local mods (sourceType === 'local') are strictly omitted
     const workshopMods = allMods.filter(
-      m => m.sourceType === MOD_SOURCE_TYPE.WORKSHOP && Boolean(m.workshopId),
+      (m): m is typeof m & { workshopId: string } =>
+        m.sourceType === MOD_SOURCE_TYPE.WORKSHOP && Boolean(m.workshopId),
     );
 
     // Filter disabled mods unless includeDisabled is true
@@ -178,7 +179,6 @@ export class ModService {
     const steamWsServerMods: ModPresetItemDto[] = [];
 
     for (const mod of eligibleMods) {
-      if (!mod.workshopId) continue;
       const item: ModPresetItemDto = {
         workshopId: mod.workshopId,
         name: mod.name,
