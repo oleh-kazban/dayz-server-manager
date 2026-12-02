@@ -120,24 +120,27 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Recommendation:** remove the duplicates.
 - **Decision:** no.
 
-#### TD-UI-010 · `HeroBanner` hardcodes colors · Medium
+#### TD-UI-010 · `HeroBanner` hardcodes colors (resolved) · Medium
 
 - **Evidence:** `HeroBanner.tsx:146` defines a gradient with `rgba(...)` values. Nine class names use `bg-white/10`, `text-white` and `border-white/...`.
 - **Impact:** these ignore the theme tokens. The banner sits on an image, so a fixed light-on-dark treatment may be intended.
 - **Recommendation:** define overlay tokens (for example `--color-overlay`, `--color-on-image`) in `themes.css`, or document the exception. No page uses `HeroBanner` today.
 - **Decision:** yes.
+- **Resolved (UI foundations, part A).** HeroBanner uses `--color-on-image`, `--color-on-image-surface` and `--color-hero-*` tokens. It stays dark in every theme, documented in the design system.
 
-#### TD-UI-011 · Raw `black` and `white` classes outside tokens · Low
+#### TD-UI-011 · Raw `black` and `white` classes outside tokens (resolved) · Low
 
 - **Evidence:** `Confirmation.tsx:43` and `KeywordConfirmation.tsx:66` use `bg-black/50` for the scrim. `Toggle.tsx:143` uses `bg-white` for the knob. The app sidebar scrim uses `bg-black/60` as well.
 - **Recommendation:** add a scrim token and a toggle-knob token, then use them everywhere.
 - **Decision:** yes, to approve new tokens.
+- **Resolved (UI foundations, part A).** `--color-scrim` and `--color-toggle-knob` replace `bg-black` and `bg-white` in Confirmation, KeywordConfirmation, Toggle and the sidebar scrim.
 
-#### TD-UI-012 · Segmented `Tabs` are 32 px high · Low
+#### TD-UI-012 · Segmented `Tabs` are 32 px high (resolved) · Low
 
 - **Evidence:** `Tabs.tsx:110` uses `h-8` for the `segmented` variant. The standard for interactive controls is 36 px (`h-9`). One call site uses the variant.
 - **Recommendation:** use `h-9`, or document tabs as a separate control class.
 - **Decision:** yes.
+- **Resolved (UI foundations, part A).** Segmented `Tabs` are `h-9`.
 
 #### TD-UI-013 · `customClassName` duplicates `containerClassName` · Medium
 
@@ -147,19 +150,21 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Recommendation:** remove `customClassName` everywhere and give `Loader` a `className`. Check each remaining control against the same rule.
 - **Decision:** no (it follows the existing standard).
 
-#### TD-UI-014 · Arbitrary font sizes across the kit · Medium
+#### TD-UI-014 · Arbitrary font sizes across the kit (resolved) · Medium
 
 - **Evidence:** about 80 hardcoded sizes in kit sources: 46 × `text-[11px]`, 28 × `text-[10px]`, 2 × `text-[9px]`, 2 × `text-[13px]`, plus `text-[27px]` and `text-[32px]`. The scale in the [design system](design/design-system.md) is 12 px (`text-xs`) upward.
 - **Impact:** type sizes drift per component, and nothing says which small size is correct for errors, badges or metadata.
 - **Decision (product owner):** the design system has no hardcoded values. Named small-text tokens are defined and the literals are replaced.
 - **Recommendation:** start from two tokens, `--text-caption` (11 px, for errors, helper text and metadata) and `--text-micro` (10 px, for badges and counters), each with a line height. Map the single `9px` and `13px` uses to the nearest token. The names and values are proposals to confirm when the work starts.
+- **Resolved (UI foundations, part A).** `--text-caption`, `--text-micro`, `--text-metric`, `--text-display` and the form tokens replace every `text-[Npx]` in the kit and the sidebar.
 
-#### TD-UI-018 · Hardcoded values beyond colors and font sizes · Medium
+#### TD-UI-018 · Hardcoded values beyond colors and font sizes (partly resolved) · Medium
 
 - **Rule (product owner):** the design system has no hardcoded values. Every color, size, radius, shadow and font size comes from a token.
 - **Evidence from the scans so far:** raw `rgba(...)` and `white`/`black` classes (TD-UI-010, TD-UI-011), arbitrary font sizes (TD-UI-014), and fixed dimensions such as the sidebar widths (`w-[228px]`, `w-[260px]`) and hardcoded radii and shadows in individual components. A full inventory of arbitrary Tailwind values (`[...]` classes that are not `var(--...)`) is part of the audit of each component.
 - **Recommendation:** list the arbitrary values per component as the audit proceeds, then add tokens for the ones that recur, and review the rest case by case. Consider a lint rule that rejects arbitrary values outside `var(--...)`, once the inventory is down.
 - **Decision:** yes, to approve the lint rule when the time comes.
+- **Partly resolved (UI foundations, part A).** Colors, font sizes, focus ring, z-index and popup shadows are tokens, and the remaining arbitrary values are listed in the design system inventory. The lint rule that rejects new ones is R14.
 
 #### TD-UI-015 · `PasswordInput` toggle is a hand-built 20 px button · Medium
 
@@ -186,12 +191,13 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Recommendation:** one tested `useMergedRef` helper in `libs/ui/src/hooks`, used everywhere.
 - **Decision:** no.
 
-#### TD-UI-020 · Focus indicators differ across components · Medium
+#### TD-UI-020 · Focus indicators differ across components (resolved) · Medium
 
 - **Evidence:** 29 × `focus-visible:ring-1`, 6 × `focus-visible:ring-2`, 10 × `focus-within:ring-1`, and only three uses of a ring offset. `Button` and `Checkbox` use `ring-2` with an offset. `Toggle`, the clear and show buttons, and most others use a 1 px ring with no offset or `ring-offset-1`.
 - **Impact:** keyboard users see a different focus style depending on the control, and the 1 px rings are hard to see on some themes.
 - **Recommendation:** define one focus-ring token (width, offset, color) and use it in every component.
 - **Decision (product owner):** one focus style everywhere. Proposed: 2 px ring with a 2 px offset, as `Button` has today.
+- **Resolved (UI foundations, part A).** One `focus-ring` utility (2 px ring, 2 px offset, brand color) replaces every `ring-1` and `ring-2` focus style in the kit, with `focus-inset-ring` for clipped containers.
 
 #### TD-UI-021 · Small touch and click targets · Medium
 
@@ -199,11 +205,12 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Recommendation:** use the kit's icon-only `Button` where a control has a button, and give toggles and checkboxes a 24 px minimum target.
 - **Decision:** no. It follows TD-UI-005 and TD-UI-015.
 
-#### TD-UI-022 · Form label and hint typography is inconsistent · Medium
+#### TD-UI-022 · Form label and hint typography is inconsistent (resolved) · Medium
 
 - **Evidence:** `Input` and `Select` labels are 12 px, medium weight, main color. `Checkbox` labels are 11 px in the secondary color. `Toggle` labels are 12 px. Error text is 11 px in `Input` and `Checkbox` but 12 px in `Select`. Descriptions are 10 px in `Checkbox` and `Toggle`.
 - **Recommendation:** define one form-label style and one form-hint style as tokens (with TD-UI-014) and use them in every field.
 - **Decision (product owner):** one style everywhere. Proposed: labels 12 px medium in the main color, hints and errors in the caption token (11 px).
+- **Resolved (UI foundations, part A).** `text-form-label` and `text-form-hint` are applied in every field.
 
 #### TD-UI-023 · Four components have no consumers · Medium
 
@@ -303,13 +310,14 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 
 > The next eight findings cover the display components. The labels are the same: **Verified** (seen in Storybook), **Code** (read from the source).
 
-#### TD-UI-034 · Reduced-motion preference is ignored · Medium
+#### TD-UI-034 · Reduced-motion preference is ignored (resolved) · Medium
 
 - **Verified:** with `prefers-reduced-motion: reduce` emulated, `StatusTag` still runs `animate-ping` and the `KpiCard` skeleton still runs `animate-pulse`. Only two custom animations (`animate-bell-ring`, `animate-popup-enter`) have a reduced-motion rule in `keyframes.css`.
 - **Code:** the same Tailwind utilities (`animate-spin`, `animate-pulse`, `animate-ping`, `animate-in`) are used by `Button`, `Loader`, `Skeleton`, `ProgressBar`, `NotificationMenu`, `Autosuggest`, `TagInput`, `TagSelect` and `TableColumnVisibility`.
 - **Impact:** users who ask the system for less motion still get continuous animation. The design system lists reduced motion as an accessibility rule.
 - **Recommendation:** one global `prefers-reduced-motion` rule in the kit styles that disables or shortens animation and transition durations, with a test or story note.
 - **Decision:** no.
+- **Resolved (UI foundations, part A).** One global `prefers-reduced-motion` rule shortens animations and transitions. The loader spin keeps a slow 1.5 s turn. The loader variants follow R-LOAD-2.
 
 #### TD-UI-035 · Semantic color maps are copied between `Tag`, `StatusTag` and `Notice` · Medium
 

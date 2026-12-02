@@ -47,26 +47,54 @@ Older theme ids (for example `tokyo`, `darcula`) are mapped to current ones when
 
 ### Token groups
 
-| Group     | Tokens                                                                                |
-| :-------- | :------------------------------------------------------------------------------------ |
-| Surfaces  | `canvas`, `surface`, `surface-subtle`, `surface-hover`, `surface-elevated`, `sidebar` |
-| Borders   | `border`, `border-subtle`, `border-hover`                                             |
-| Text      | `text-main`, `text-secondary`, `text-muted`, `text-inverse`                           |
-| Brand     | `primary`, `primary-hover`, `primary-light`, `primary-border`, `primary-fg`           |
-| Status    | `success`, `warning`, `danger`, `info`, each with `-light`, `-border` and `-fg`       |
-| Charts    | `chart-blue`, `chart-teal`, `chart-sky`, `chart-other`, `chart-grid`                  |
-| Shape     | `radius-card` 12 px, `radius-banner` 16 px                                            |
-| Elevation | `shadow-card`, `shadow-card-hover`, `shadow-dropdown`                                 |
+| Group     | Tokens                                                                                       |
+| :-------- | :------------------------------------------------------------------------------------------- |
+| Surfaces  | `canvas`, `surface`, `surface-subtle`, `surface-hover`, `surface-elevated`, `sidebar`        |
+| Borders   | `border`, `border-subtle`, `border-hover`                                                    |
+| Text      | `text-main`, `text-secondary`, `text-muted`, `text-inverse`                                  |
+| Brand     | `primary`, `primary-hover`, `primary-light`, `primary-border`, `primary-fg`                  |
+| Status    | `success`, `warning`, `danger`, `info`, each with `-light`, `-border` and `-fg`              |
+| Charts    | `chart-blue`, `chart-teal`, `chart-sky`, `chart-other`, `chart-grid`                         |
+| Shape     | `radius-card` 12 px, `radius-banner` 16 px                                                   |
+| Elevation | `shadow-card`, `shadow-card-hover`, `shadow-dropdown`                                        |
+| Type      | `text-caption` 11 px, `text-micro` 10 px, `text-metric` 27 px, `text-display` 32 px          |
+| Form text | `text-form-label` 12 px, `text-form-hint` 11 px                                              |
+| Logo type | `text-logo` 18 px and `text-logo-sub` 8 px (sidebar logo)                                    |
+| Overlays  | `scrim`, `toggle-knob`, `on-image`, `on-image-surface`, `hero-start`, `hero-mid`, `hero-end` |
+| Z-index   | `--z-popup` 50, `--z-toast` 60, `--z-modal` 70 (used as `z-[var(--z-popup)]`)                |
 
 The default theme uses Aegis Royal Blue (`--color-primary: #3366d6`). The status colors keep their meaning in every theme: green is healthy, amber needs attention, red is critical or destructive, blue is the primary action or neutral information.
 
 ### Rules
 
 - **No hardcoded values.** Every color, font size, spacing exception, radius, shadow and fixed dimension comes from a token. A literal such as `text-[11px]` or `#fff` in a component is a defect. Existing violations are tracked in the [tech debt register](../tech-debt.md).
+- **One focus ring.** Every focusable kit component uses `focus-ring` (2 px ring, 2 px offset, `--color-primary`, defined in `theme.css`) through a variant: `focus-visible:focus-ring`, `focus-within:focus-ring` for a wrapper around an inner input, `peer-focus-visible:focus-ring` for a custom control next to a hidden input. No `ring-1` focus style.
+- **Inset ring in clipped containers.** The outside ring of `focus-ring` is cut off by a parent with `overflow-hidden` or `overflow-auto`. For a focusable element flush inside such a parent (a scroll region, an underline tab list), use `focus-visible:focus-inset-ring` (2 px ring drawn inside). Do not remove the ring.
+- **One form style.** A field label is `text-form-label font-medium` in the main text color. A hint and an error are `text-form-hint`, secondary color for a hint and the danger color for an error.
+- **Scrim, knob, popups.** Dialog backdrops use `bg-scrim` (one value in every theme). The toggle knob uses `bg-toggle-knob`. Popups (menus, selects, date picker, tooltip) use `--shadow-dropdown` and `z-[var(--z-popup)]`. Menus, selects and the date picker use `rounded-xl`; the tooltip is a small label and keeps `rounded-md`.
+- **Exception: `HeroBanner` is dark in every theme.** It sits on a photo or a dark gradient, so its text and glass surfaces use `on-image` and `on-image-surface`, and its gradient uses `hero-start`, `hero-mid` and `hero-end`. These tokens are defined once and do not change per theme.
 - Name tokens by role (`danger`), never by appearance (`red-500`).
 - Never rely on color alone. Pair every state color with text or an icon.
 - Add a new token to every theme or to none.
 - Keep chart series distinguishable by more than hue.
+
+### Inventory of arbitrary values in `libs/ui` (R-TOK-6)
+
+Replaced by tokens: every `text-[Npx]` (11, 10, 9, 13, 27, 32 px; also 18 and 8 px in the app sidebar), every `ring-*` focus style, `bg-black`, `bg-white`, `text-white`, `border-white` and `rgba(...)` in components, the `z-50` and `zIndex: 50` of popups, the popup shadows, and the segmented `Tabs` height (`h-9`).
+
+Left as is, with the reason (the lint rule that rejects new ones is R14):
+
+| Value                                        | Where                                 | Reason                                                       |
+| :------------------------------------------- | :------------------------------------ | :----------------------------------------------------------- |
+| `min-h-[114px]`                              | `KpiCard` skeleton and card           | Fixed card height so a loading card does not shift the grid. |
+| `min-h-[180px]`                              | `HeroBanner`                          | The banner's design height.                                  |
+| `h-[18px]` (with `w-8`)                      | `Toggle` track                        | Track geometry tied to the 14 px knob and its translate.     |
+| `-mr-[7px]`                                  | `Tag` remove button                   | Optical alignment of the icon button inside a rounded tag.   |
+| `w-[min(24rem,100vw-1rem)]`                  | `NotificationMenu`                    | Viewport-bound width, no token form.                         |
+| `stroke-[2.5]`, `stroke-[3]`                 | check icons in `KpiCard`, `TagSelect` | Icon stroke weight at 10 to 12 px, no token form.            |
+| `ring-2 ring-[var(--color-primary)]/20`      | `FileUploader` drag-over state        | A drop highlight, not a focus ring.                          |
+| `z-10` on `HeroBanner` and `DatePicker`      | local stacking inside the component   | Not a popup layer; stays inside its own stacking context.    |
+| `w-[260px]` and `z-50` on the sidebar drawer | `apps/web` `Sidebar`                  | App layout, outside the kit; moves with the layout work.     |
 
 ## 4. Typography
 
@@ -110,7 +138,7 @@ Design intent for the dashboard, not yet built:
 - Motion explains a change, keeps orientation or gives feedback. It is short, subtle and never delays work.
 - Prefer opacity and small transforms. No bouncing and no constant pulsing in monitoring views.
 - Live metric updates are calm and never shift the layout.
-- `prefers-reduced-motion` is honored (`libs/ui/src/styles/keyframes.css`, the footer quote, the logo).
+- `prefers-reduced-motion` is honored by one global rule in `libs/ui/src/styles/theme.css`: animations and transitions end at once. The loader spin (`animate-spin`) stays and runs slower (1.5 s), because a still spinner does not show progress.
 - Never encode important status in animation alone.
 
 ## 8. Accessibility
