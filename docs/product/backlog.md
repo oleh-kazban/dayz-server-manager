@@ -3778,7 +3778,7 @@
 - **Parent**: `DSM-00159`
 - **Depends On**: `None`
 - **High-Level Requirements**:
-  A migration and `steamSettingsSchema` make `steamCmdPath` nullable and remove the fabricated first-boot default in `apps/server/src/routes/steam.ts`; existing configured paths are unchanged.
+  A migration and `steamSettingsSchema` make `steamCmdPath` nullable and remove the fabricated first-boot default in `apps/server/src/services/steam/steam-settings.service.ts`; existing configured paths are unchanged.
 - **Scope Boundaries**:
   - **Included**: Migration, contract change (backward compatible), tests.
   - **Excluded / Deferred**: UI (`DSM-00341`).

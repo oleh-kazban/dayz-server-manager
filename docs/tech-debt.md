@@ -675,24 +675,27 @@ The audit read the daemon's source (36 files, about 10,300 lines), ran its tests
 - **Recommendation:** one data directory setting (`DSM_DATA_DIR`) in the validated environment, resolved once at start-up and printed in the log. The appliance layout (`manager-data` next to `app/`) makes this the default.
 - **Resolved (server registration and data location).** `DSM_DATA_DIR` (default `manager-data`) is resolved to an absolute path once in `loadEnv`. The database, vault key, session key, setup file and config backups all derive from it (`config/data-dir.ts`), no data code reads `process.cwd()`, and the start-up log prints the folder. There is no data migration because no release exists.
 
-#### TD-SRV-003 · Route files hold domain logic · Medium
+#### TD-SRV-003 · Route files hold domain logic (resolved) · Medium
 
 - **Code:** `servers.ts` (794 lines), `server-mods.ts` (1,010 lines) and `steam.ts` (592 lines) contain the business rules, not only the HTTP handling: port conflict and port picking, defaults read from the disk on creation, preset merge and replace planning, and settings encryption. Lifecycle, config and Steam sign-in have services, but servers, mods and Steam settings do not.
 - **Impact:** the rules cannot be reused or tested without an HTTP request, and the route files are the longest in the daemon.
 - **Recommendation:** move them into `ServerService`, `ModService` and `SteamSettingsService`, as the lifecycle service already does. Keep the routes to parsing, calling a service and shaping the response.
 - **Decision:** no.
+- **Resolved (R9).** Server, mod and Steam settings rules moved into `ServerService`, `ModService` and `SteamSettingsService` (`services/server/` and `services/steam/`). The route files parse, call a service and shape the response. Failures travel as `ServiceError` and are sent by `sendServiceFailure`.
 
-#### TD-SRV-004 · Copied code in the daemon · Medium
+#### TD-SRV-004 · Copied code in the daemon (resolved) · Medium
 
 - **Code:** the same session-activity throttle (60 s) is written in `app.ts` (`isSessionActive`) and in the refresh route. There are two SSE implementations: `SseHub.subscribe` (no `reply.hijack()`, its own heartbeat) and `openEventStream` (hijacks the reply). The role check existed five times (fixed, see TD-01), and the path rules four times (TD-13).
 - **Recommendation:** one session helper, one SSE writer used by both the hub and the per-client stream, and the central `requireRoot`.
 - **Decision:** no.
+- **Resolved (R9).** One SSE writer (`services/realtime/sse-writer.ts`) serves the hub and the per-client stream. The session activity throttle already existed once (`touchSession`); the second copy named here was not found. The role check is central (TD-01).
 
-#### TD-SRV-005 · Two validation styles · Low
+#### TD-SRV-005 · Two validation styles (resolved) · Low
 
 - **Code:** handlers validate with Zod `safeParse` (35 places, some through `parseOrSendError` and some as repeated inline blocks that build the same error response). Only `auth.ts` and `health.ts` also declare a Fastify JSON schema, and only they have response schemas. Other responses are shaped by hand.
 - **Recommendation:** one helper for "parse or send the error", and either Zod for request and response everywhere, or Fastify schemas generated from the contracts.
 - **Decision:** no.
+- **Resolved (R9).** One `parseOrSend` helper (`utils/request-parse.ts`) replaced the inline parse-and-reply blocks. Zod stays the only schema source; Fastify JSON schemas remain only in `auth` and `health`.
 
 #### TD-SRV-006 · Expired sessions are never deleted (resolved) · Low
 
@@ -708,29 +711,33 @@ The audit read the daemon's source (36 files, about 10,300 lines), ran its tests
 - **Recommendation:** move it into the schema, or drop it for the data directory setting.
 - **Resolved (server registration and data location).** `DSM_BACKUP_DIR` and `DATABASE_PATH` are removed in favor of `DSM_DATA_DIR`. `loadEnv` fails at start with a message that names `DSM_DATA_DIR` when either is set.
 
-#### TD-SRV-009 · Silent error handling and blocking calls · Low
+#### TD-SRV-009 · Silent error handling and blocking calls (resolved) · Low
 
 - **Code:** 33 `catch` blocks are empty or only swallow the error (for example when a kill signal fails). Some are right (a process that already exited), but each deserves a one-line reason or a log entry. Synchronous file calls (`existsSync`, `statSync`, `readdirSync`, `statfsSync`) run inside request handlers, 17 in the Steam runner and 14 in the Steam path service, and block the event loop while they run. On a local admin tool this is minor.
 - **Recommendation:** review each empty `catch`, log at `debug` where it is deliberate, and use the promise-based `fs` API in request paths.
 - **Decision:** no.
+- **Resolved (R9).** Every swallowing `catch` has a one-line reason. The synchronous file calls in the Steam path service, the Steam runner and the session folder helper use the promise-based `fs` API.
 
-#### TD-SRV-010 · No log entry for failed sign-ins and rate-limit hits · Low
+#### TD-SRV-010 · No log entry for failed sign-ins and rate-limit hits (resolved) · Low
 
 - **Code:** a wrong password, an unknown user and a `429` leave no log line. An operator cannot see that someone is guessing passwords.
 - **Recommendation:** log failed sign-ins (user name, IP, reason) at `warn`, and later write them to the audit trail.
 - **Decision:** no.
+- **Resolved (R9).** A failed sign-in and a rate-limit hit write a `warn` line (event, address, reason; the typed name is cut at 100 characters). No password, token or hash is logged.
 
-#### TD-SRV-011 · Dependency advisories in `fast-uri` · Low
+#### TD-SRV-011 · Dependency advisories in `fast-uri` (resolved) · Low
 
 - **Verified:** `pnpm audit --prod` reports four advisories (two moderate, two low) in `fast-uri`, a transitive dependency of Fastify through `ajv`. All are fixed in `fast-uri` 3.1.9 or later.
 - **Recommendation:** add a `pnpm-workspace.yaml` override for `fast-uri`, as is done for `undici`, until Fastify updates.
 - **Decision:** no.
+- **Resolved (R9).** `pnpm-workspace.yaml` overrides `fast-uri@<3.1.9` to 3.1.9. `pnpm audit --prod` reports no `fast-uri` advisory.
 
-#### TD-SRV-012 · Password hashes carry no parameters · Low
+#### TD-SRV-012 · Password hashes carry no parameters (resolved) · Low
 
 - **Code:** a hash is stored as `salt:hex` (scrypt with its default cost, 64-byte key). The format has no version or cost, so raising the cost later needs a format change and a rehash on the next sign-in.
 - **Recommendation:** store `scrypt$N$r$p$salt$hash` and rehash after a successful sign-in when the cost is out of date.
 - **Decision:** no.
+- **Resolved (R9).** New hashes use `scrypt$N$r$p$salt$hash`. Old `salt:hex` hashes still verify and are replaced after the next successful sign-in. Malformed hashes fail the check and never throw.
 
 #### TD-SRV-013 · A `GET` request writes to the database (resolved) · Medium
 
@@ -739,12 +746,13 @@ The audit read the daemon's source (36 files, about 10,300 lines), ran its tests
 - **Recommendation:** keep the behavior but make it explicit: a `POST .../config/server-dz/sync` that the page calls first, or a file check at server start and at save, and keep `GET` free of writes.
 - **Resolved (server registration and data location).** `GET` is read-only. `POST /servers/:id/config/server-dz/sync` records the external revision and updates `queryPort` and `maxPlayers` (`ServerDzConfigService.sync`); the editor page calls it first. The same check runs before a server starts and before a config save. Parallel syncs insert one revision (immediate transaction).
 
-#### TD-SRV-014 · `server-fs-inspector.service.ts`: repeated status objects and a probe that writes · Low
+#### TD-SRV-014 · `server-fs-inspector.service.ts`: repeated status objects and a probe that writes (resolved) · Low
 
 - **Code:** the 914-line file builds each path status by hand: 28 object literals with `configuredPath`, and eight near-identical early returns that repeat the same nine fields (`executableRunnable: false` and the others). A small builder for "status plus issue" would cut the file by a large part. The code `INSTALL_DIR_MISSING` is also used for "lacks read or traverse permissions", which is a different problem.
 - **Code:** the path check is a `POST` that writes a probe file (`.dsm_fs_probe_<uuid>.tmp`) into the profile and BattlEye folders and removes it. A crash between the write and the delete leaves the file in the game folder. `inspect()` also reads `process.platform` directly instead of taking it as an input.
 - **Recommendation:** one builder for status and issue, a dedicated code for the permission case, the platform as a parameter, and a note in the response that the check writes a probe.
 - **Decision:** no.
+- **Resolved (R9).** `reportPath` and `reportExecutable` build the path statuses. The permission problem has its own code, `INSTALL_DIR_NOT_READABLE`. `inspect` takes the platform as an input. The response carries `writesProbeFile: true`, the path-check UI says the check writes a probe file, and a stale probe file is removed at the next check.
 
 #### TD-SRV-015 · Steam settings start with guessed paths · Low
 
@@ -752,11 +760,12 @@ The audit read the daemon's source (36 files, about 10,300 lines), ran its tests
 - **Recommendation:** store no path until the operator or the auto-detection sets one, as the backlog item says.
 - **Decision:** no.
 
-#### TD-SRV-016 · The "no non-null assertion" rule is not enforced · Low
+#### TD-SRV-016 · The "no non-null assertion" rule is not enforced (resolved) · Low
 
 - **Code:** the conventions say no `!`, but lint uses `tseslint.configs.recommended`, which does not include `no-non-null-assertion`. There are 4 in the daemon (`server-mods.ts` lines 552, 656 and 862, `steam.ts` line 98) and 3 more in the web and libraries.
 - **Recommendation:** turn on `@typescript-eslint/no-non-null-assertion` as an error and replace the seven uses with a check or a typed helper.
 - **Decision:** no.
+- **Resolved (R9).** `@typescript-eslint/no-non-null-assertion` is an error for production code (spec, test, fixture and story files are exempt). The production uses are replaced with checks.
 
 #### TD-SRV-017 · `positionAt` is written twice (resolved) · Low
 
@@ -938,10 +947,10 @@ No library has `any`, non-null assertions or TODO comments. The only `eslint-dis
 - **Recommendation:** acknowledge messages and add a keep-alive before any feature holds a session open. Test against a real DayZ server.
 - **Decision:** no.
 
-#### TD-LIB-004 · Contracts mix wire types, domain types and repeated rules (partly resolved) · Low
+#### TD-LIB-004 · Contracts mix wire types, domain types and repeated rules (resolved) · Low
 
 - **Resolved (R6):** the port range and defaults, the path rules, the password rule and the Steam constants are defined once (see TD-12, TD-13, TD-09, TD-14). The RCON client keeps its own printable-ASCII check on purpose: it guards the BattlEye wire protocol and is wider than the user-facing contract rule.
-- **Still open:** the wire and database date split below (R9).
+- **Resolved (R9):** the wire schemas accept ISO strings only; `utils/iso-date.ts` converts a `Date` once, in the mappers.
 
 - **Code:** 11 fields use `z.string().datetime().or(z.date())`, so the same schema accepts a string from the wire and a `Date` from the database code (`mod.contract.ts` and others). The port range (1024 to 65535), the path rules, the RCON password character set and the mod folder rules appear in several schemas or libraries (see TD-13 and TD-12). The RCON client also has its own password check (printable ASCII, 0x20 to 0x7e), wider than the contract's, which excludes space and some punctuation.
 - **Recommendation:** separate the wire schema (strings) from the mapping done in the database layer, and define each constant and rule once in the contracts library.
@@ -951,8 +960,9 @@ No library has `any`, non-null assertions or TODO comments. The only `eslint-dis
 
 - **Resolved (slice 3a of the first-run setup).** `initDatabase` opens and migrates only. It reads no environment variable and creates no account. The first account comes from the setup account that `prepareIdentity` creates at server start (see TD-SRV-008 and TD-07).
 
-#### TD-LIB-006 · A process check starts PowerShell on every poll on Windows · Low
+#### TD-LIB-006 · A process check starts PowerShell on every poll on Windows (resolved) · Low
 
 - **Code:** `isAlive` checks the pid, then reads the process identity through `Get-CimInstance` in a new PowerShell process. The lifecycle poll (every 5 s by default) calls it for every re-adopted server. Starting PowerShell costs tens to hundreds of milliseconds of CPU each time on a host that is busy running a game server. Not measured.
 - **Recommendation:** read the identity once when a process is adopted and check only the pid and a cheap start-time source during polls, or use a native handle.
 - **Decision:** no.
+- **Resolved (R9).** Not an issue as described: the lifecycle poll only checks the pid (`isPidRunning`). The identity read through PowerShell runs once per tracked server at reconcile, once at promotion to running, at spawn and before a kill. No code change.

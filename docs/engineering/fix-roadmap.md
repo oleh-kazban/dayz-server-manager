@@ -39,7 +39,7 @@ This roadmap puts every finding of the first audit pass into one ordered list of
 | R6  | Contracts and constants cleanup            | `TD-13`, `TD-12`, `TD-09`, `TD-10`, `TD-14`, `TD-LIB-004`, `TD-SRV-017`                                         | M    | none       | 2    |
 | R7  | Roles and first-run setup                  | `TD-01`, `TD-07`, `TD-LIB-005`, and new backlog items (root, setup screen, operators page, reset command)       | L    | R1         | 2    |
 | R8  | UI foundations                             | UI kit packages 2, 3 and 4: tokens, `Button`, shared building blocks                                            | L    | R5         | 2    |
-| R9  | Server structure                           | `TD-SRV-003`, `004`, `005`, `006`, `007`, `009`, `010`, `011`, `012`, `014`, `016`, `TD-LIB-006`                | L    | R4, R6     | 3    |
+| R9  | Server structure                           | `TD-SRV-003`, `004`, `005`, `006`, `007`, `009`, `010`, `011`, `012`, `014`, `016`, `TD-LIB-004` (dates)        | L    | R4, R6     | 3    |
 | R10 | Modals and overlays                        | UI kit package 6, `TD-WEB-006`                                                                                  | L    | R8         | 3    |
 | R11 | Web structure and notifications            | `TD-WEB-010`, `012`, `TD-08`                                                                                    | L    | R3, R8     | 3    |
 | R12 | Forms, data display, editor and log viewer | UI kit packages 5, 7 and 8                                                                                      | L    | R8, R10    | 4    |
@@ -68,7 +68,7 @@ Already done: `TD-04` (the README was rewritten), and `TD-UI-001` and `TD-UI-002
 - **R6 Contracts and constants cleanup (implemented; review pending).** One definition for each path rule, port default, password rule and timeout, and removal of the error codes nothing emits.
 - **R7 Roles and first-run setup.** One central `requireRoot`, no seeded account, a setup screen with a one-time token, an operators page and a host command to reset the root password.
 - **R8 UI foundations.** Named tokens, one focus ring, one label and hint style, the typed icon-only `Button`, `useMergedRef`, one field shell, one popup surface, one spinner and one tone map.
-- **R9 Server structure.** Services for servers, mods and Steam settings, one SSE writer and one session helper, one validation style, session cleanup, `trustProxy`, a builder for the path inspector, and the smaller hygiene items.
+- **R9 Server structure (implemented; review pending).** Services for servers, mods and Steam settings, one SSE writer and one session helper, one validation style, session cleanup, `trustProxy`, a builder for the path inspector, and the smaller hygiene items.
 - **R10 Modals and overlays.** One `Modal` on the native `<dialog>`, the confirm flow that stays open with a spinner, toasts and popups in the top layer, errors that stay until dismissed, and focus moved into every dialog.
 - **R11 Web structure and notifications.** The five large view components split into hooks and parts, and the toast and bell model as decided: toasts for request results, the bell for background events, with a stored history.
 - **R12 Forms, data display, editor and log viewer.** The rest of the UI kit plan.

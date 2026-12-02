@@ -24,15 +24,16 @@ The daemon does not serve the web app yet. In production, one process is meant t
 
 **Decorators** available to every route as `fastify.<name>`:
 
-| Decorator                     | What it is                                                                    |
-| :---------------------------- | :---------------------------------------------------------------------------- |
-| `db`, `sqlite`, `closeDb`     | Drizzle handle, raw `better-sqlite3` handle, and the close function           |
-| `sseHub`, `sseTickets`        | The broadcast hub and the single-use ticket store                             |
-| `lifecycle`                   | `ServerLifecycleService`                                                      |
-| `isSessionActive(sid)`        | Checks the session row and expiry, and records activity at most once a minute |
-| `authenticate`                | Route hook that requires a valid access token                                 |
-| `authenticateSse`             | Route hook that accepts a one-time ticket, or falls back to `authenticate`    |
-| `authenticateIgnoringSession` | Route hook for logout: verifies the access token but not the session row      |
+| Decorator                                             | What it is                                                                    |
+| :---------------------------------------------------- | :---------------------------------------------------------------------------- |
+| `db`, `sqlite`, `closeDb`                             | Drizzle handle, raw `better-sqlite3` handle, and the close function           |
+| `sseHub`, `sseTickets`                                | The broadcast hub and the single-use ticket store                             |
+| `lifecycle`                                           | `ServerLifecycleService`                                                      |
+| `serverService`, `modService`, `steamSettingsService` | The route business rules (section 7)                                          |
+| `isSessionActive(sid)`                                | Checks the session row and expiry, and records activity at most once a minute |
+| `authenticate`                                        | Route hook that requires a valid access token                                 |
+| `authenticateSse`                                     | Route hook that accepts a one-time ticket, or falls back to `authenticate`    |
+| `authenticateIgnoringSession`                         | Route hook for logout: verifies the access token but not the session row      |
 
 **Plugins:** `@fastify/cors` (origins from `CORS_ORIGIN`, credentials allowed), `@fastify/rate-limit` (`global: false`, so only routes that ask for a limit have one), `@fastify/sensible`, and `@fastify/jwt` (secret from `SESSION_SECRET` or `.session.key`).
 
@@ -140,27 +141,30 @@ Two kinds of streams, both SSE:
 
 Services hold the logic; routes parse input, call a service and shape the response. All of them live in `apps/server/src/services/`.
 
-| Service                                          | Responsibility                                                                                       |
-| :----------------------------------------------- | :--------------------------------------------------------------------------------------------------- |
-| `ServerLifecycleService`                         | State machine, spawn, graceful stop through RCON, force-kill watchdog, restart, reconcile after boot |
-| `ServerDzConfigService`                          | Reads, validates and writes `serverDZ.cfg`, with a version token to detect outside edits             |
-| `ConfigEditLockService`                          | Edit lease per server and file, with a 120 s expiry and a heartbeat                                  |
-| `config-atomic-writer`                           | Temporary file, backup, atomic rename                                                                |
-| `BattlEyeConfigService`                          | Generates the BattlEye RCON config from the stored password                                          |
-| `launch-command.service`                         | Builds the launch command preview from stored options and mods (uses `@aegis/dayz-config`)           |
-| `ServerFsInspectorService`, `server-path-safety` | Validates server paths: no traversal, null bytes or symlink escape, per host platform                |
-| `server-secrets`                                 | Encrypts and decrypts the RCON password with the vault                                               |
-| `SteamRunnerService`                             | The SteamCMD session: login, Steam Guard challenge, status                                           |
-| `SteamPathService`                               | Validates SteamCMD and Workshop paths                                                                |
-| `SteamWorkshopService`                           | Steam Web API calls (10 s timeout, 50 items per batch, up to 200 items per collection)               |
-| `server-log`                                     | Finds the newest `.RPT` file, reads its tail, follows it                                             |
-| `SseHub`, `SseTicketStore`, `event-stream`       | Realtime, see section 6                                                                              |
+| Service                                               | Responsibility                                                                                                                   |
+| :---------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
+| `ServerService`, `ModService`, `SteamSettingsService` | Business rules of the server, mod and Steam settings routes. They throw `ServiceError`; routes send it with `sendServiceFailure` |
+| `ServerLifecycleService`                              | State machine, spawn, graceful stop through RCON, force-kill watchdog, restart, reconcile after boot                             |
+| `ServerDzConfigService`                               | Reads, validates and writes `serverDZ.cfg`, with a version token to detect outside edits                                         |
+| `ConfigEditLockService`                               | Edit lease per server and file, with a 120 s expiry and a heartbeat                                                              |
+| `config-atomic-writer`                                | Temporary file, backup, atomic rename                                                                                            |
+| `BattlEyeConfigService`                               | Generates the BattlEye RCON config from the stored password                                                                      |
+| `launch-command.service`                              | Builds the launch command preview from stored options and mods (uses `@aegis/dayz-config`)                                       |
+| `ServerFsInspectorService`, `server-path-safety`      | Validates server paths: no traversal, null bytes or symlink escape, per host platform. The check writes and removes a probe file |
+| `server-secrets`                                      | Encrypts and decrypts the RCON password with the vault                                                                           |
+| `SteamRunnerService`                                  | The SteamCMD session: login, Steam Guard challenge, status                                                                       |
+| `SteamPathService`                                    | Validates SteamCMD and Workshop paths                                                                                            |
+| `SteamWorkshopService`                                | Steam Web API calls (10 s timeout, 50 items per batch, up to 200 items per collection)                                           |
+| `server-log`                                          | Finds the newest `.RPT` file, reads its tail, follows it                                                                         |
+| `SseHub`, `SseTicketStore`, `event-stream`            | Realtime, see section 6                                                                                                          |
 
 Config files are limited to 64 KiB (`SERVER_CONFIG_MAX_BYTES`). The config routes accept a body of that size plus 32 KiB of envelope.
 
 ## 8. Logging
 
 Fastify's logger (pino) writes to standard output at `LOG_LEVEL`. The request serializer redacts the query values `ticket`, `token`, `access_token`, `refresh_token` and `sessionToken`, so a credential in a URL never reaches the log. Parameter names are matched after percent-decoding and without regard to case, so `?%74icket=` is redacted too. A name that does not decode to one of these names is left unchanged. Credentials are never logged elsewhere.
+
+A failed sign-in (event `sign_in_failed`: typed name cut at 100 characters, address, reason) and a rate-limit hit (event `rate_limited`: address, method, route) write one `warn` line each. Passwords, tokens and hashes are never logged.
 
 ## 9. Tests
 
