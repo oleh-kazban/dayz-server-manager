@@ -43,7 +43,7 @@ type SteamPathField = 'steamCmdPath' | 'steamWorkshopPath' | 'steamMetaPath';
 
 interface SteamPathCheck {
   field: SteamPathField;
-  validate: (value: string, paths: SteamPathService) => PathValidationResult;
+  validate: (value: string, paths: SteamPathService) => Promise<PathValidationResult>;
   fallbackCode: ApiErrorCode;
   fallbackMessage: string;
 }
@@ -213,13 +213,13 @@ export class SteamSettingsService {
   }
 
   async get(): Promise<SteamSettingsDto> {
-    return this.toDto(this.getOrCreateDefaultSettings());
+    return await this.toDto(this.getOrCreateDefaultSettings());
   }
 
   async update(data: UpdateSteamSettingsDto): Promise<SteamSettingsDto> {
     const current = this.getOrCreateDefaultSettings();
 
-    this.validatePathPreconditions(data);
+    await this.validatePathPreconditions(data);
 
     const effectiveMode = data.authMode ?? current.authMode;
     const effectiveUsername =
@@ -254,7 +254,7 @@ export class SteamSettingsService {
       .where(eq(steamSettings.id, 'default'))
       .run();
 
-    return this.toDto(this.getOrCreateDefaultSettings());
+    return await this.toDto(this.getOrCreateDefaultSettings());
   }
 
   async clearSession(): Promise<{ success: true; message: string }> {
@@ -369,9 +369,9 @@ export class SteamSettingsService {
       .run();
   }
 
-  private toDto(row: SteamSettings): SteamSettingsDto {
-    const workshop = this.paths.getVolumeCapacity(row.steamWorkshopPath);
-    const meta = this.paths.getVolumeCapacity(row.steamMetaPath);
+  private async toDto(row: SteamSettings): Promise<SteamSettingsDto> {
+    const workshop = await this.paths.getVolumeCapacity(row.steamWorkshopPath);
+    const meta = await this.paths.getVolumeCapacity(row.steamMetaPath);
     return mapSteamSettingsDetail(row, {
       workshop: workshop ?? undefined,
       meta: meta ?? undefined,
@@ -382,13 +382,13 @@ export class SteamSettingsService {
    * Rejects the first invalid path with the toast-level error code and a `fieldErrors` entry
    * for the offending input, so the client highlights and focuses it (user feedback contract).
    */
-  private validatePathPreconditions(data: UpdateSteamSettingsDto): void {
+  private async validatePathPreconditions(data: UpdateSteamSettingsDto): Promise<void> {
     for (const { field, validate, fallbackCode, fallbackMessage } of STEAM_PATH_CHECKS) {
       const value = data[field];
       if (value === undefined) {
         continue;
       }
-      const check = validate(value, this.paths);
+      const check = await validate(value, this.paths);
       if (!check.valid) {
         const errorCode = check.errorCode ?? fallbackCode;
         const message = check.message ?? fallbackMessage;

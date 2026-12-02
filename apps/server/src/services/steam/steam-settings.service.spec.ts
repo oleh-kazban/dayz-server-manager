@@ -96,12 +96,12 @@ describe('SteamSettingsService', () => {
     dbInstance = initDatabase({ dbPath: ':memory:' });
     hub = { broadcast: vi.fn() };
     pathService = {
-      validateSteamCmdPath: vi.fn().mockReturnValue({ valid: true }),
-      validateStoragePath: vi.fn().mockReturnValue({ valid: true }),
-      getVolumeCapacity: vi.fn().mockReturnValue(null),
+      validateSteamCmdPath: vi.fn().mockResolvedValue({ valid: true }),
+      validateStoragePath: vi.fn().mockResolvedValue({ valid: true }),
+      getVolumeCapacity: vi.fn().mockResolvedValue(null),
     };
     runner = {
-      clearSessionTokens: vi.fn().mockReturnValue({ success: true, clearedCount: 2 }),
+      clearSessionTokens: vi.fn().mockResolvedValue({ success: true, clearedCount: 2 }),
       spawnAuthenticatedLogin: vi.fn().mockResolvedValue(undefined),
       submitChallengeOtp: vi.fn(),
       abortChallenge: vi.fn(),
@@ -164,7 +164,7 @@ describe('SteamSettingsService', () => {
     });
 
     it('reports the volume capacity of the workshop and meta paths', async () => {
-      pathService.getVolumeCapacity.mockImplementation((p: string) =>
+      pathService.getVolumeCapacity.mockImplementation(async (p: string) =>
         p.includes('workshop')
           ? { totalBytes: 500, freeBytes: 150 }
           : { totalBytes: 250, freeBytes: 80 },
@@ -255,7 +255,7 @@ describe('SteamSettingsService', () => {
 
   describe('update paths', () => {
     it('applies a partial update, keeps the other fields and returns storage stats', async () => {
-      pathService.getVolumeCapacity.mockReturnValue({ totalBytes: 9, freeBytes: 3 });
+      pathService.getVolumeCapacity.mockResolvedValue({ totalBytes: 9, freeBytes: 3 });
       const service = build();
       const before = await service.get();
 
@@ -280,7 +280,7 @@ describe('SteamSettingsService', () => {
     });
 
     it('reports the first invalid path with a fieldErrors entry and writes nothing', async () => {
-      pathService.validateSteamCmdPath.mockReturnValue({
+      pathService.validateSteamCmdPath.mockResolvedValue({
         valid: false,
         errorCode: 'INVALID_STEAMCMD_PATH',
         message: 'Binary does not exist',
@@ -305,7 +305,7 @@ describe('SteamSettingsService', () => {
     });
 
     it('checks the workshop path before the metadata path', async () => {
-      pathService.validateStoragePath.mockImplementation((p: string) => ({
+      pathService.validateStoragePath.mockImplementation(async (p: string) => ({
         valid: false,
         errorCode: 'STORAGE_PATH_NOT_WRITABLE',
         message: `bad ${p}`,
@@ -322,8 +322,8 @@ describe('SteamSettingsService', () => {
       ['steamWorkshopPath', 'STORAGE_PATH_NOT_WRITABLE', 'Invalid Workshop path'],
       ['steamMetaPath', 'STORAGE_PATH_NOT_WRITABLE', 'Invalid SteamCMD metadata path'],
     ] as const)('falls back to a default code and message for %s', async (field, code, message) => {
-      pathService.validateSteamCmdPath.mockReturnValue({ valid: false });
-      pathService.validateStoragePath.mockReturnValue({ valid: false });
+      pathService.validateSteamCmdPath.mockResolvedValue({ valid: false });
+      pathService.validateStoragePath.mockResolvedValue({ valid: false });
 
       const err = await rejection(build().update({ [field]: '/some/dir' }));
 
@@ -385,7 +385,7 @@ describe('SteamSettingsService', () => {
     });
 
     it('checks the paths before the username rule', async () => {
-      pathService.validateSteamCmdPath.mockReturnValue({
+      pathService.validateSteamCmdPath.mockResolvedValue({
         valid: false,
         errorCode: 'INVALID_STEAMCMD_PATH',
         message: 'bad',
@@ -523,7 +523,7 @@ describe('SteamSettingsService', () => {
       [3, 'Session tokens cleared successfully (3 files removed).'],
       [0, 'Session tokens cleared successfully (0 files removed).'],
     ])('answers with the removed count %i', async (clearedCount, message) => {
-      runner.clearSessionTokens.mockReturnValue({ success: true, clearedCount });
+      runner.clearSessionTokens.mockResolvedValue({ success: true, clearedCount });
 
       expect(await build().clearSession()).toEqual({ success: true, message });
     });
@@ -555,6 +555,23 @@ describe('SteamSettingsService', () => {
       expect(err.statusCode).toBe(409);
       expect(err.errorCode).toBe('SESSION_CLEAR_FAILED');
       expect(err.message).toBe('EBUSY: locked');
+      expect(readRow().sessionStatus).toBe('AUTHENTICATED');
+      expect(hub.broadcast).not.toHaveBeenCalled();
+    });
+
+    it('fails with 409 SESSION_CLEAR_FAILED and keeps the status when clearing rejects', async () => {
+      const service = await setRow({ sessionStatus: 'AUTHENTICATED' });
+      runner.clearSessionTokens.mockRejectedValue(
+        Object.assign(new Error('Failed to clear session tokens: EBUSY'), {
+          errorCode: 'SESSION_CLEAR_FAILED',
+        }),
+      );
+
+      const err = await rejection(service.clearSession());
+
+      expect(err.statusCode).toBe(409);
+      expect(err.errorCode).toBe('SESSION_CLEAR_FAILED');
+      expect(err.message).toBe('Failed to clear session tokens: EBUSY');
       expect(readRow().sessionStatus).toBe('AUTHENTICATED');
       expect(hub.broadcast).not.toHaveBeenCalled();
     });
