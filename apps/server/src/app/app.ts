@@ -33,6 +33,7 @@ import { registerSteamRoutes } from '../routes/steam';
 import { registerWorkshopRoutes } from '../routes/workshop';
 import { LoginAttemptGuard } from '../services/identity/attempt-guard';
 import { findLiveSession, touchSession } from '../services/identity/sessions';
+import { clientAddress } from '../services/identity/sign-in';
 import { sseHub } from '../services/realtime/sse-hub';
 import { SseTicketStore } from '../services/realtime/sse-ticket-store';
 import { ConfigEditLockService } from '../services/server/config-edit-lock.service';
@@ -209,9 +210,18 @@ export function buildApp(options: BuildAppOptions): FastifyInstance {
   );
 
   app.setErrorHandler(
-    (error: Error & { statusCode?: number; errorCode?: string }, _request, reply) => {
+    (error: Error & { statusCode?: number; errorCode?: string }, request, reply) => {
       const statusCode = error.statusCode ?? 500;
       if (statusCode === 429) {
+        request.log.warn(
+          {
+            event: 'rate_limited',
+            ip: clientAddress(request.ip),
+            method: request.method,
+            route: request.routeOptions.url,
+          },
+          'Rate limit hit',
+        );
         return sendApiError(reply, 429, 'AUTH_RATE_LIMIT_EXCEEDED', error.message);
       }
       if (statusCode === 400) {

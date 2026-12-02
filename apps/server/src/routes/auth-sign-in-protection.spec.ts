@@ -336,3 +336,178 @@ describe('Password hash upgrade on sign-in (R-HASH-2, R-HASH-3)', () => {
     expect(text).not.toContain(legacy);
   });
 });
+
+describe('Sign-in log (R-LOG-1, R-LOG-2)', () => {
+  const T0 = 1_700_000_000_000;
+  const CLIENT = '192.0.2.77';
+  const OTHER_CLIENT = '192.0.2.78';
+  const WRONG_PASSWORD = 'wrong-password-canary-7731';
+  let app: FastifyInstance;
+  let dbInstance: DatabaseInstance;
+  let lines: string[];
+
+  beforeEach(async () => {
+    lines = [];
+    dbInstance = initDatabase({ dbPath: ':memory:' });
+    app = buildApp({
+      config: loadEnv({
+        SESSION_SECRET: 'test-session-secret-at-least-32-chars-long!',
+        LOG_LEVEL: 'info',
+      }),
+      db: dbInstance,
+      loginGuard: new LoginAttemptGuard({ now: () => T0 }),
+      logStream: { write: line => lines.push(line) },
+    });
+    await app.ready();
+  });
+
+  afterEach(async () => {
+    await app.close();
+    dbInstance.close();
+  });
+
+  const login = (usernameOrEmail: string, password: string, remoteAddress = CLIENT) =>
+    app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/login',
+      remoteAddress,
+      payload: { password, usernameOrEmail },
+    });
+  const entries = () => lines.map(line => JSON.parse(line) as Record<string, unknown>);
+  const warns = () => entries().filter(entry => entry.level === 40);
+  const failTimes = async (name: string, times: number, remoteAddress = CLIENT) => {
+    for (let i = 0; i < times; i++) {
+      expect((await login(name, WRONG_PASSWORD, remoteAddress)).statusCode).toBe(401);
+    }
+  };
+
+  it('logs one warn line for a wrong password', async () => {
+    insertUser(dbInstance, { username: 'admin' });
+
+    await login('admin', WRONG_PASSWORD);
+
+    expect(warns()).toHaveLength(1);
+    expect(warns()[0]).toMatchObject({
+      event: 'sign_in_failed',
+      usernameOrEmail: 'admin',
+      ip: CLIENT,
+      reason: 'wrong_password',
+      msg: 'Sign-in failed',
+    });
+  });
+
+  it('logs one warn line for an unknown user', async () => {
+    await login('ghost', WRONG_PASSWORD);
+
+    expect(warns()).toHaveLength(1);
+    expect(warns()[0]).toMatchObject({
+      event: 'sign_in_failed',
+      usernameOrEmail: 'ghost',
+      ip: CLIENT,
+      reason: 'unknown_user',
+      msg: 'Sign-in failed',
+    });
+  });
+
+  it('logs the name with the guard 429 as too_many_attempts, one line per refusal', async () => {
+    insertUser(dbInstance, { username: 'admin' });
+    await failTimes('admin', 5);
+    lines.length = 0;
+
+    const res = await login('admin', WRONG_PASSWORD);
+
+    expect(res.statusCode).toBe(429);
+    expect(warns()).toHaveLength(1);
+    expect(warns()[0]).toMatchObject({
+      event: 'sign_in_failed',
+      usernameOrEmail: 'admin',
+      ip: CLIENT,
+      reason: 'too_many_attempts',
+      msg: 'Sign-in failed',
+    });
+  });
+
+  it('logs the plugin 429 with address, method and route only', async () => {
+    // Ten different names stay under the per-name guard; the eleventh hits the per-address limit.
+    for (let i = 0; i < 10; i++) {
+      expect((await login(`ghost-${i}`, WRONG_PASSWORD)).statusCode).toBe(401);
+    }
+    lines.length = 0;
+
+    const res = await login('ghost-late', WRONG_PASSWORD);
+
+    expect(res.statusCode).toBe(429);
+    expect(res.json().errorCode).toBe('AUTH_RATE_LIMIT_EXCEEDED');
+    expect(warns()).toHaveLength(1);
+    const [entry] = warns();
+    expect(entry).toMatchObject({
+      event: 'rate_limited',
+      ip: CLIENT,
+      method: 'POST',
+      route: '/api/v1/auth/login',
+      msg: 'Rate limit hit',
+    });
+    expect(entry).not.toHaveProperty('usernameOrEmail');
+    expect(entry).not.toHaveProperty('reason');
+  });
+
+  it('writes no password, token or hash to the log', async () => {
+    const admin = insertUser(dbInstance, { username: 'admin' });
+    const stored = dbInstance.db.select().from(users).where(eq(users.id, admin.id)).get();
+    await failTimes('admin', 2);
+    await failTimes('ghost', 1);
+    const ok = await login('admin', DEFAULT_TEST_PASSWORD);
+    const { accessToken, refreshToken } = ok.json();
+    await failTimes('admin', 5, OTHER_CLIENT);
+    await login('admin', WRONG_PASSWORD, OTHER_CLIENT);
+
+    const text = lines.join('');
+
+    expect(ok.statusCode).toBe(200);
+    expect(stored?.passwordHash).toBeTruthy();
+    expect(text).not.toContain(WRONG_PASSWORD);
+    expect(text).not.toContain(DEFAULT_TEST_PASSWORD);
+    expect(text).not.toContain(accessToken);
+    expect(text).not.toContain(refreshToken);
+    expect(text).not.toContain(stored?.passwordHash ?? '');
+    expect(text).not.toContain('"password"');
+  });
+
+  it('cuts a name over 100 characters and keeps one of exactly 100', async () => {
+    const exact = 'e'.repeat(100);
+    const long = `${'x'.repeat(100)}TAIL-MARKER`;
+
+    await login(exact, WRONG_PASSWORD);
+    await login(long, WRONG_PASSWORD, OTHER_CLIENT);
+
+    const [first, second] = warns();
+    expect(first?.usernameOrEmail).toBe(exact);
+    expect(second?.usernameOrEmail).toBe('x'.repeat(100));
+    expect(lines.join('')).not.toContain('TAIL-MARKER');
+  });
+
+  it('answers unknown user and wrong password with byte-identical 401 bodies', async () => {
+    insertUser(dbInstance, { username: 'admin' });
+
+    const wrong = await login('admin', WRONG_PASSWORD);
+    const unknown = await login('ghost', WRONG_PASSWORD, OTHER_CLIENT);
+
+    expect(wrong.statusCode).toBe(401);
+    expect(unknown.statusCode).toBe(401);
+    expect(unknown.body).toEqual(wrong.body);
+  });
+
+  it('answers a delayed unknown user and a delayed wrong password with identical 429 bodies', async () => {
+    insertUser(dbInstance, { username: 'admin' });
+    await failTimes('admin', 5);
+    await failTimes('ghost', 5, OTHER_CLIENT);
+
+    const known = await login('admin', WRONG_PASSWORD);
+    const unknown = await login('ghost', WRONG_PASSWORD, OTHER_CLIENT);
+
+    expect(known.statusCode).toBe(429);
+    expect(unknown.statusCode).toBe(429);
+    expect(unknown.body).toEqual(known.body);
+    expect(unknown.headers['retry-after']).toBe(known.headers['retry-after']);
+  });
+});

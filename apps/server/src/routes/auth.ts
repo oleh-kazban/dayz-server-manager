@@ -12,10 +12,11 @@ import {
 import { sessions, users } from '@aegis/database';
 
 import { checkLogin } from '../services/identity/login-attempt';
+import { findLoginAccount } from '../services/identity/login-name';
 import { rotateRefreshToken } from '../services/identity/refresh-rotation';
 import { revokeSessions } from '../services/identity/sessions';
 import { isSetupExpired } from '../services/identity/setup-account';
-import { issueSignIn, signInContext } from '../services/identity/sign-in';
+import { clientAddress, issueSignIn, signInContext } from '../services/identity/sign-in';
 import { sendApiError } from '../utils/api-error';
 import { parseOrSend } from '../utils/request-parse';
 
@@ -76,6 +77,24 @@ export const registerAuthRoutes: FastifyPluginAsync = async fastify => {
           password,
         },
       );
+      if (result.kind !== 'ok') {
+        // The 401 body stays identical for both reasons; only the log tells them apart.
+        let reason = 'too_many_attempts';
+        if (result.kind === 'invalid') {
+          reason = findLoginAccount(fastify.db, usernameOrEmail).user
+            ? 'wrong_password'
+            : 'unknown_user';
+        }
+        request.log.warn(
+          {
+            event: 'sign_in_failed',
+            usernameOrEmail: usernameOrEmail.slice(0, 100),
+            ip: clientAddress(request.ip),
+            reason,
+          },
+          'Sign-in failed',
+        );
+      }
       if (result.kind === 'delayed') {
         const seconds = result.retryAfterSeconds;
         reply.header('retry-after', String(seconds));
