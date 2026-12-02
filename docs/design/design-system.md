@@ -24,7 +24,7 @@ Avoid: aggressive military-HUD styling, heavy blur or transparency behind dense 
 
 - **Name:** Aegis. **Descriptor:** DayZ Server Manager.
 - **Logo:** the `Logo` component (`apps/web/src/components/layout/Logo.tsx`) is a first-party SVG with a tent mark (`aegis-logo__tent`), a loading state and a hover animation. It stays a bespoke asset and does not come from an icon library.
-- **Icons:** Lucide line icons only. Icon-only controls carry an accessible label.
+- **Icons:** Lucide line icons only. Icon-only controls carry an accessible label. Use the icon-only `Button` (`icon` plus a required `aria-label`) at a target of at least 24 px. `ghost` is the padded low-emphasis action; `text` is an inline action with a 24 px pseudo-element hit area that adds no height (not navigation: use a link).
 
 ## 3. Themes and tokens
 

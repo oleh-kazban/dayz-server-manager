@@ -63,35 +63,39 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Decision (product owner):** a loading button is disabled and shows a spinner. The current behavior is correct: `Button` sets `disabled` while `isLoading` and renders the spinner.
 - **Left over:** `SaveButton` uses `aria-disabled` for its "no changes" state, which is a different state with a tooltip, so the two mechanisms do not conflict. A natively disabled button can lose keyboard focus during an async action. That stays an accepted trade-off unless a user-facing problem appears.
 
-#### TD-UI-003 · Button: width changes when loading starts without an icon · Medium
+#### TD-UI-003 · Button: width changes when loading starts without an icon (resolved) · Medium
 
 - **Problem:** the spinner replaces `leftIcon` only. With no left icon it is added, widening the button.
 - **Evidence:** measured in the browser. A button with no icon grows from 121.3 px to 145.3 px (+24 px) when loading starts. A button with an icon keeps its width (105.2 px), because the spinner replaces the icon. `rightIcon` still disappears while loading.
 - **Recommendation:** reserve a fixed slot for the spinner, or keep the width stable while loading.
 - **Decision:** no.
+- **Resolved (UI foundations, part B).** While loading, the label and icons stay in the DOM faded out (`opacity-0`) and one centered spinner is overlaid, so the width never changes.
 
-#### TD-UI-004 · Button tests check class names, not behavior · Medium
+#### TD-UI-004 · Button tests check class names, not behavior (resolved) · Medium
 
 - **Evidence:** six of ten tests in `Button.test.tsx` assert that `className` contains token strings. No test covers keyboard activation (Enter and Space), the `aria-disabled` path used by `SaveButton`, or the `text` variant ignoring icon-only.
 - **Impact:** the tests pass when the visuals break and miss real regressions. This breaks the [testing rules](engineering/testing.md#4-what-a-good-test-looks-like).
 - **Recommendation:** rewrite around behavior: click, keyboard, loading and disabled states, accessible names.
 - **Decision:** no.
+- **Resolved (UI foundations, part B).** `Button.test.tsx` covers click, Enter and Space, loading, disabled, the `aria-disabled` path and accessible names.
 
-#### TD-UI-005 · Button: icon-only API · Medium
+#### TD-UI-005 · Button: icon-only API (resolved) · Medium
 
 - **Decision (product owner):** the kit keeps an icon-only button.
 - **Evidence:** all 11 usages of `isIconOnly` are on self-closing buttons that have an icon, so auto-detection (no children plus an icon) already produces the same result. Ten of the eleven are `ghost`; no `secondary` or `primary` icon-only button exists. All 12 icon-only buttons have an accessible name, but nothing in the types enforces it.
 - **Problem:** the explicit prop is redundant, and an icon-only button without `aria-label` is allowed by the types.
 - **Recommendation:** remove `isIconOnly` and make icon-only a typed form: an icon plus a required `aria-label` and no children, so the accessible name is enforced at compile time.
 - **Decision (product owner):** approved as recommended.
+- **Resolved (UI foundations, part B).** `Button` is a discriminated union: `icon` plus a required `aria-label`, or labelled with optional `leftIcon` and `rightIcon`. `isIconOnly` is removed and all call sites are migrated.
 
-#### TD-UI-006 · Button: element-form icons are speculative · Medium
+#### TD-UI-006 · Button: element-form icons are speculative (resolved) · Medium
 
 - **Evidence:** `ButtonIcon` accepts a Lucide component, any component, or a React element, and `renderIcon` has a `cloneElement` branch for elements. No production call site passes an element. Only one test does.
 - **Recommendation:** accept components only and delete the branch.
 - **Decision (product owner):** approved as recommended.
+- **Resolved (UI foundations, part B).** `ButtonIcon` accepts components only and the `cloneElement` branch is deleted.
 
-#### TD-UI-007 · Button: `text` and `ghost` need defined roles · Low
+#### TD-UI-007 · Button: `text` and `ghost` need defined roles (resolved) · Low
 
 - **Decision (product owner):** the kit keeps a text-only variant.
 - **Evidence:** `ghost` has 23 usages (11 icon-only, 12 labelled: Cancel, Back, dialog actions). `text` has one (`ModsView`, "Reset to Load Order"). They differ in more than color:
@@ -107,18 +111,21 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Problems:** the focus ring differs. With no padding the hit area is about 16 px high, which is below the WCAG 2.2 target size minimum (24 px) unless it counts as an inline target. A `text` button that navigates should be a link, not a button.
 - **Recommendation:** keep both and write down the rule: `ghost` for low-emphasis actions, `text` for inline actions only. Give `text` the same focus ring as the others and a minimum hit area that does not change line height. Use a link for navigation.
 - **Decision:** yes, to confirm the roles.
+- **Resolved (UI foundations, part B).** The roles are in the `ButtonVariant` JSDoc. `text` has the standard focus ring and `h-auto`, and a 24 px hit area from an `after:absolute after:-inset-1` pseudo-element, so it adds no height. "Reset to default" (column picker) and "Clear selection" (bulk actions) are now `text` actions in the primary color; they were muted text.
 
-#### TD-UI-008 · Button stories do not match the API · Low
+#### TD-UI-008 · Button stories do not match the API (resolved) · Low
 
 - **Evidence:** the controls for `leftIcon`, `rightIcon` and `isIconOnly` are not wired. `WorkbenchToolbarShowcase` and `TableActionsShowcase` are application compositions, not parts of the Button contract. Storybook renders correctly once the environment is fixed, so this can be checked directly.
 - **Recommendation:** wire the controls and move the showcases out of the Button stories.
 - **Decision:** no.
+- **Resolved (UI foundations, part B).** The controls are wired and the two showcases moved to `libs/ui/src/button/Showcases.stories.tsx`.
 
-#### TD-UI-009 · Button: small cleanups · Low
+#### TD-UI-009 · Button: small cleanups (resolved) · Low
 
 - **Evidence:** `font-medium` is duplicated in the `text` variant. `aria-busy="false"` is always rendered. The `className` passed by `TableColumnVisibility` repeats what Button already applies.
 - **Recommendation:** remove the duplicates.
 - **Decision:** no.
+- **Resolved (UI foundations, part B).** The duplicate `font-medium`, the always-rendered `aria-busy` and the repeated `className` in `TableColumnVisibility` are removed.
 
 #### TD-UI-010 · `HeroBanner` hardcodes colors (resolved) · Medium
 
@@ -166,12 +173,13 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Decision:** yes, to approve the lint rule when the time comes.
 - **Partly resolved (UI foundations, part A).** Colors, font sizes, focus ring, z-index and popup shadows are tokens, and the remaining arbitrary values are listed in the design system inventory. The lint rule that rejects new ones is R14.
 
-#### TD-UI-015 · `PasswordInput` toggle is a hand-built 20 px button · Medium
+#### TD-UI-015 · `PasswordInput` toggle is a hand-built 20 px button (resolved) · Medium
 
 - **Where:** `libs/ui/src/input/PasswordInput.tsx`.
 - **Evidence:** measured in Storybook: the show or hide button is 20 × 20 px, below the WCAG 2.2 target size minimum of 24 px. The spacing exception may not apply, because the input field sits 10 px away. It is a raw `<button>` with its own focus ring (`ring-1`) instead of the kit's icon-only `Button`.
 - **Recommendation:** use the kit's icon-only `Button` (ghost) at a compliant size, which also gives it the standard focus ring.
 - **Decision:** no.
+- **Resolved (UI foundations, part B).** The toggle is an icon-only ghost `Button` with a 24 px minimum target.
 
 #### TD-UI-016 · `PasswordInput` API duplicates `Input` · Low
 
@@ -199,11 +207,12 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Decision (product owner):** one focus style everywhere. Proposed: 2 px ring with a 2 px offset, as `Button` has today.
 - **Resolved (UI foundations, part A).** One `focus-ring` utility (2 px ring, 2 px offset, brand color) replaces every `ring-1` and `ring-2` focus style in the kit, with `focus-inset-ring` for clipped containers.
 
-#### TD-UI-021 · Small touch and click targets · Medium
+#### TD-UI-021 · Small touch and click targets (resolved) · Medium
 
 - **Evidence (from the classes, not measured in a browser except the first):** the `PasswordInput` toggle is 20 × 20 px (measured), the `Select` clear button is about 18 × 18 px (`p-0.5` plus a 14 px icon), the `Toggle` track is 32 × 18 px, and a `Checkbox` is 16 × 16 px (its label enlarges the target when present). WCAG 2.2 sets a 24 px minimum target. The kit has 39 raw `<button>` elements outside `Button`.
 - **Recommendation:** use the kit's icon-only `Button` where a control has a button, and give toggles and checkboxes a 24 px minimum target.
 - **Decision:** no. It follows TD-UI-005 and TD-UI-015.
+- **Resolved (UI foundations, part B).** Icon actions use the icon-only `Button` (at least 24 px), and `Toggle` has `min-h-6 min-w-6` and `Checkbox` has a 24 px label target (`size-6`). Option rows, field triggers, menu items and similar stay raw.
 
 #### TD-UI-022 · Form label and hint typography is inconsistent (resolved) · Medium
 
