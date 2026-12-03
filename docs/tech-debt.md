@@ -895,6 +895,7 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 #### TD-WEB-010 · Very large view components · Medium
 
 - **Code:** `ModsView.tsx` (1,007 lines), `SteamSettingsView.tsx` (948), `AddModModal.tsx` (841), `ServerSettingsView.tsx` (746) and `ImportModsModal.tsx` (648) each mix data fetching, form state, validation rules and markup. The largest have the lowest coverage (`SteamSettingsView` 88.8%, `ModsView` 89.5%, `AddModModal` 90.3% statements).
+- **Progress (R11 part B).** `ModsView`, `AddModModal` and `ImportModsModal` are split (largest file 309 lines). `SteamSettingsView` and `ServerSettingsView` remain (part C).
 - **Recommendation:** split each into a data hook, a form hook and presentational parts, as `server-config` already does (`useConfigEditSession`, `ServerConfigCard`).
 - **Decision:** no.
 
@@ -906,7 +907,7 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 
 #### TD-WEB-012 · Small conventions · Low
 
-- **Code:** two non-null assertions in `ImportModsModal.tsx` (lines 143 and 371, see TD-SRV-016). `session-storage.driver.ts` logs "Failed to set" in its `remove` function (copy of the set message). Four mutations in `profile.mutations.ts` have no `onError` in the hook (the call sites handle errors, as the profile form showed).
+- **Code:** two non-null assertions in `ImportModsModal.tsx` (resolved before the R11 part B split; the file has none, see TD-SRV-016). `session-storage.driver.ts` logs "Failed to set" in its `remove` function (copy of the set message). Four mutations in `profile.mutations.ts` have no `onError` in the hook (the call sites handle errors, as the profile form showed).
 - **Recommendation:** fix the lint rule, the log text, and keep one place for error handling per mutation.
 - **Decision:** no.
 
