@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -50,7 +50,9 @@ function Harness({
           key={index}
           type="button"
           ref={optionRef(index)}
-          onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => onOptionKeyDown(event, index)}
+          onKeyDown={(event: ReactKeyboardEvent<HTMLButtonElement>) =>
+            onOptionKeyDown(event, index)
+          }
         >
           {`Option ${index}`}
         </button>
