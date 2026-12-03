@@ -128,6 +128,15 @@ Build new controls and popups from these blocks, not from copies of their markup
 - **No fixed test ids.** Kit components never set a `data-testid` themselves. A `data-testid` passed by the caller lands on the root element, and tests otherwise query by role, label and text.
 - **Messages.** `UiMessagesProvider` takes a deep-partial `messages` map and merges it over its parent provider, or over `defaultMessages` (English) when there is none. `useUiMessages()` reads the map. A message is a string, or a function that takes one params object (for example `pagination.page({ page })`). Every user-facing `aria-label` and default string in the kit comes from the map, and an explicit prop (`label`, `closeLabel`, `emptyText`) wins over it. Translations, plural forms and the code editor phrases are not part of the map yet (TD-UI-072).
 
+### Modal and confirmations
+
+- **`Modal`** is the only dialog in the app: a native `<dialog>` opened with `showModal()` when it mounts. Props: `title`, `description`, `icon`, `size` (`sm`, `md`, `lg`), `footer`, `isBusy`, `initialFocusRef`, `role` and `onClose`. There is no `open` prop: the caller mounts it to open it and unmounts it to close it. `Modal` never closes itself.
+- `onClose` runs for the close button, Escape and a backdrop click. While `isBusy` is true all three do nothing and the close button is disabled. The panel uses tokens only (`--color-border`, `--shadow-card`, `bg-scrim`).
+- **Focus.** On open, focus goes to `initialFocusRef`, else the first enabled form control, else the first action that is not the close button, else the dialog. On unmount, focus returns to the element that was focused before.
+- **Scroll lock** is one global CSS rule, `body:has(dialog[open])`. Code never sets `document.body.style`. The mobile navigation drawer uses the same idea through a `data-scroll-lock` attribute.
+- **`ConfirmDialogShell`** is the shared `alertdialog` of `Confirmation` and `KeywordConfirmation`: variant icon, close button, Cancel (focused on open) and Confirm with the lockout countdown. `KeywordConfirmation` adds a labelled input with the instruction linked through `aria-describedby`.
+- **Confirm flow.** Confirm only calls `onConfirm`; nothing closes inside the kit. The caller keeps the dialog mounted and passes `isLoading` while the action runs (spinner on Confirm; Cancel, close, Escape and backdrop locked), and unmounts it on success. On failure the dialog stays open and the red toast shows; the toast is visible above a native modal only after part B (top layer). The synchronous discard prompt is the one case that closes at once.
+
 ## 6. Layout
 
 The application is desktop-first and also works on a phone.

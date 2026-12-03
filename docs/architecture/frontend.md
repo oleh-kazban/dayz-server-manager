@@ -50,7 +50,7 @@ Imports use the aliases `@aegis/web/core` and `@aegis/web/components`. A feature
 | `core/navigation`    | Route paths, scopes, breadcrumbs and the sidebar configuration                                               |
 | `core/features`      | Module feature flags                                                                                         |
 | `core/storage`       | Typed `localStorage` and `sessionStorage` drivers, validated with Zod                                        |
-| `core/layout`        | The layout store (mobile sidebar) and `useModalDialog`                                                       |
+| `core/layout`        | The layout store (mobile sidebar)                                                                            |
 | `core/markdown`      | A sanitized Markdown viewer, used by the help modal                                                          |
 | `core/config`        | The app version                                                                                              |
 

@@ -384,21 +384,23 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 
 > The next seven findings cover the overlays: `Confirmation`, `KeywordConfirmation`, `Tooltip`, `Toast`, the three menus and `usePopup`. Use counts in the app: `Confirmation` 10 (6 files), `KeywordConfirmation` 1, `Tooltip` 1, `DotsFloatingMenu` 1, `NotificationMenu` 1, `FloatingMenu` 0, toasts through `notify.ts`.
 
-#### TD-UI-042 · Two modal systems, and no `Modal` in the kit · High
+#### TD-UI-042 · Two modal systems, and no `Modal` in the kit (partly resolved) · High
 
 - **Code:** `Confirmation` and `KeywordConfirmation` use the native `<dialog>` with `showModal()`. Nine app modals (`StopServerDialog`, `AddModModal`, `EditModModal`, `ExportPresetModal`, `ImportModsModal`, `CreateServerModal`, `SteamDiagnosticsModal`, `SteamGuardChallengeModal`, `FaqModal`) use a `div role="dialog"` with the app hook `useModalDialog`, which re-implements Escape, the Tab focus trap, the scroll lock and a workaround for stacked native dialogs (`hasStackedDialog`). The kit has no `Modal`, `Drawer` or `Popover`.
 - **Verified:** an element appended to `body` with `z-index: 9999` (the toaster) is painted under the backdrop of an open native modal, and a hit test at its position returns the dialog. A toast raised while a `Confirmation` is open sits under the backdrop and its close button cannot be used. The same applies to every `usePopup` popup (`z-50`) rendered inside a native modal.
 - **Impact:** focus handling, scroll lock, backdrop, animation and Escape exist twice and differ. A failure toast during a native dialog breaks the feedback contract visually.
 - **Recommendation:** one kit `Modal` on the native `<dialog>`, used by every modal; `Confirmation` built on it; `useModalDialog` retired. Render toasts and popups in the top layer (the `popover` attribute) so they stack correctly.
 - **Decision (product owner):** standardize on the native `<dialog>`. This is the largest overlay change.
+- **Partly resolved (overlays, part A); top layer in part B.** The kit has one `Modal` on the native `<dialog>`, all nine app modals use it, and `useModalDialog` and `hasStackedDialog` are deleted. Scroll lock is one CSS rule. Toasts and popups in the top layer are still open (part B).
 
-#### TD-UI-043 · `Confirmation` and `KeywordConfirmation` · Medium
+#### TD-UI-043 · `Confirmation` and `KeywordConfirmation` (resolved) · Medium
 
 - **Code:** the two components share about 70 lines (header, icon, close button, cancel and confirm buttons, timer text) and differ only by the keyword input. Both hardcode `backdrop:bg-black/50` (TD-UI-011) and `rounded-2xl`. The corner close button and `Cancel` do the same thing, and the close button uses `isIconOnly` (TD-UI-005).
 - **Code:** in `KeywordConfirmation` the input has no label (the keyword is its placeholder), and the instruction "Type ... to confirm" is a sibling paragraph not linked with `aria-describedby`.
 - **Code, to verify in the running app:** a confirm click closes the native dialog first and then calls `onConfirm`. The app passes `isLoading={mutation.isPending}` from five call sites, but by then the dialog is already closed, so the spinner and the blocked Escape are never visible. The Storybook stories cannot show this, because they unmount the dialog on confirm.
 - **Recommendation:** build both on a shared `ConfirmDialogShell`, label the keyword input, and decide the confirm flow: either keep the dialog open until the action ends (then `isLoading` works), or remove `isLoading`.
 - **Decision (product owner):** the dialog stays open with a spinner while the action runs, then closes when it ends. `isLoading` stays and must work. On failure the dialog stays open and the error toast shows (see TD-UI-042).
+- **Resolved (overlays, part A).** Both are built on `ConfirmDialogShell` over `Modal`, use tokens for the scrim and border, and label the keyword input with a linked instruction. Confirm only calls `onConfirm`; the caller keeps the dialog mounted while the action runs (`isLoading`) and unmounts it on success. All call sites follow this, except the synchronous discard prompt, which closes at once. The failure toast over the dialog needs part B (top layer).
 
 #### TD-UI-044 · `Tooltip` · Medium
 
@@ -857,12 +859,13 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Decision:** no.
 - **Resolved (data freshness and errors).** A saved server now reloads the list, the detail and every `serverDZ.cfg` query through one shared step (`invalidateServerChanged`), so the config card no longer keeps a stale error.
 
-#### TD-WEB-006 · Modals do not move focus into the dialog · Medium
+#### TD-WEB-006 · Modals do not move focus into the dialog (resolved) · Medium
 
 - **Verified:** after "Add Mod" opens its dialog, `document.activeElement` is still the "Add Mod" button behind it. Tab stays inside the dialog (0 escapes in 40 presses), Escape closes it and returns focus to the button, so only the initial focus is missing. A screen-reader user hears nothing from the dialog.
 - **Code:** `useModalDialog` traps Tab and restores focus but never focuses the dialog or its first field. This belongs with TD-UI-042 (one modal system).
 - **Recommendation:** focus the dialog heading or the first field when it opens.
 - **Decision:** no.
+- **Resolved (overlays, part A).** `Modal` focuses the first form control, else the first action, else the dialog, and returns focus to the opener on unmount.
 
 #### TD-WEB-007 · The header search box is not a control (resolved) · Medium
 
