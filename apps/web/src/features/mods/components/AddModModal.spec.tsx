@@ -486,6 +486,15 @@ describe('AddModModal', () => {
   });
 
   describe('Tab 3: Local Mod', () => {
+    it('calls onClose when Cancel is clicked on an untouched form', () => {
+      renderModal();
+
+      fireEvent.click(screen.getByRole('tab', { name: /Local Mod/i }));
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+      expect(mockOnClose).toHaveBeenCalledTimes(1);
+    });
+
     it('validates local mod fields client-side and submits local mod DTO', async () => {
       vi.mocked(apiClient.mods.add).mockResolvedValueOnce({
         ...createdMod,
