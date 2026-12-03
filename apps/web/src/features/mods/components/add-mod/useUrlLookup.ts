@@ -48,6 +48,7 @@ export function useUrlLookup({
     onError: (err: Error) => {
       if (err instanceof ApiError && err.errorCode === 'STEAM_WORKSHOP_INVALID_INPUT') {
         setInputError('Enter a numeric Workshop ID or a steamcommunity.com Workshop URL.');
+        return;
       }
       notifyApiError(err, 'Workshop Lookup Failed');
     },

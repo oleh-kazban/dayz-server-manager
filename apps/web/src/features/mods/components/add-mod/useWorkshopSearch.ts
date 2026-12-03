@@ -51,6 +51,7 @@ export function useWorkshopSearch({
       if (err instanceof ApiError && err.errorCode === 'STEAM_WEB_API_KEY_REQUIRED') {
         setMissingApiKey(true);
         setSearchResult(null);
+        return;
       }
       notifyApiError(err, 'Workshop Search Failed');
     },

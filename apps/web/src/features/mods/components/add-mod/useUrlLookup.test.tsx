@@ -139,7 +139,7 @@ describe('useUrlLookup', () => {
     expect(result.current.selectedItems.map(i => i.name)).toEqual(['CF', 'COT']);
   });
 
-  it('shows an inline error and still toasts when the input is invalid', async () => {
+  it('shows an inline error and raises no toast when the input is invalid', async () => {
     vi.mocked(apiClient.mods.lookupWorkshop).mockRejectedValueOnce(
       new ApiError('Bad', 400, {
         statusCode: 400,
@@ -158,7 +158,7 @@ describe('useUrlLookup', () => {
         'Enter a numeric Workshop ID or a steamcommunity.com Workshop URL.',
       ),
     );
-    expect(showToast.error).toHaveBeenCalled();
+    expect(showToast.error).not.toHaveBeenCalled();
   });
 
   it('raises only a toast for other lookup failures', async () => {

@@ -145,7 +145,7 @@ describe('useWorkshopSearch', () => {
     expect(result.current.selectedItems.map(i => i.name)).toEqual(['CF']);
   });
 
-  it('flags a missing Steam Web API key, clears the result and still toasts', async () => {
+  it('flags a missing Steam Web API key, clears the result and raises no toast', async () => {
     const { result } = setup();
     await search(result, resultOf(2));
 
@@ -161,7 +161,7 @@ describe('useWorkshopSearch', () => {
 
     await waitFor(() => expect(result.current.missingApiKey).toBe(true));
     expect(result.current.searchResult).toBeNull();
-    expect(showToast.error).toHaveBeenCalled();
+    expect(showToast.error).not.toHaveBeenCalled();
   });
 
   it('clears the missing-key flag after a later successful search', async () => {
