@@ -68,7 +68,7 @@ describe('SteamWebApiKeyVaultSection', () => {
 
   it('links to the Steam API key page in a new tab', () => {
     setup();
-    const link = screen.getByRole('link', { name: /steamcommunity\.com\/dev\/apikey/ });
+    const link = screen.getByRole('link', { name: 'steamcommunity.com/dev/apikey' });
     expect(link).toHaveAttribute('href', 'https://steamcommunity.com/dev/apikey');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'));
