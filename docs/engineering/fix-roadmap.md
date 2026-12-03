@@ -69,7 +69,7 @@ Already done: `TD-04` (the README was rewritten), and `TD-UI-001` and `TD-UI-002
 - **R7 Roles and first-run setup.** One central `requireRoot`, no seeded account, a setup screen with a one-time token, an operators page and a host command to reset the root password.
 - **R8 UI foundations (implemented; part C review pending).** Named tokens, one focus ring, one label and hint style, the typed icon-only `Button`, `useMergedRef`, one field shell, one popup surface, one spinner and one tone map.
 - **R9 Server structure (implemented; review pending).** Services for servers, mods and Steam settings, one SSE writer and one session helper, one validation style, session cleanup, `trustProxy`, a builder for the path inspector, and the smaller hygiene items.
-- **R10 Modals and overlays.** One `Modal` on the native `<dialog>`, the confirm flow that stays open with a spinner, toasts and popups in the top layer, errors that stay until dismissed, and focus moved into every dialog.
+- **R10 Modals and overlays (implemented; review pending).** One `Modal` on the native `<dialog>`, the confirm flow that stays open with a spinner, toasts and popups in the top layer, errors that stay until dismissed, and focus moved into every dialog.
 - **R11 Web structure and notifications.** The five large view components split into hooks and parts, and the toast and bell model as decided: toasts for request results, the bell for background events, with a stored history.
 - **R12 Forms, data display, editor and log viewer.** The rest of the UI kit plan.
 - **R13 Translations.** Message provider and strings for the kit and the app, with plural-aware messages.

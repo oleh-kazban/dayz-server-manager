@@ -419,12 +419,13 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Decision:** no.
 - **Resolved (overlays, part B).** Default durations: success and info 4000 ms, warning 6000 ms, danger until dismissed. The title is a `p`, the live region is the toast root only, the dismiss target is 24 px, and the container uses `--z-toast` and the overlay host.
 
-#### TD-UI-046 · The three menus overlap · Medium
+#### TD-UI-046 · The three menus overlap (resolved) · Medium
 
 - **Code:** `FloatingMenu` and `DotsFloatingMenu` share about 90 lines (trigger ref merge, closing when disabled, focusing the first option, arrow, Home and End handling). `FloatingMenu` supports no disabled options while `DotsFloatingMenu` does. `FloatingMenu` picks one value, as `Select` does, with a different role (`menuitemradio` against `listbox`). `DotsFloatingMenu` keys options by `label`, so two equal labels collide. The triggers are raw `button` elements with a 1 px focus ring (TD-UI-005, TD-UI-020), and `aria-controls` points at a menu that does not exist while closed (TD-UI-025). These two menus are the only popups that use `--shadow-dropdown` (TD-UI-029).
 - **Decision (product owner):** keep `FloatingMenu` (built in advance) and define the split: `Select` for form fields, `FloatingMenu` for toolbar and filter choices. Document it in the component stories.
 - **Recommendation:** one `useMenuKeyboard` hook for both, disabled options in both, and a key from a stable id.
 - **Decision:** no.
+- **Resolved (menus, part C).** `useMenuKeyboard` serves both menus. `FloatingMenu` and `DotsFloatingMenu` support disabled options, key options by `value` and `id`, and render their triggers with the kit `Button`. The split is documented in the stories and the design system.
 
 #### TD-UI-047 · `NotificationMenu` (resolved) · Medium
 
@@ -433,7 +434,7 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Code:** the row content is written twice (button variant and `div` variant, about 35 duplicated lines). The empty state re-implements `EmptyState`. The panel is a `role="dialog"` popover that moves focus in but does not trap it. It hardcodes `text-[10px]`, `text-[11px]` and `max-h-84`. It has one consumer (`Header`).
 - **Recommendation:** apply `maxWidth` from `usePopup` with a `w-[min(24rem,100vw-1rem)]` style size, always show the dismiss control (or show it on touch), extract one row layout, and reuse `EmptyState`.
 - **Decision:** no.
-- **Resolved (accessibility fixes in components in use).** The panel width follows the viewport and the dismiss button is always visible. The duplicated row layout and the `EmptyState` reuse remain (R8).
+- **Resolved (accessibility fixes in components in use).** The panel width follows the viewport and the dismiss button is always visible. The row layout is one `NotificationRow` and the panel id comes from `usePopup` (menus, part C).
 
 #### TD-UI-048 · `usePopup` (resolved) · Medium
 
