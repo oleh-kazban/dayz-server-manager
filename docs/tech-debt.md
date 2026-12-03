@@ -892,10 +892,10 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Decision:** no.
 - **Resolved (data freshness and errors).** For the four path and storage codes the toast description is the server message, so the toast and the inline text agree. An `ApiError` with no message never shows "HTTP request failed".
 
-#### TD-WEB-010 · Very large view components · Medium
+#### TD-WEB-010 · Very large view components (resolved) · Medium
 
 - **Code:** `ModsView.tsx` (1,007 lines), `SteamSettingsView.tsx` (948), `AddModModal.tsx` (841), `ServerSettingsView.tsx` (746) and `ImportModsModal.tsx` (648) each mix data fetching, form state, validation rules and markup. The largest have the lowest coverage (`SteamSettingsView` 88.8%, `ModsView` 89.5%, `AddModModal` 90.3% statements).
-- **Progress (R11 part B).** `ModsView`, `AddModModal` and `ImportModsModal` are split (largest file 309 lines). `SteamSettingsView` and `ServerSettingsView` remain (part C).
+- **Resolved (R11 parts B and C).** The five views are split into data hooks, form hooks and presentational parts. The largest production file is 309 lines (`mods.table-columns.tsx`); `SteamSettingsView` is 60 lines and `ServerSettingsView` 126.
 - **Recommendation:** split each into a data hook, a form hook and presentational parts, as `server-config` already does (`useConfigEditSession`, `ServerConfigCard`).
 - **Decision:** no.
 
@@ -905,11 +905,12 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Recommendation:** replace them when the server overview (`DSM-00184`) is built, and until then remove the user id.
 - **Resolved (app shell fixes).** The user id is removed and the uptime is a duration (`formatUptime`). The full redesign waits for `DSM-00184`.
 
-#### TD-WEB-012 · Small conventions · Low
+#### TD-WEB-012 · Small conventions (resolved) · Low
 
 - **Code:** two non-null assertions in `ImportModsModal.tsx` (resolved before the R11 part B split; the file has none, see TD-SRV-016). `session-storage.driver.ts` logs "Failed to set" in its `remove` function (copy of the set message). Four mutations in `profile.mutations.ts` have no `onError` in the hook (the call sites handle errors, as the profile form showed).
 - **Recommendation:** fix the lint rule, the log text, and keep one place for error handling per mutation.
 - **Decision:** no.
+- **Resolved (R11 part C).** The `remove` log text of `session-storage.driver.ts` is correct. Each of the four profile mutations handles its error in one place, at its call site (the form cards need `reportServerErrors`); `profile.mutations.ts` states this.
 
 #### TD-WEB-013 · Unhandled promises and three accessibility findings reported by Sonar · Medium
 
