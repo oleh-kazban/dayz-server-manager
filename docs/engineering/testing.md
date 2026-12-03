@@ -81,7 +81,7 @@ A mode describes how the tester works, and combines with any type.
 
 ### What to check in every session
 
-- **Feedback:** each touched mutation shows a green toast on success and a red toast on failure, with inline field messages where fields are involved. See the [feedback contract](conventions.md#6-user-feedback-contract).
+- **Feedback:** each touched mutation shows a green toast on success and a red toast on failure unless the form shows the error inline (D4). See the [feedback contract](conventions.md#6-user-feedback-contract).
 - **Forms:** the form rules in [conventions](conventions.md#7-forms).
 - **Viewports:** a desktop (1440 x 900) and a phone (390 x 844) at least.
 - **Console and network:** no unexpected console errors, failed requests or uncaught exceptions. Expected ones, caused by a negative test, are noted.

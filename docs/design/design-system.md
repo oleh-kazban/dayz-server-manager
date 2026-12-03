@@ -188,6 +188,15 @@ Every meaningful component defines: loaded, loading, empty, error, disabled, and
 
 Every user-initiated mutation gives explicit feedback. The contract lives in [conventions](../engineering/conventions.md) and is summarized in `CLAUDE.md`.
 
+**Toast and bell.** A toast reports the result of an operator's request. The bell lists background events that no request waits for, written through `notifyBackground`; its history is kept per user (50 entries) and cleared on sign-out. A toast never writes to the bell.
+
+| Failure                                         | Feedback                              |
+| :---------------------------------------------- | :------------------------------------ |
+| 400 or 409 with `fieldErrors` that a form shows | Inline errors and focus, no toast     |
+| Any other failure, including no field errors    | Red toast                             |
+| Success                                         | Green toast                           |
+| Background event (stop, restart, Steam sign-in) | Bell entry; Steam sign-in also toasts |
+
 ## 10. Content and tone
 
 - Labels are short and direct: "Online", "Restart server", "Update available", "Last backup".

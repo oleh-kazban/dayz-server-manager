@@ -43,7 +43,7 @@ Scope: five items from the tech debt register: `TD-WEB-005`, `TD-WEB-008`, `TD-W
 ### Specific server text in toasts (TD-WEB-009)
 
 - R-MSG-1: For the error codes whose catalog text is general (`STORAGE_PATH_INVALID`, `STORAGE_PATH_NOT_WRITABLE`, `INVALID_STEAMCMD_PATH`, `INSUFFICIENT_STORAGE_SPACE`), the toast description is the server's own message when there is one. The catalog text is the fallback.
-- R-MSG-2: The toast and the inline field text then agree (for example both say "Path must be an absolute filesystem path.").
+- R-MSG-2: The inline field text then carries that specific message (for example "Path must be an absolute filesystem path.").
 
 ### Fresh data after a server save (TD-WEB-005)
 
@@ -56,7 +56,7 @@ Scope: five items from the tech debt register: `TD-WEB-005`, `TD-WEB-008`, `TD-W
 - AC-2: Start the API again: the header indicator disappears, one green "Connection restored" toast appears, and pages load data again.
 - AC-3: A request that the server accepts but never answers fails after the time limit and shows the same "Cannot reach the Aegis server" text as a lost connection (tested with a fake slow server, with a short limit in the test).
 - AC-4: A proxy page (HTML or empty body) as a successful answer gives the "unexpected response" error.
-- AC-5: Save the Steam settings with a relative path: the toast and the inline text show the same specific message.
+- AC-5: Save the Steam settings with a relative path: the inline text shows the specific message and no error toast is raised.
 - AC-6: Save a corrected install path for a server whose config card showed "Installation directory does not exist": the card reloads and the error is gone without a reload.
 - AC-7: Unit tests cover the client (timeout, network failure, unexpected body, headers), the message resolver, the global query error handler (dedupe, opt-out, 401), the header indicator and the save reload. Live check with Playwright for AC-1 to AC-6.
 
