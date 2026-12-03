@@ -384,14 +384,14 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 
 > The next seven findings cover the overlays: `Confirmation`, `KeywordConfirmation`, `Tooltip`, `Toast`, the three menus and `usePopup`. Use counts in the app: `Confirmation` 10 (6 files), `KeywordConfirmation` 1, `Tooltip` 1, `DotsFloatingMenu` 1, `NotificationMenu` 1, `FloatingMenu` 0, toasts through `notify.ts`.
 
-#### TD-UI-042 · Two modal systems, and no `Modal` in the kit (partly resolved) · High
+#### TD-UI-042 · Two modal systems, and no `Modal` in the kit (resolved) · High
 
 - **Code:** `Confirmation` and `KeywordConfirmation` use the native `<dialog>` with `showModal()`. Nine app modals (`StopServerDialog`, `AddModModal`, `EditModModal`, `ExportPresetModal`, `ImportModsModal`, `CreateServerModal`, `SteamDiagnosticsModal`, `SteamGuardChallengeModal`, `FaqModal`) use a `div role="dialog"` with the app hook `useModalDialog`, which re-implements Escape, the Tab focus trap, the scroll lock and a workaround for stacked native dialogs (`hasStackedDialog`). The kit has no `Modal`, `Drawer` or `Popover`.
 - **Verified:** an element appended to `body` with `z-index: 9999` (the toaster) is painted under the backdrop of an open native modal, and a hit test at its position returns the dialog. A toast raised while a `Confirmation` is open sits under the backdrop and its close button cannot be used. The same applies to every `usePopup` popup (`z-50`) rendered inside a native modal.
 - **Impact:** focus handling, scroll lock, backdrop, animation and Escape exist twice and differ. A failure toast during a native dialog breaks the feedback contract visually.
-- **Recommendation:** one kit `Modal` on the native `<dialog>`, used by every modal; `Confirmation` built on it; `useModalDialog` retired. Render toasts and popups in the top layer (the `popover` attribute) so they stack correctly.
+- **Recommendation:** one kit `Modal` on the native `<dialog>`, used by every modal; `Confirmation` built on it; `useModalDialog` retired. Render toasts and popups so they stay usable above a modal.
 - **Decision (product owner):** standardize on the native `<dialog>`. This is the largest overlay change.
-- **Partly resolved (overlays, part A); top layer in part B.** The kit has one `Modal` on the native `<dialog>`, all nine app modals use it, and `useModalDialog` and `hasStackedDialog` are deleted. Scroll lock is one CSS rule. Toasts and popups in the top layer are still open (part B).
+- **Resolved (overlays, parts A and B).** The kit has one `Modal` on the native `<dialog>`, all nine app modals use it, and `useModalDialog` and `hasStackedDialog` are deleted. Scroll lock is one CSS rule. A native modal makes everything outside it inert, so a toast or popup in the top layer or in `body` cannot be clicked. The overlay host (`overlay-host`) is therefore the topmost open `Modal` dialog, else `document.body`; `PopupSurface`, `Toaster` and `Tooltip` portal into it, and the `z-popup`, `z-toast` and `z-modal` tokens order them.
 
 #### TD-UI-043 · `Confirmation` and `KeywordConfirmation` (resolved) · Medium
 
@@ -402,20 +402,22 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Decision (product owner):** the dialog stays open with a spinner while the action runs, then closes when it ends. `isLoading` stays and must work. On failure the dialog stays open and the error toast shows (see TD-UI-042).
 - **Resolved (overlays, part A).** Both are built on `ConfirmDialogShell` over `Modal`, use tokens for the scrim and border, and label the keyword input with a linked instruction. Confirm only calls `onConfirm`; the caller keeps the dialog mounted while the action runs (`isLoading`) and unmounts it on success. All call sites follow this, except the synchronous discard prompt, which closes at once. The failure toast over the dialog needs part B (top layer).
 
-#### TD-UI-044 · `Tooltip` · Medium
+#### TD-UI-044 · `Tooltip` (resolved) · Medium
 
 - **Code:** the trigger is wrapped in an extra `span.inline-flex`, which can change the layout of the child. The tooltip opens on hover and focus only, so it never appears on a touch device. The 250 ms and 100 ms delays and `shadow-md` are hardcoded, two `data-testid` values ship in the DOM (TD-UI-038), and `children as ReactElement` is a cast with no runtime guard. It has one consumer (`SaveButton`).
 - **Decision (product owner):** a tooltip does nothing on touch devices. It is a hint for hover and keyboard focus, so essential text must not live only in a tooltip.
 - **Recommendation:** read the delays from tokens, remove the wrapper where possible, and decide the touch behavior.
 - **Decision:** no.
+- **Resolved (overlays, part B).** No wrapper: the child gets the ref, `aria-describedby` (while open) and handlers. Touch is ignored. The delays are `TOOLTIP_OPEN_DELAY_MS` and `TOOLTIP_CLOSE_DELAY_MS`. A non-element child renders as is. The tooltip renders in the overlay host.
 
-#### TD-UI-045 · `Toast` · Medium
+#### TD-UI-045 · `Toast` (resolved) · Medium
 
 - **Verified:** the close button is 22 × 22 px (TD-UI-021), the title is an `h3` inside a live region, and the toaster container has `z-index: 9999` while every other popup uses `z-50` (there is no z-index scale, TD-UI-042).
 - **Code:** every toast lasts 4000 ms, errors included. A failure toast is the contract's only signal of an error, and a long description can be gone before it is read. The `info` type uses the brand color (the product owner decided that `info` uses the info token everywhere, TD-UI-035). The type is `error`, while `Tag`, `StatusTag` and `NotificationMenu` say `danger` and `Notice` accepts both (four vocabularies).
 - **Decision (product owner):** an error toast stays until the user dismisses it.
 - **Recommendation:** per-type default durations, a `danger` name everywhere, and a non-heading title element.
 - **Decision:** no.
+- **Resolved (overlays, part B).** Default durations: success and info 4000 ms, warning 6000 ms, danger until dismissed. The title is a `p`, the live region is the toast root only, the dismiss target is 24 px, and the container uses `--z-toast` and the overlay host.
 
 #### TD-UI-046 · The three menus overlap · Medium
 
@@ -433,13 +435,14 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Decision:** no.
 - **Resolved (accessibility fixes in components in use).** The panel width follows the viewport and the dismiss button is always visible. The duplicated row layout and the `EmptyState` reuse remain (R8).
 
-#### TD-UI-048 · `usePopup` · Medium
+#### TD-UI-048 · `usePopup` (resolved) · Medium
 
-- **Code:** eight components use the hook (`Select`, `Autosuggest`, `DatePicker`, `TagInput`, `TagSelect`, `FloatingMenu`, `DotsFloatingMenu`, `NotificationMenu`), and each one re-implements the same surrounding code: ref merge (TD-UI-019), closing when disabled, focus on open, and the popup surface (TD-UI-029).
+- **Code:** nine components use the hook (`Select`, `Autosuggest`, `DatePicker`, `TagInput`, `TagSelect`, `FloatingMenu`, `DotsFloatingMenu`, `NotificationMenu`, `TableColumnVisibility`), and each one re-implements the same surrounding code: ref merge (TD-UI-019), closing when disabled, focus on open, and the popup surface (TD-UI-029).
 - **Code:** the hook closes the popup on Escape through its own document listener. That is the root cause of the `TagInput` state mismatch in TD-UI-031: the component computes "open" from its own state, so after Escape its listbox stays in the DOM, hidden.
 - **Code:** popups render in `document.body` with `z-50`, so inside a native modal they fall under it (TD-UI-042).
 - **Recommendation:** make the hook return props for the trigger and the popup (ref, ARIA, keys), own the open state, and render in the top layer.
 - **Decision:** no.
+- **Resolved (overlays, part B).** `usePopup` returns `triggerProps` and `popupProps` (ref, `aria-expanded`, `aria-haspopup`, `aria-controls` only while open, popup id and role). The nine components spread them, `TagInput` reads its open state from the hook, and `PopupSurface` portals into the overlay host.
 
 > The next five findings cover `Table`, `TableColumnVisibility` and `TableBulkActions` (one consumer: `ModsView`). The drag-and-drop hook `useSortableList` is covered in TD-UI-075.
 

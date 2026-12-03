@@ -9,20 +9,20 @@ Scope: package R10 of the [fix roadmap](../engineering/fix-roadmap.md), which is
 - The kit has no `Modal`. `Confirmation` and `KeywordConfirmation` use the native `<dialog>`. Nine app modals use a `div role="dialog"` and the app hook `useModalDialog`, which re-implements Escape, the Tab trap, the scroll lock and a workaround for stacked native dialogs.
 - A native modal paints over everything outside the top layer. A toast raised while a `Confirmation` is open sits under its backdrop, and every `usePopup` popup rendered inside a native modal is covered. This breaks the feedback contract.
 - Every toast lasts 4 seconds, errors included. When a confirm button is clicked the native dialog closes first, so `isLoading` is never visible.
-- `usePopup` returns refs and leaves ARIA, keys and open state to eight components. The two floating menus share about 90 lines.
+- `usePopup` returns refs and leaves ARIA, keys and open state to nine components. The two floating menus share about 90 lines.
 
 ## 2. Decisions
 
-| Id  | Decision                                                                                                                                                                                                    |
-| :-- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1  | Three branches, in order, each merged before the next starts: `cr/ui-modal` (part A), `cr/ui-top-layer` (part B), `cr/ui-menus` (part C).                                                                   |
-| D2  | The native `<dialog>` is the only modal mechanism (product owner decision, `TD-UI-042`).                                                                                                                    |
-| D3  | The dialog stays open with a spinner while its action runs, then closes. On failure it stays open and the red toast shows (product owner decision, `TD-UI-043`).                                            |
-| D4  | An error toast stays until the user dismisses it (product owner decision, `TD-UI-045`).                                                                                                                     |
-| D5  | A tooltip does nothing on touch devices. It is a hint for hover and keyboard focus (product owner decision, `TD-UI-044`).                                                                                   |
-| D6  | `Select` is for form fields. `FloatingMenu` is for toolbar and filter choices (product owner decision, `TD-UI-046`).                                                                                        |
-| D7  | Toasts and popups use the browser top layer through the `popover="manual"` attribute, so they stack above an open modal. A popup opened inside a modal stays above it, and a toast always stays above both. |
-| D8  | The modal keeps the current call-site shape: the caller mounts it while it is shown and passes `onClose`. No `open` prop.                                                                                   |
+| Id  | Decision                                                                                                                                                                                                                                                                                                                                   |
+| :-- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | Three branches, in order, each merged before the next starts: `cr/ui-modal` (part A), `cr/ui-top-layer` (part B), `cr/ui-menus` (part C).                                                                                                                                                                                                  |
+| D2  | The native `<dialog>` is the only modal mechanism (product owner decision, `TD-UI-042`).                                                                                                                                                                                                                                                   |
+| D3  | The dialog stays open with a spinner while its action runs, then closes. On failure it stays open and the red toast shows (product owner decision, `TD-UI-043`).                                                                                                                                                                           |
+| D4  | An error toast stays until the user dismisses it (product owner decision, `TD-UI-045`).                                                                                                                                                                                                                                                    |
+| D5  | A tooltip does nothing on touch devices. It is a hint for hover and keyboard focus (product owner decision, `TD-UI-044`).                                                                                                                                                                                                                  |
+| D6  | `Select` is for form fields. `FloatingMenu` is for toolbar and filter choices (product owner decision, `TD-UI-046`).                                                                                                                                                                                                                       |
+| D7  | Toasts and popups render inside the topmost open modal when there is one, and in the page body otherwise. A native modal makes everything outside it inert, even elements in the top layer (`popover`), so only content inside the modal stays clickable. A popup opened in a modal stays above its content, and a toast stays above both. |
+| D8  | The modal keeps the current call-site shape: the caller mounts it while it is shown and passes `onClose`. No `open` prop.                                                                                                                                                                                                                  |
 
 ## 3. Requirements
 
@@ -40,15 +40,15 @@ Scope: package R10 of the [fix roadmap](../engineering/fix-roadmap.md), which is
 - R-MOD-10: The `KeywordConfirmation` input has a visible label, and the instruction text is linked to it with `aria-describedby`.
 - R-MOD-11: Stories show each state, including a confirm that stays open with the spinner and then closes.
 
-### Part B: top layer, toasts, tooltip and `usePopup`
+### Part B: overlay host, toasts, tooltip and `usePopup`
 
-- R-TOP-1: The toaster container and every popup surface (`PopupSurface`) are rendered as `popover="manual"` elements and shown with `showPopover()`. A toast raised while a modal is open is visible and its close button works. A popup opened inside a modal is visible above it.
-- R-TOP-2: A toast always stays above an open modal, including a modal that opened after the toast. The stacking is checked in the running app with a hit test.
-- R-TOP-3: The `z-popup`, `z-toast` and `z-modal` tokens stay for the cases that are not in the top layer, or are removed where nothing uses them. The register notes which.
+- R-TOP-1: One shared overlay host gives `PopupSurface` and the toaster their parent: the topmost open `Modal` while one is open, the page body otherwise. A toast raised while a modal is open is visible and its close button works. A popup opened inside a modal is visible above it and its options can be used.
+- R-TOP-2: A toast stays above an open modal and above its popups, including a modal that opens after the toast (the toaster moves into the new modal and back to the body when the last modal closes). With stacked modals the host is the topmost one. The stacking is checked in the running app with a hit test.
+- R-TOP-3: The `z-popup`, `z-toast` and `z-modal` tokens stay: they order popups and toasts inside the host. The register notes this.
 - R-TOP-4: Toast durations are per type: `success` and `info` 4 seconds, `warning` 6 seconds, `danger` until dismissed. A caller can still pass `duration`. The close button of a toast is at least 24 px (already done in R8).
 - R-TOP-5: The toast title is not a heading element. Its live region is announced once.
-- R-TOP-6: `Tooltip` opens on hover and keyboard focus only, and ignores touch. The two delays come from tokens, the two fixed test ids are gone (done in R8), and the trigger wrapper is removed when the child can take the handlers directly. It renders in the top layer.
-- R-TOP-7: `usePopup` owns the open state and returns props for the trigger (ref, `aria-expanded`, `aria-controls`, `aria-haspopup`, keys) and for the popup (ref, id, position styles). `aria-controls` is only set while the popup exists. Escape closes the popup through the same state the component reads, so the `TagInput` mismatch of `TD-UI-031` cannot happen. The eight components that use the hook drop their copies of the surrounding code.
+- R-TOP-6: `Tooltip` opens on hover and keyboard focus only, and ignores touch. The two delays come from tokens, the two fixed test ids are gone (done in R8), and the trigger wrapper is removed when the child can take the handlers directly. It renders in the overlay host (R-TOP-1).
+- R-TOP-7: `usePopup` owns the open state and returns props for the trigger (ref, `aria-expanded`, `aria-controls`, `aria-haspopup`; key handling stays in each component) and for the popup (ref, id, position styles). `aria-controls` is only set while the popup exists. Escape closes the popup through the same state the component reads, so the `TagInput` mismatch of `TD-UI-031` cannot happen. The nine components that use the hook (`Select`, `Autosuggest`, `DatePicker`, `TagInput`, `TagSelect`, `FloatingMenu`, `DotsFloatingMenu`, `NotificationMenu`, `TableColumnVisibility`) drop their copies of the surrounding code.
 - R-TOP-8: Popup positioning keeps the current behavior (flip, viewport padding, max height and width) and works inside a modal.
 
 ### Part C: menus
@@ -62,7 +62,7 @@ Scope: package R10 of the [fix roadmap](../engineering/fix-roadmap.md), which is
 ### Every part
 
 - R-ALL-1: Each changed component keeps or gets a story for each behavior, and its tests pass. Tests query by role, label and text.
-- R-ALL-2: The register marks each finding resolved with a one-line note, and the fix roadmap shows the part as implemented. The design system documents the modal, the top layer rule and the toast durations.
+- R-ALL-2: The register marks each finding resolved with a one-line note, and the fix roadmap shows the part as implemented. The design system documents the modal, the overlay host rule and the toast durations.
 - R-ALL-3: A live pass in the browser checks every modal and every confirmation in the app, both themes, with the keyboard, with a toast raised over an open modal, and with reduced motion emulated.
 
 ## 4. Out of scope
