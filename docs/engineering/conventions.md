@@ -53,19 +53,19 @@ Reject bad input at the route with the shared schema. Reply with `sendApiError`,
 
 ## 6. User feedback contract
 
-Every user-initiated mutation (create, update, delete, validate, or any button that calls the API) gives the operator explicit feedback. A missing toast or a swallowed error is a blocking defect.
+Every user-initiated mutation (create, update, delete, validate, or any button that calls the API) gives the operator explicit feedback. A missing toast for a success or for a failure the form does not show inline, or a swallowed error, is a blocking defect.
 
-| Outcome                        | Required feedback                                                                         | How                                                                                                  |
-| :----------------------------- | :---------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------- |
-| Success                        | Green toast                                                                               | `notifySuccess('<NOTIFICATION_CODE>', params)` with a code from `locales/en-US.ts` → `notifications` |
-| API failure                    | Red toast, always, also when the response carries `fieldErrors`                           | `notifyApiError(err, '<Fallback title>')`                                                            |
-| API failure with `fieldErrors` | Red toast and each rendered field highlighted with a specific message, focus on the first | `reportServerErrors(err)` from `useEditableForm`, plus `error={errors.<field>}` on the input         |
-| Client-side validation failure | Fields highlighted inline with the message, focus on the first. No request, no toast      | `useEditableForm` `validate` and `handleSubmit`                                                      |
+| Outcome                        | Required feedback                                                                              | How                                                                                                       |
+| :----------------------------- | :--------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------- |
+| Success                        | Green toast                                                                                    | `notifySuccess('<NOTIFICATION_CODE>', params)` with a code from `locales/en-US.ts` → `notifications`      |
+| API failure                    | Red toast                                                                                      | `if (!reportServerErrors(err)) notifyApiError(err, '<Fallback title>')`; without a form, `notifyApiError` |
+| API failure with `fieldErrors` | No error toast. Each rendered field is highlighted with a specific message, focus on the first | `reportServerErrors(err)` from `useEditableForm` returns true; add `error={errors.<field>}` on the input  |
+| Client-side validation failure | Fields highlighted inline with the message, focus on the first. No request, no toast           | `useEditableForm` `validate` and `handleSubmit`                                                           |
 
 Rules:
 
 - Never call `showToast.*` directly in feature code. Use `notifySuccess`, `notifyApiError` and `notifyInfo`: they translate API error codes into messages.
-- Toasts report the result of a request. The notification centre (the bell) is for background events, such as the result of a delayed task that no request is waiting for. Warning and info toasts are not in use yet. Today the three helpers also write every toast into the bell, which is a known deviation (TD-08 in the [register](../tech-debt.md)).
+- Toasts report the result of a request. The notification centre (the bell) is for background events, such as the result of a delayed task that no request is waiting for. Warning and info toasts are not in use yet. The notify helpers raise toasts only; `notifyBackground` writes the bell.
 - Queries toast through the global handler in `core/query`: do not toast a query error in a component. A query that shows its own error text sets `meta: { suppressErrorToast: true }`. A connection problem gives one toast per outage, whatever the flag says, and a user action that fails still gets its own red toast.
 - Never return early from `onError` after setting field errors. The toast is still required, because the field may not be on screen.
 - Every `mutate(...)` with an `onSuccess` also has an `onError`, on the mutation or at the call site.
@@ -77,7 +77,7 @@ Every create and update form uses `useEditableForm` (`apps/web/src/core/forms`).
 
 1. **Save disabled without changes (update forms).** The submit control is a `SaveButton`. It is `aria-disabled` with the tooltip "No changes to save" while the form matches its saved values, enabled after a real change, and inert again after reverting. Whitespace-only edits are not changes. After a successful save it returns to the unchanged state. Create forms are always enabled. Enter in a field never submits an unchanged form.
 2. **Validation on save.** No client errors while typing before the first save attempt. On save, every invalid field shows its message and the first one receives focus. After a failed attempt, errors update live.
-3. **Server field errors.** Shown inline, plus the red toast. Focused, and hidden once the rejected value is edited.
+3. **Server field errors.** Shown inline, no error toast. Focused, and hidden once the rejected value is edited.
 4. **Unsaved changes.** With unsaved edits, navigating away, switching server, signing out, or closing a form modal (Cancel, X, Escape, backdrop) shows "Discard unsaved changes?". Reload or tab close shows the browser prompt. Reverting the edits or a successful save removes the warning. `useEditableForm` registers the form automatically. Modals close through `confirmDiscard(onClose)`. A programmatic navigation after a confirmed action passes `ignoreBlocker: true`, or calls `releaseUnsavedChanges()` first.
 
 ## 8. Documentation upkeep

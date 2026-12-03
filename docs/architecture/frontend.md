@@ -122,10 +122,10 @@ Zustand is used for three small client-only stores: the layout (mobile sidebar),
 ## 9. Forms and feedback
 
 - **Forms.** `useEditableForm` gives every create and update form the same behavior: submit only when something changed, validate on save and re-validate live afterwards, show client and server field errors, and focus the first invalid field. `UnsavedChangesProvider` blocks navigation and server switching while a form has unsaved edits, and asks first.
-- **Feedback.** The contract (green toast on success, red toast on every failure, inline field errors) is in [conventions](../engineering/conventions.md#6-user-feedback-contract). Toasts and the notification menu (the bell in the header) have different jobs. _Decided:_
-  - A **toast** reports the result of an async request and its response. A form that the server rejects with validation errors gets a red toast (and inline field errors). A form that saves gets a green toast. Warning and info toasts do not exist yet and are meant for later.
+- **Feedback.** The contract (green toast on success, red toast on every failure the form does not show inline, inline field errors) is in [conventions](../engineering/conventions.md#6-user-feedback-contract). Toasts and the notification menu (the bell in the header) have different jobs. _Decided:_
+  - A **toast** reports the result of an async request and its response. A form that the server rejects with validation errors shows them inline and raises no error toast (`reportServerErrors` returns true); every other failure gets a red toast. A form that saves gets a green toast. Warning and info toasts do not exist yet and are meant for later.
   - The **bell** is for background events: results of delayed or background tasks that no request is waiting for. The bell today also shows a greeting. The exact list of events is not written down yet.
-- **Drift.** The code does not follow that rule in two ways (TD-08 in the [register](../tech-debt.md)). First, `notifySuccess`, `notifyInfo` and `notifyApiError` show a toast and also add an entry to the notification store, so every request result lands in the bell too. Second, the background events that exist (`server.stop.failed`, `server.restart.failed`, the Steam login events) never reach the bell: they only update the query cache or the Steam page.
+- **Bell.** `notifySuccess`, `notifyWarning`, `notifyInfo` and `notifyApiError` raise a toast only. `notifyBackground` adds a bell entry without a toast; the entry id is stable, so a repeat replaces it. The store keeps up to 50 entries per user in `localStorage` (`notification.storage.ts`), loads them when the user is known and clears them on sign-out. The background events that reach the bell are `server.stop.failed`, `server.restart.failed` and `steam.auth.failed`. The greeting is never saved.
 - **Messages.** Error and notification texts come from the i18n catalog by code: `errors.<CODE>.title` and `errors.<CODE>.description`. An unknown code falls back to the title and description the caller passes.
 
 ## 10. Internationalization
@@ -152,7 +152,7 @@ Specs sit next to the code (`*.test.tsx`, `*.spec.ts`) and run with Vitest and R
 - Feature flags cannot change at runtime (section 4).
 - Two SSE connections can be open at once (section 8).
 - Only the `en-US` locale exists (section 10).
-- Toast results are mirrored into the bell (section 9, TD-08).
+- Toast results stay out of the bell; only `notifyBackground` writes to it (section 9).
 - Password rules are written in three places (TD-09).
 - Tokens are kept in browser storage, not in `HttpOnly` cookies. This is the current design, not a decision about the future.
 - The two modal systems and other kit issues are in the [register](../tech-debt.md).
