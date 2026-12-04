@@ -581,7 +581,7 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Not verified:** no measurement was made. The only editing consumer is `serverDZ.cfg`, which is small. This matters if large files (for example `types.xml`) get an editor.
 - **Recommendation:** give it the same field props as the other controls through the shared field shell, and revisit `onChange` (a debounced or on-demand value) before a large-file editor is built.
 - **Decision:** no.
-- **Resolved (UI editor and logs, part D).** `CodeEditor` takes `id`, `label`, `name`, `required`, `error`, `onBlur` and `disabled` through the field shell. The focus ring is the 2 px token. The `onChange` cost for large files is not measured and not changed.
+- **Resolved (UI editor and logs, part D).** `CodeEditor` takes `id`, `label`, `name`, `required`, `error`, `onBlur` and `disabled` through the field shell, and a click on its label focuses the editor. The focus ring is the 2 px token. The `onChange` cost for large files is not measured and not changed.
 
 > The next three findings cover `LogViewer`. It has no consumer yet: it is `DSM-00207` (in progress), and the live RPT page `DSM-00208` will use it. **Verified** as correct: the scroll area is a focusable `role="log"` region with a 2 px inset focus ring, and the windowing works (44 to 65 rows are in the DOM for 100,000 lines). The warning color has a 5.32:1 contrast on the default light theme (the other themes are not measured, see the contrast question in the design system document).
 
@@ -604,7 +604,7 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Code:** `height` is a fixed pixel number, so the viewer cannot fill the available space or follow the viewport on a phone. `label` and `emptyMessage` use different names from the rest of the kit (`ariaLabel`, `emptyText`). Severity colors use the base tokens `--color-danger` and `--color-warning` (the two token layers in TD-UI-060). The row height, overscan and `text-xs` are named constants or classes, but not tokens (TD-UI-018). The default `detectLogSeverity` matches the word "error" anywhere, so a line such as a player named "Error" is colored as an error.
 - **Recommendation:** accept a CSS height (or fill the parent), unify the prop names, read the semantic color tokens, and anchor the severity match to the log format.
 - **Decision:** no.
-- **Resolved (UI editor and logs, part D).** `height` takes a number or a CSS value, props are `ariaLabel` and `emptyText`, severity uses the semantic tokens, and `detectLogSeverity` is anchored to the log format. Exception, crash and fatal words no longer color a line.
+- **Resolved (UI editor and logs, part D).** `height` takes a number or a CSS value, props are `ariaLabel` and `emptyText`, severity uses the semantic tokens, and `detectLogSeverity` is anchored to the log format. The whole words exception, crash and fatal still color a line as an error.
 
 #### TD-UI-066 · `Breadcrumbs` is unused while the header builds its own (resolved) · Medium
 
