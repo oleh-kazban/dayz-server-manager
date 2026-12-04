@@ -359,12 +359,13 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Open question:** `Notice` with `variant="info"` uses the brand color (`--color-primary`), while `Tag` and `StatusTag` use `--color-status-info`. **Decision (product owner):** `info` uses the info token everywhere, for consistency.
 - **Resolved (UI foundations, part C).** `tone/tone.utils.ts` is the one tone map. `Tag`, `Notice` and the toast read it, `StatusTag` is composed from `Tag`, the `neutral` variant is removed and `info` uses `--color-status-info` everywhere.
 
-#### TD-UI-036 · `StatusTag` is a live region by default, and `Tag` names a plain `span` · Medium
+#### TD-UI-036 · `StatusTag` is a live region by default, and `Tag` names a plain `span` (resolved) · Medium
 
 - **Verified:** one `StatusTag` story renders 22 elements with `role="status"`. In a table of servers, every tag becomes a live region, so a screen reader may announce many changes at once.
 - **Code:** `Tag` accepts `aria-label` on a `span` with no role. ARIA does not allow a name on a generic element, so assistive technology ignores it.
 - **Recommendation:** make `role` opt-in on `StatusTag` (use it for a single indicator that changes while the user watches). Drop `aria-label` from `Tag`, or give the element a role when a name is passed.
 - **Decision:** no.
+- **Resolved (UI data display, part C).** StatusTag `role` is opt-in and `Tag` no longer takes `aria-label`. Only `ServerLifecycleCard` opts in to `role="status"`.
 
 #### TD-UI-037 · `Notice` ARIA and heading (resolved) · Medium
 
@@ -380,25 +381,28 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Recommendation:** remove the fixed test IDs from the components and let tests query by role or by a passed-in `data-testid`.
 - **Resolved (UI foundations, part C).** No kit source sets a fixed `data-testid`. A `data-testid` passed by the caller still lands on the root element.
 
-#### TD-UI-039 · `Tag` small details · Low
+#### TD-UI-039 · `Tag` small details (resolved) · Low
 
 - **Verified:** the remove button is 18 × 18 px (TD-UI-021). **Code:** the tag has a hardcoded negative margin (`-mr-[7px]`), a 1 px `ring-current` focus ring (TD-UI-020), and uses `rounded-md` while form controls use `rounded-lg`. `title` is passed through, but a truncated tag has no tooltip by default.
 - **Recommendation:** make the remove button an icon-only `Button` (TD-UI-005), and replace the margin with a spacing token.
 - **Decision:** no.
+- **Resolved (UI data display, part C).** The remove button is the kit icon-only `Button` and the negative margin is a spacing utility (`-mr-1`).
 
-#### TD-UI-040 · `KpiCard` · Medium
+#### TD-UI-040 · `KpiCard` (resolved) · Medium
 
 - **Verified:** the component has no consumer in the app (0 uses). **Verified:** the loading skeleton has no `aria-busy`, no role and no text, so assistive technology reads nothing.
 - **Code:** hardcoded `min-h-[114px]`, `text-[27px]`, sparkline defaults of 94 × 35 and stroke width 2 (TD-UI-014, TD-UI-018). `aria-label` and `aria-labelledby` are set on a `div` with no role. The sparkline `svg` block is written twice (children and data variants). `isLoading` replaces children, so a compound card cannot show a skeleton of its own shape.
 - **Recommendation:** add `role="group"`, a loading label, tokens for size and one sparkline element.
 - **Decision (product owner):** keep it; it was built in advance for a planned feature.
+- **Resolved (UI data display, part C).** `role="group"` when the card has a name, `aria-busy` and a hidden loading text while loading, one sparkline element, and `min-h-kpi` from a theme token.
 
-#### TD-UI-041 · `Card` and `EmptyState` (partly resolved) · Low
+#### TD-UI-041 · `Card` and `EmptyState` (resolved) · Low
 
 - **Code:** `Card` has 16 uses in 11 files. `EmptyState` has 2 (`MarkdownViewer`, `FaqModal`). An earlier version of this entry said "no consumer" for `EmptyState` because a search missed JSX that wraps onto the next line; the counts here were redone with a multi-line aware search.
 - **Code:** `Card` renders `children &&`, so a child of `0` shows nothing, uses a type assertion for `ref` and has a fixed `p-5` with no density option. `EmptyState` has `text-sm sm:text-base`, `sm:text-[13px]` and fixed widths (`max-w-sm`, `max-w-md`) that are not tokens. `Card` takes props (`title`, `actions`, `footer`) while `KpiCard` and `EmptyState` use slots, so the kit has two composition styles.
 - **Recommendation:** pick one composition style for new components (props with optional slots), and use tokens for sizes.
 - **Partly resolved (UI foundations, part C).** `Card` takes `titleAs` (default `h3`) and `EmptyState` has a `compact` prop. The `children &&` check, the fixed `p-5` and the non-token sizes remain open.
+- **Resolved (UI data display, part C).** `Card` renders a `0` child inside its body wrapper and uses `p-card`; `EmptyState` widths are the `--container-empty-state` and `--container-empty-description` tokens. The kit keeps its two composition styles.
 
 > The next seven findings cover the overlays: `Confirmation`, `KeywordConfirmation`, `Tooltip`, `Toast`, the three menus and `usePopup`. Use counts in the app: `Confirmation` 10 (6 files), `KeywordConfirmation` 1, `Tooltip` 1, `DotsFloatingMenu` 1, `NotificationMenu` 1, `FloatingMenu` 0, toasts through `notify.ts`.
 
@@ -475,7 +479,7 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Decision:** no.
 - **Resolved (accessibility fixes in components in use).** The scroll region is focusable and named once, sortable headers contain a button and `aria-selected` is removed. A checkbox column and keyboard access for clickable rows are not built because no screen uses them.
 
-#### TD-UI-050 · `Table` API · Medium
+#### TD-UI-050 · `Table` API (resolved) · Medium
 
 - **Code:** in `TableHead`, `{...props}` is spread after the internal `onClick`, `onKeyDown` and `tabIndex`. A consumer's `onKeyDown` therefore replaces the sort key handler (the handler calls `props.onKeyDown` itself, but the spread then overwrites it).
 - **Code:** `TableSortDirection` is `'asc' | 'desc' | false | null`, plus `undefined`: `false` means sortable but unsorted, `undefined` means not sortable (unless `onSort` is set), `null` shows no icon. Three "not sorted" values.
@@ -483,6 +487,7 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Code:** the column checkboxes get the id `col-toggle-<column id>`, which collides when two tables share a page. The table has no loading state (skeleton rows) and no sticky header. `first:pl-5 last:pr-5` and the row paddings are hardcoded (TD-UI-018).
 - **Recommendation:** spread `props` first, then the internal handlers, and use one sort-state type (`'asc' | 'desc' | 'none'`, with sortability from `onSort`). Add a loading state, because every list needs one for the feedback rules.
 - **Decision:** no.
+- **Resolved (UI data display, part C).** Consumer props are spread first. One sort type (`asc`, `desc`, `none`) with sortability from `onSort`. `TableEmpty` drops its unused props. Column checkbox ids use `useId`. `TableBody` has `isLoading`, `loadingRows` and `loadingColumns` (skeleton rows, `aria-busy`, one status). No sticky header.
 
 #### TD-UI-051 · Empty states are built four times (resolved) · Medium
 
@@ -522,7 +527,7 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Decision (product owner):** yes, a horizontally scrollable tab list with the active tab scrolled into view.
 - **Resolved (accessibility fixes in components in use).** The tab list scrolls horizontally and the active tab scrolls into view.
 
-#### TD-UI-056 · `Tabs` accessibility and keyboard order · Medium
+#### TD-UI-056 · `Tabs` accessibility and keyboard order (resolved) · Medium
 
 - **Verified:** arrow keys, Home and End move focus and selection with wrap-around, and inactive tabs have `tabindex="-1"`. This part is correct.
 - **Verified:** 2 of 3 triggers have an `aria-controls` that points at a panel that is not in the DOM, because inactive panels are unmounted (TD-UI-025 has the same pattern in `Select`).
@@ -530,12 +535,14 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Code:** arrow-key order comes from an array that effects fill in mount order. A tab that appears later is appended at the end even when it renders in the middle. Selection follows focus, so every arrow press calls `onChange` and mounts or unmounts a panel. Every panel has `tabIndex={0}`, which the WAI-ARIA pattern recommends only when the panel has no focusable content.
 - **Recommendation:** read the tab order from the DOM (`[role="tab"]` inside the list), set `aria-controls` only when the panel is mounted, give the badge a visually hidden text, and keep panel `tabIndex` only when needed.
 - **Decision:** no.
+- **Resolved (UI data display, part C).** Arrow order reads `[role="tab"]` from the DOM. `aria-controls` only for mounted panels. The count is part of the tab name. Panel `tabIndex` is unchanged.
 
-#### TD-UI-057 · `Tabs` API and details · Medium
+#### TD-UI-057 · `Tabs` API and details (resolved) · Medium
 
 - **Code:** `aria-label` and `ariaLabel` both exist on `Tabs` and on `TabList` (two names for one prop, as in TD-UI-016). The default tab is `items[0]` even when that tab is disabled. With the compound API and no `defaultValue`, no tab is active and no panel shows. `containerClassName || 'space-y-4'` replaces the default spacing instead of merging with it. The context value is a new object on every render, so all tabs re-render. `item.label as ReactNode` is a needless cast. The ref merge is the eleventh copy (TD-UI-019). Other values are hardcoded: `text-[11px]` on the badge, `gap-6`, a 1 px focus ring (TD-UI-020) and the 32 px segmented height (TD-UI-012).
 - **Recommendation:** one `aria-label` prop, skip disabled items for the default, merge class names, and memoize the context.
 - **Decision:** no.
+- **Resolved (UI data display, part C).** One `aria-label` prop, the default tab skips disabled items (compound triggers claim the default on mount), `containerClassName` merges with the spacing, the context is memoized and the cast is gone.
 
 #### TD-UI-058 · Tab selection has no motion · Low
 
@@ -593,13 +600,14 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Recommendation:** accept a CSS height (or fill the parent), unify the prop names, read the semantic color tokens, and anchor the severity match to the log format.
 - **Decision:** no.
 
-#### TD-UI-066 · `Breadcrumbs` is unused while the header builds its own · Medium
+#### TD-UI-066 · `Breadcrumbs` is unused while the header builds its own (resolved) · Medium
 
 - **Code:** the kit component has no consumer. `Header.tsx` renders its own `<nav aria-label="Breadcrumb">` with the router `Link` and a `ChevronRight`, as plain elements, not a list. The kit version cannot take a router link directly: `BreadcrumbLink` renders `<a href>` and, with `asChild`, only merges `className` into the child (the other props are not forwarded).
 - **Verified:** the ellipsis button is 18 × 18 px and a text link is 16 px high (TD-UI-021). After the ellipsis is clicked the trail cannot collapse again. It fits at 320 px.
 - **Code:** the collapse does not check that anything is hidden: with `maxItems` just below the item count, the ellipsis can replace nothing. The current page is a `span` with `role="link"` and `aria-disabled`, where `aria-current="page"` alone is enough. `ref` is accepted by the link type but forwarded only for `<a>`. The ellipsis label "Show more breadcrumbs" is fixed English, and the focus ring is 1 px (TD-UI-020).
 - **Recommendation:** make the kit component fit the router (`asChild` forwarding all props, or a `renderLink` prop), replace the header's inline trail with it, and fix the collapse and the markup.
 - **Decision (product owner):** yes, replace the header's inline trail with the kit `Breadcrumbs` once the router fit is fixed.
+- **Resolved (UI data display, part C).** `BreadcrumbLink` with `asChild` forwards all props and the ref. The collapse hides at least one item and can be undone. The current page has `aria-current="page"` only. `Header` renders the kit `Breadcrumbs`.
 
 > The next two findings cover `FileUploader`, used once (`ImportModsModal`, a `.json` preset up to 2 MB).
 
@@ -623,13 +631,14 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 
 - **Resolved (UI controls, part B).** Several dropped files keep the first and show "Only one file is allowed. Using NAME." `customClassName` and the guard comments are gone (the file split into `FileUploaderParts.tsx`).
 
-#### TD-UI-069 · `HeroBanner` · Low
+#### TD-UI-069 · `HeroBanner` (resolved) · Low
 
 - **Context:** no page uses it. The product owner's rule is to keep components built in advance for a planned feature. The colors are covered by TD-UI-010. Whether it gets a role is the open "section voice" question in the design system document.
 - **Verified:** at 390 px the banner fits (no page overflow) and the background image request succeeds. The banner is dark in every theme, because the default scrim is a fixed dark gradient (this is the exception TD-UI-010 asks to document).
 - **Code:** `backgroundImage` goes into an inline style as `url('${backgroundImage}')` without escaping, so a URL with a quote or a parenthesis breaks the declaration. Passing `scrimClassName` replaces the whole default gradient, so a custom scrim can remove the protection that keeps the white text readable on the image. The `ref` type is `Ref<HTMLDivElement>` while `as` can be `section`, `article` or `header`. The size values are hardcoded (`min-h-[180px]`, `text-[32px]`, `text-[10px]`, `text-[13px]`, `p-6 sm:p-7`, TD-UI-014, TD-UI-018). The heading prop is `titleAs` here, `titleLevel` in `Card` and `titleAs` plus `as` in `EmptyState` (TD-UI-037). It has two composition styles (props, or nine slot components plus statics), like `EmptyState` and `KpiCard` (TD-UI-041).
 - **Recommendation:** encode the image URL (or set it through a CSS variable), keep a minimum contrast scrim whatever `scrimClassName` says, type the ref from `as`, and use tokens for sizes.
 - **Decision:** no.
+- **Resolved (UI data display, part C).** The image URL is escaped, a base scrim always stays and `scrimClassName` adds a layer, the ref follows `as`, and the height comes from the `min-h-hero` token. `p-6 sm:p-7` stays (spacing scale).
 
 #### TD-UI-070 · `Loader` and the other spinners (partly resolved) · Medium
 
@@ -655,27 +664,30 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Decision (product owner):** the web app will be translated into at least Ukrainian, Polish, German, Italian and French, besides English. The kit therefore needs a way to receive its strings (a provider with a message map and English defaults), and its components must not build sentences from fragments. Plural rules differ between these languages (Ukrainian and Polish have several plural forms), so counts such as "3 items selected" need plural-aware messages. Dates and numbers follow the same locale (TD-UI-032).
 - **Partly resolved (UI foundations, part C).** `UiMessagesProvider` and `useUiMessages` (`libs/ui/src/messages`) carry the message map with English defaults. Every kit `aria-label` literal and the loader, toast, notice, pagination, table, select, file uploader and notification menu strings come from it. Plural-aware messages, translations and the code editor phrases remain open.
 
-#### TD-UI-073 · `ProgressBar` · Low
+#### TD-UI-073 · `ProgressBar` (resolved) · Low
 
 - **Verified:** with reduced motion emulated, the indeterminate bar keeps sliding (TD-UI-034). The fill has a contrast of 4.9 to 5.3 against the track in all four tested variants, which is enough. The track itself has only 1.05:1 against the page, so the full length of the bar is almost invisible.
 - **Code:** `SteamGuardChallengeModal` renders a countdown bar with no `label` and no `aria-label`, so the `role="progressbar"` has no name. The component does not require one. The root class has three names, `className`, `containerClassName` and `customClassName` (TD-UI-013), and `...props` goes to the wrapper rather than to the progressbar element. The `11px` text, the 300 ms transition and the `h-1`, `h-2` and `h-3` heights are hardcoded (TD-UI-014, TD-UI-018).
 - **Recommendation:** make `label` or `aria-label` required in the type, give the track a visible edge token, and use named tokens for the sizes and the transition.
 - **Decision:** no.
+- **Resolved (UI data display, part C).** `label` or `aria-label` is required, props reach the progressbar element, and the Steam Guard countdown has a name. Reduced motion remains open (TD-UI-034).
 
-#### TD-UI-074 · `Skeleton` · Low
+#### TD-UI-074 · `Skeleton` (resolved) · Low
 
 - **Verified, correct:** the `pulse` animation stops when reduced motion is on (`motion-reduce:animate-none`). It is the only animated part of the kit that does this, so it is the pattern for TD-UI-034. The `wave` shimmer is hidden with `motion-reduce:before:hidden` (not checked visually).
 - **Verified:** every skeleton is a `role="status"` region labeled "Loading...". The table placeholder story renders 14 of them and the wave story 4, so a loading screen can announce "Loading..." many times (TD-UI-036).
 - **Code:** the `wave` shimmer hardcodes `via-white/15` and 1.6 s (TD-UI-011, TD-UI-018). The last line of a multi-line skeleton is a fixed `75%`. `data-testid="skeleton"` and `"skeleton-line"` ship in the DOM (TD-UI-038). The `aria-hidden` type comment ("paired with explicit aria-busy parent") does not match the code, which only checks for `true`. The app passes fixed pixel heights copied from the final content (96, 320, 448), so a content change reintroduces layout shift. `KpiCard` draws its own skeleton instead of using this component (TD-UI-040), and `Table` has none (TD-UI-050).
 - **Recommendation:** one `role="status"` per loading area (or `aria-busy` on the container with the skeletons `aria-hidden`), tokens for the shimmer, and skeleton rows for `Table`.
 - **Decision:** no.
+- **Resolved (UI data display, part C).** `decorative` skeletons are `aria-hidden` inside one status region, `lastLineWidth` is a prop, and the shimmer uses `via-surface-hover`. The pixel heights in app screens remain.
 
-#### TD-UI-075 · Hooks: `useSortableList` and `useDebounce` · Low
+#### TD-UI-075 · Hooks: `useSortableList` and `useDebounce` (resolved) · Low
 
 - **Code:** `useSortableList` supports mouse drag and the keyboard (arrow keys on the handle, with locked rows respected, and the drop index math is correct). Native HTML drag and drop does not fire on most touch devices, so a phone user has no way to reorder columns. Nothing announces a move for screen readers (the only instruction is a `title` on the handle).
 - **Code:** `useDebounce` is minimal and correct. `usePopup` is covered in TD-UI-048. Both hooks have tests.
 - **Recommendation:** add "move up" and "move down" actions for touch (in the menu's row), and a polite status such as "Moved Name to position 3 of 7".
 - **Decision:** no.
+- **Resolved (UI data display, part C).** Keyboard moves in the column list announce "Moved NAME to position P of T" in a polite status. Move up and down in the menu exists. Drag-and-drop moves are not announced (the hook does not report which column moved).
 
 ## 2. Other known items (not yet audited)
 
