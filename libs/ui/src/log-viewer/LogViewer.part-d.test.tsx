@@ -160,6 +160,21 @@ describe('detectLogSeverity anchoring (R-LOG-3)', () => {
   });
 });
 
+describe('detectLogSeverity whole-word error keywords (owner decision)', () => {
+  // 'No crash here' is an edge: the whole word crash counts, so it is an error.
+  it.each([
+    ['Unhandled exception in thread', 'error'],
+    ['Server crashed: access violation', 'error'],
+    ['Fatal error: out of memory', 'error'],
+    ['No crash here', 'error'],
+    ['the process crashes often', 'error'],
+    ['player Error joined', null],
+    ['crashlytics ok', null],
+  ] as const)('%s → %s', (line, severity) => {
+    expect(detectLogSeverity(line)).toBe(severity);
+  });
+});
+
 describe('detectLogSeverity script lines with a clock prefix (CR-1)', () => {
   it.each([
     ['12:03:11.123 SCRIPT    (E): x', 'error'],

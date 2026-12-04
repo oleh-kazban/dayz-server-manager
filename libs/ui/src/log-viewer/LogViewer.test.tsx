@@ -215,8 +215,8 @@ describe('detectLogSeverity', () => {
   it.each([
     ['21:00:00.123 Error: Script compilation failed', 'error'],
     ['SCRIPT    (E): NULL pointer to instance', 'error'],
-    ['Unhandled exception in thread', null],
-    ['Server crashed: access violation', null],
+    ['Unhandled exception in thread', 'error'],
+    ['Server crashed: access violation', 'error'],
     ['21:00:00.123 Warning: No components in a.p3d', 'warning'],
     ['SCRIPT    (W): deprecated call', 'warning'],
     ['21:00:00.123 Mission read.', null],
