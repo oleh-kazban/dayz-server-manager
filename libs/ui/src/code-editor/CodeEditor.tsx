@@ -197,6 +197,7 @@ export function CodeEditor({
       id={id}
       labelId={label ? `${id}-label` : undefined}
       labelFor={null}
+      onLabelClick={() => viewRef.current?.focus()}
       label={label}
       error={error}
       required={required}

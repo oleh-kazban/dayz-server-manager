@@ -102,6 +102,15 @@ describe('CodeEditor field props (R-EDT-3)', () => {
   });
 });
 
+describe('CodeEditor label click', () => {
+  it('focuses the editor textbox when the label is clicked', async () => {
+    const user = userEvent.setup();
+    render(<CodeEditor id="cfg" label="Server config" value="a" />);
+    await user.click(screen.getByText('Server config'));
+    expect(screen.getByRole('textbox', { name: 'Server config' })).toHaveFocus();
+  });
+});
+
 describe('CodeEditor disabled (CR-6)', () => {
   it('marks the textbox aria-disabled', () => {
     render(<CodeEditor id="cfg" label="Config" value="a" disabled />);
