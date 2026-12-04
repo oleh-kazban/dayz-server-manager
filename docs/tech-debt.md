@@ -182,11 +182,13 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Decision:** no.
 - **Resolved (UI foundations, part B).** The toggle is an icon-only ghost `Button` with a 24 px minimum target.
 
-#### TD-UI-016 · `PasswordInput` API duplicates `Input` · Low
+#### TD-UI-016 · `PasswordInput` API duplicates `Input` (resolved) · Low
 
 - **Evidence:** `PasswordInputProps` is a hand copy of `InputProps` without `rightAction`. `showToggle` is never passed by any consumer, only by a test.
 - **Recommendation:** derive the props from `InputProps`, and remove `showToggle` (the toggle is the point of the component).
 - **Decision:** no.
+
+- **Resolved (UI controls, part A).** The props derive from `InputProps` (without `rightAction`), and `showToggle` is removed.
 
 #### TD-UI-017 · `Input` small cleanups (resolved) · Low
 
@@ -231,29 +233,37 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Recommendation:** keep them if features on the roadmap need them (for example the Types workbench filters or the restart scheduler) and audit them when those features start, or remove them now and restore them from history when needed.
 - **Decision (product owner):** keep all four. They are audited in detail and made clean and tidy like the rest of the kit (consumer-free does not mean exempt from the standards).
 
-#### TD-UI-024 · `Select`: unused options and a large file · Medium
+#### TD-UI-024 · `Select`: unused options and a large file (resolved) · Medium
 
 - **Evidence:** the app uses `Select` 10 times. `clearable`, `renderOption` and `renderValue` are never passed. `helperText` and `leftIcon` are passed once each. `Select.tsx` is 608 lines and holds the popup, the keyboard logic and the option rows. The project convention puts helpers in `*.utils.ts`.
 - **Recommendation:** drop the three unused props, or keep them only after a consumer needs them. Move the keyboard and option helpers into `select.utils.ts`.
 - **Decision (product owner):** keep `clearable`, `renderOption` and `renderValue`; they will be needed for flexibility. Condition: a kept prop must have a test and a story. `clearable` has both. `renderOption` and `renderValue` have neither today, so they need a story and a test that prove they work. Moving the helpers into `select.utils.ts` still applies.
 
-#### TD-UI-025 · `Select`: robustness · Low
+- **Resolved (UI controls, part A).** The key and option helpers are in `select.utils.ts` and the popup is in `SelectPopup.tsx` (`Select.tsx` is 259 lines). `renderOption` and `renderValue` each have a test and a story.
+
+#### TD-UI-025 · `Select`: robustness (resolved) · Low
 
 - **Evidence:** `aria-controls` points at the listbox id while the listbox is not in the DOM (it renders only when open). `key={String(option.value)}` and the `===` comparison break for object values, but the generic `T` is not restricted to primitives. The popup uses `shadow-lg` and `rounded-xl` instead of the `--shadow-dropdown` and radius tokens (14 other places use the shadow token).
 - **Recommendation:** set `aria-controls` only while open, restrict `T` to `string | number`, and use the tokens.
 - **Decision:** no.
 
-#### TD-UI-026 · `Checkbox` and `Toggle`: redundant ARIA · Low
+- **Resolved (UI controls, part A).** `aria-controls` is set only while the popup is open (the `usePopup` hook), `T` is `string | number`, and the popup uses `PopupSurface` tokens.
+
+#### TD-UI-026 · `Checkbox` and `Toggle`: redundant ARIA (resolved) · Low
 
 - **Evidence:** `Checkbox` sets `aria-checked="mixed"` on a native checkbox. `Toggle` sets `aria-checked` on a native checkbox with `role="switch"`. The native `indeterminate` and `checked` states already reach assistive technology, and ARIA in HTML advises against `aria-checked` on `input type=checkbox`. `Checkbox` also focuses itself through an effect instead of the native `autoFocus`.
 - **Recommendation:** remove the redundant attributes and keep the tests on the native state.
 - **Decision:** no.
 
-#### TD-UI-027 · `Toggle` color variants · Low
+- **Resolved (UI controls, part A).** Both components drop `aria-checked`. `Checkbox` uses the native `autoFocus`. Tests check the native state.
+
+#### TD-UI-027 · `Toggle` color variants (resolved) · Low
 
 - **Evidence:** `color` offers `primary`, `success` and `danger`. One call site uses `danger` (the `filePatching` launch option), and none uses `success`. The hover fills reuse the `-border` tokens (`--color-status-success-border`), which are border colors. The knob is `bg-white` (TD-UI-011).
 - **Recommendation:** drop `success`, add a proper hover token or a darker `-hover` color, and use a knob token.
 - **Decision (product owner):** `color` has two options only, brand (`primary`) and `danger`. Remove `success`.
+
+- **Resolved (UI controls, part A).** `Toggle` `color` is `primary` or `danger`. The danger hover uses the new `--color-status-danger-hover` token (defined in all 12 themes).
 
 > The next six findings come from reading the source of `Autosuggest`, `DatePicker`, `TagInput` and `TagSelect`, then checking the doubtful ones in a Storybook build with Playwright. **Verified** marks a behavior seen in the browser, **Code** a fact read from the source, and **Not verified** an item no story could show.
 
