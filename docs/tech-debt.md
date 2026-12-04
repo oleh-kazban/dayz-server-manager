@@ -282,7 +282,7 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Decision:** no.
 - **Resolved (UI foundations, part C).** `PopupSurface` serves every popup (`Select`, `Autosuggest`, `DatePicker`, `TagInput`, `TagSelect`, `FloatingMenu`, `DotsFloatingMenu`, `NotificationMenu`, `TableColumnVisibility`). `OptionRow` serves `Select`, `Autosuggest`, `TagInput` and `TagSelect`; the menus keep their own row buttons. The highlight is the subtle surface everywhere. The `TagSelect` minimum width of 220 px stays (R12).
 
-#### TD-UI-030 · `TagSelect` accessibility and keyboard · High
+#### TD-UI-030 · `TagSelect` accessibility and keyboard (resolved) · High
 
 - **Evidence:**
   - **Verified:** the trigger is a `div` with `role="combobox"` that contains three real buttons in the default story (two tag remove buttons and the clear-all button). Interactive controls nested in a combobox fail the "nested-interactive" accessibility rule.
@@ -294,7 +294,9 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Recommendation:** make the trigger a button-like element that holds the tags outside the combobox role, move focus to the search field on open and return it on close, label the search field, skip disabled options, and use one key handler.
 - **Decision:** no.
 
-#### TD-UI-031 · `TagInput` behavior · Medium
+- **Resolved (UI controls, part B).** The tag buttons sit outside the combobox element. Focus moves to the search field on open and back to the field on Escape. The search field is named, arrows skip disabled options, and one key handler serves the trigger and the popup.
+
+#### TD-UI-031 · `TagInput` behavior (resolved) · Medium
 
 - **Evidence:**
   - **Verified:** Escape leaves the component in an inconsistent state. The popup becomes invisible (`visibility: hidden`) but its listbox stays in the DOM, so the open state (`showSuggestions`) and the popup state (`usePopup`) disagree. It shows again only after the filter changes.
@@ -308,7 +310,9 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Recommendation:** fix each item with a test. Keep the input (disabled) at the limit, or move focus to the last chip.
 - **Decision:** no.
 
-#### TD-UI-032 · `DatePicker` · Medium
+- **Resolved (UI controls, part B).** Escape closes the popup, a chip shows the label, a click on the field focuses the input, the input stays (disabled) at the limit, `name` renders hidden inputs, `transformTag` is stable, and the highlight uses `aria-activedescendant`. The `OptionRow` still renders `aria-selected="false"` on unselected rows.
+
+#### TD-UI-032 · `DatePicker` (resolved) · Medium
 
 - **Evidence:**
   - **Code:** the trigger's `aria-label` replaces its visible `<label>`. The stories pass an `ariaLabel` equal to the label, so they look right (**Verified**: both read "Backup Snapshot Date"). A consumer that omits `ariaLabel` gets the default "Select date", and assistive technology never reads the visible label.
@@ -321,7 +325,9 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Recommendation:** name the trigger from the visible label (`aria-labelledby`), drop the duplicated style overrides, and decide on locale support.
 - **Decision:** no.
 
-#### TD-UI-033 · `Autosuggest` · Low
+- **Resolved (UI controls, part B).** The trigger is named by the label and the value (`aria-labelledby`). `locale` (`en`, `de`, `uk`), `weekStartsOn`, `requiredMessage` and `rangeMessage` are props. Focus on open uses the selected day. The 28 px day cells and the `text-micro` classes stay (no matching token).
+
+#### TD-UI-033 · `Autosuggest` (resolved) · Low
 
 - **Evidence:**
   - Option rows select on `onMouseDown` and again on `onClick`. **Verified:** a mouse click selects once, because the list unmounts on mouse down and the click never fires. The `onClick` handler serves keyboard and assistive-technology activation, so it stays. Not a defect.
@@ -331,6 +337,8 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
   - The input uses `focus:ring-1` (TD-UI-020), `text-xs` and `text-[11px]` (TD-UI-014).
 - **Recommendation:** apply the shared decisions from TD-UI-020 to TD-UI-022.
 - **Decision:** no.
+
+- **Resolved (UI controls, part B).** `loadingText` and `clearLabel` are props, and the highlight no longer uses `aria-selected`. A bare click selects once.
 
 > The next eight findings cover the display components. The labels are the same: **Verified** (seen in Storybook), **Code** (read from the source).
 
@@ -595,7 +603,7 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 
 > The next two findings cover `FileUploader`, used once (`ImportModsModal`, a `.json` preset up to 2 MB).
 
-#### TD-UI-067 · `FileUploader` semantics and focus · Medium
+#### TD-UI-067 · `FileUploader` semantics and focus (resolved) · Medium
 
 - **Verified:** the drop zone is a `div` with `role="button"`. Its accessible name is only the label ("Upload File"). The visible instruction ("Click to upload or drag and drop") and the constraints (".json • up to 500 KB") are in neither the name nor the description (`aria-describedby` has only the helper text).
 - **Verified:** `aria-invalid` is set on the `role="button"` element, always rendered (`false` or `true`). ARIA does not support it on a button, so it is ignored. The focus ring is 1 px (TD-UI-020).
@@ -604,12 +612,16 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Recommendation:** use a native `<button>` for the drop zone, describe it with the constraints, move focus to the file card after selection and back to the drop zone after removal, announce the file name politely, and include the name in the remove label. Handle `onInvalid` as `DatePicker` does.
 - **Decision:** no.
 
-#### TD-UI-068 · `FileUploader` behavior and API · Low
+- **Resolved (UI controls, part B).** The drop zone is a native button described by the prompt, constraints, helper and error. There is no `aria-invalid` on it. Focus moves to the file card after selection and back to the drop zone after removal. A polite status announces both. The remove label names the file. A hidden `onInvalid` focuses the drop zone.
+
+#### TD-UI-068 · `FileUploader` behavior and API (resolved) · Low
 
 - **Verified:** dropping two files keeps the first and ignores the second without a message.
 - **Code:** `customClassName` is marked "Legacy" in its own type (TD-UI-013), and `className` styles the drop zone or the file card depending on the state. The error text is 12 px with an icon, a fourth error style (TD-UI-022). The messages are fixed English. `text-[11px]`, `border-2` and `p-6` are hardcoded (TD-UI-018). The component only selects a file, with no upload or progress, despite its name. The code carries "GUARD-01" to "GUARD-03" comments that add noise. It reports a rejected file through `onError` and an inline message, and the consumer must add the red toast required by the feedback contract.
 - **Recommendation:** remove `customClassName`, share the field shell and the error style, and add the message for extra files.
 - **Decision (product owner):** when several files are dropped, the component says that only one is used ("Only one file is allowed. Using preset.json.").
+
+- **Resolved (UI controls, part B).** Several dropped files keep the first and show "Only one file is allowed. Using NAME." `customClassName` and the guard comments are gone (the file split into `FileUploaderParts.tsx`).
 
 #### TD-UI-069 · `HeroBanner` · Low
 
