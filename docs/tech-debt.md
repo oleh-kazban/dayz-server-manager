@@ -559,46 +559,52 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Decision:** no.
 - **Resolved (accessibility fixes in components in use).** The read-only editor and the diff panes take focus with Tab and show a focus ring.
 
-#### TD-UI-060 · The search panel and the theme do not follow the kit · Medium
+#### TD-UI-060 · The search panel and the theme do not follow the kit (resolved) · Medium
 
 - **Verified:** the built-in search panel (Ctrl+F) uses 25 px high controls (kit controls are 36 px), 13 × 13 px checkboxes and an 8 × 18 px close button. Its labels are CodeMirror's English defaults ("next", "previous", "all", "match case", "regexp", "by word", "replace", "replace all"), and the app's i18n does not reach them.
 - **Code:** `aegis-theme.ts` hardcodes `12px`, `6px`, `3px`, `0.6em` and `1.6` (TD-UI-014, TD-UI-018). It reads the base tokens (`--color-danger`, `--color-warning`) while the components read the semantic `--color-status-*` tokens, so the kit has two token layers for the same colors.
 - **Recommendation:** replace the panel with one built from the kit's `Input`, `Checkbox` and `Button` (CodeMirror accepts a custom panel), with translated labels. Use named tokens for the sizes and read the semantic color tokens.
 - **Decision (product owner):** rebuild the panel from the kit components.
+- **Resolved (UI editor and logs, part D).** The editor search panel is built from the kit `Input`, `Checkbox` and `Button` (36 px controls, labels from `messages.codeEditor.search`). The theme uses named constants and the semantic `--color-status-*` tokens. `CodeDiffView` keeps the default panel.
 
-#### TD-UI-061 · `CodeDiffView` · Medium
+#### TD-UI-061 · `CodeDiffView` (resolved) · Medium
 
 - **Verified:** at 390 px the side-by-side layout gives two panes of 146 px each, and each scrolls sideways (373 px of content in 146 px). The unified layout fits.
 - **Code:** the whole CodeMirror instance is rebuilt whenever any prop changes. Changes are marked only by tint and gutter color (WCAG 1.4.1, use of color), and the side-by-side layout has no `+` or `-` markers. `ariaLabel` is optional, so the group can be unnamed. The component has no `ref`, so the page cannot focus it.
 - **Recommendation:** fall back to the unified layout on narrow containers, require a name, and add a text marker for added and removed lines.
 - **Decision (product owner):** the side-by-side layout switches to unified automatically on narrow containers.
+- **Resolved (UI editor and logs, part D).** `CodeDiffView` switches to unified below 480 px (`DIFF_SIDE_BY_SIDE_MIN_WIDTH`), `ariaLabel` is required, and a `+`/`-` gutter marks changed lines. The editor is no longer rebuilt for unrelated props. No `ref` was added.
 
-#### TD-UI-062 · `CodeEditor` API and large documents · Low
+#### TD-UI-062 · `CodeEditor` API and large documents (resolved) · Low
 
 - **Code:** it is not a form field like the other controls (TD-UI-028): there is no `label`, `id`, `name`, `required` or `error` prop and no `onBlur`. The container uses a 1 px focus ring (TD-UI-020). `onChange` serializes the whole document (`doc.toString()`) after every edit, which costs time in proportion to the file size.
 - **Not verified:** no measurement was made. The only editing consumer is `serverDZ.cfg`, which is small. This matters if large files (for example `types.xml`) get an editor.
 - **Recommendation:** give it the same field props as the other controls through the shared field shell, and revisit `onChange` (a debounced or on-demand value) before a large-file editor is built.
 - **Decision:** no.
+- **Resolved (UI editor and logs, part D).** `CodeEditor` takes `id`, `label`, `name`, `required`, `error`, `onBlur` and `disabled` through the field shell, and a click on its label focuses the editor. The focus ring is the 2 px token. The `onChange` cost for large files is not measured and not changed.
 
 > The next three findings cover `LogViewer`. It has no consumer yet: it is `DSM-00207` (in progress), and the live RPT page `DSM-00208` will use it. **Verified** as correct: the scroll area is a focusable `role="log"` region with a 2 px inset focus ring, and the windowing works (44 to 65 rows are in the DOM for 100,000 lines). The warning color has a 5.32:1 contrast on the default light theme (the other themes are not measured, see the contrast question in the design system document).
 
-#### TD-UI-063 · The status region announces every new line · Medium
+#### TD-UI-063 · The status region announces every new line (resolved) · Medium
 
 - **Verified:** while following is paused, the `role="status"` text ("Following paused. 11 new lines.") changed 10 times in 4 seconds, once per incoming line (the story adds one line every 0.4 s). A screen reader announces each change. The component's own comment says that announcing each line would drown a screen reader on a busy server (hundreds of lines per second).
 - **Recommendation:** announce once when following pauses, and drop the running count from the live region (the visible button already shows it). If a count is needed, update it at a coarse interval.
 - **Decision:** no.
+- **Resolved (UI editor and logs, part D).** The status region says "Following paused" once and has no running count. The visible Jump to latest button keeps the count.
 
-#### TD-UI-064 · Windowing limits copy and find · Medium
+#### TD-UI-064 · Windowing limits copy and find (resolved) · Medium
 
 - **Verified:** in the 100,000-line story, Ctrl+A selects only the 44 rendered rows, so copying gives 44 lines, not the log. **Code:** the browser's find (Ctrl+F) also sees only rendered rows. **Code, not verified:** the horizontal scroll width follows the widest rendered row, so it can change while scrolling when line lengths differ (the story's lines have equal length).
 - **Recommendation:** document the limit in the component, and keep `DSM-00210` (filter by text) and `DSM-00211` (download the full file) ahead of the release of the live log page.
 - **Decision (product owner):** `DSM-00210` and `DSM-00211` are enough for search and the full copy. No "Copy all" in the viewer.
+- **Resolved (UI editor and logs, part D).** The windowing limit (Ctrl+A, copy and find see only rendered rows) is documented in the component. No code change, as decided.
 
-#### TD-UI-065 · `LogViewer` API and tokens · Low
+#### TD-UI-065 · `LogViewer` API and tokens (resolved) · Low
 
 - **Code:** `height` is a fixed pixel number, so the viewer cannot fill the available space or follow the viewport on a phone. `label` and `emptyMessage` use different names from the rest of the kit (`ariaLabel`, `emptyText`). Severity colors use the base tokens `--color-danger` and `--color-warning` (the two token layers in TD-UI-060). The row height, overscan and `text-xs` are named constants or classes, but not tokens (TD-UI-018). The default `detectLogSeverity` matches the word "error" anywhere, so a line such as a player named "Error" is colored as an error.
 - **Recommendation:** accept a CSS height (or fill the parent), unify the prop names, read the semantic color tokens, and anchor the severity match to the log format.
 - **Decision:** no.
+- **Resolved (UI editor and logs, part D).** `height` takes a number or a CSS value, props are `ariaLabel` and `emptyText`, severity uses the semantic tokens, and `detectLogSeverity` is anchored to the log format. The whole words exception, crash and fatal still color a line as an error.
 
 #### TD-UI-066 · `Breadcrumbs` is unused while the header builds its own (resolved) · Medium
 
