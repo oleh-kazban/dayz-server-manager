@@ -43,16 +43,18 @@ Legend: **Open** = needs work or a decision. **Accepted** = a conscious trade-of
 
 ## Known items outside R12
 
-| Item                                                 | State | Note                                                                                                                                                                        |
-| :--------------------------------------------------- | :---- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ConnectionStatus.tsx` own `animate-spin`            | Open  | Its own spinner, not the kit `Loader`.                                                                                                                                      |
-| Code editor React 19 `element.ref` warning           | Open  | Console warning from the editor.                                                                                                                                            |
-| `apps/web` `text-[Npx]` leftovers                    | Open  | Hardcoded sizes outside the kit.                                                                                                                                            |
-| Sign-out does not clear the query cache              | Open  | No register entry yet.                                                                                                                                                      |
-| Stale `cr/backlog-state-aware-controls` pull request | Open  | Needs a decision.                                                                                                                                                           |
-| Merged local branches                                | Open  | Not deleted without the user's approval.                                                                                                                                    |
-| Translations of all new kit strings                  | Open  | R13. Applies to `kpiCard.loading`, `table.loading`, `table.columnMoved`, `breadcrumbs.showLess`, `tagSelect.search`, `fileUploader.removeNamed` and the other new messages. |
-| Plural-aware messages                                | Open  | R13. `table.columnMoved` and similar need plural rules for Ukrainian and Polish.                                                                                            |
+| Item                                                 | State    | Note                                                                                                                                                                                 |
+| :--------------------------------------------------- | :------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ConnectionStatus.tsx` own `animate-spin`            | Open     | Its own spinner, not the kit `Loader`.                                                                                                                                               |
+| Code editor React 19 `element.ref` warning           | Open     | Console warning from the editor.                                                                                                                                                     |
+| `apps/web` `text-[Npx]` leftovers                    | Open     | Hardcoded sizes outside the kit.                                                                                                                                                     |
+| Sign-out does not clear the query cache              | Open     | No register entry yet.                                                                                                                                                               |
+| Stale `cr/backlog-state-aware-controls` pull request | Open     | Needs a decision.                                                                                                                                                                    |
+| Merged local branches                                | Open     | Not deleted without the user's approval.                                                                                                                                             |
+| Translations of all new kit strings                  | Open     | R13. Applies to `kpiCard.loading`, `table.loading`, `table.columnMoved`, `breadcrumbs.showLess`, `tagSelect.search`, `fileUploader.removeNamed` and the other new messages.          |
+| Plural-aware messages                                | Open     | R13. `table.columnMoved` and similar need plural rules for Ukrainian and Polish.                                                                                                     |
+| 404 "Go back" relies on an experimental router API   | Accepted | `useCanGoBack()` from TanStack Router is marked experimental. It returns false after a `reloadDocument` navigation, so the button then stays hidden. Recheck after a router upgrade. |
+| `Header.test.tsx` over 400 lines                     | Open     | 820 lines before the error-page change; split the older tests by area (search, menus, theme) like `Header.breadcrumbs.test.tsx`.                                                     |
 
 ## How to use this list
 
