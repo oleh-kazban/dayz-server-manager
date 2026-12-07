@@ -982,6 +982,14 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Recommendation:** map `ValidationError` to the same "unexpected response" text as an unreadable body, and keep the issues in the console for support.
 - **Decision:** no.
 
+#### TD-WEB-017 · English text still uses the old product names "DSM" and "DayZ Server Manager" (resolved) · Low
+
+- **Code (2026-12-07):** the product name is Aegis, but the English dictionary still says "DSM" or "DayZ Server Manager" in 16 strings: `locales/en-US/index.ts` (`SERVER_CONFIG_CREATED`, `SERVER_DELETED`, `serverExitReason.exited_while_offline`, three `serverFsIssues`), `en-US/serverSettings.ts` (`delete.*`, `config.missing*`, `config.lastChange.external`), `en-US/mods.ts` (the Workshop key hint), `en-US/profile.ts` (two theme hints), `en-US/shell.ts` (empty servers state, appliance settings title). The splash screen and some server messages (`server-dz-config.service.ts`, `server-fs-inspector.service.ts`, `main.ts`) use the old names too. The Ukrainian dictionary already says Aegis everywhere.
+- **Impact:** English and Ukrainian name the product differently, and the English UI mixes two names.
+- **Recommendation:** replace both old names with "Aegis" in the web dictionary and the server messages in one change, and update the tests that assert the old text (`EmptyServersState.test.tsx`, `ServerSettingsView.test.tsx`, `ServerConfigCard.test.tsx`, `server-config.utils.test.ts`, `server-status.spec.ts`, `splash.spec.ts`, `i18n.spec.ts`, `server-fs-inspector.service.spec.ts`). Kept out of R13 because D8 allows English changes only for plurals, codes and the server-name message. One exception is already made: the launch command shows the source label of Aegis-managed arguments, and it changed from "DSM" to "Aegis" in R13 part C, because that label sits in a command line next to Ukrainian text and both languages must show the same product name.
+- **Decision:** no.
+- **Resolved (R13 part C, decision D10).** Every visible English text says Aegis. Code comments that say "DSM" are unchanged.
+
 ## 5. Libraries (`libs/*` except `ui`)
 
 The audit ran every library's tests with coverage, counted the usual smells, read the riskiest code (the process managers, the RCON packet decoder, the HTTP client) and fuzzed the `serverDZ.cfg` parser with 4,000 random inputs and seven adversarial ones.
