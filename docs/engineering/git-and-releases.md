@@ -56,7 +56,7 @@ The shared setup lives in `.github/actions/setup-workspace` (Node and pnpm).
 
 - The product backlog is [`docs/product/backlog.md`](../product/backlog.md). Each item has an id (`DSM-00xxx`), type, priority and status.
 - `history.md` at the repository root is generated from the items marked `DONE`. Run `pnpm docs:sync`. Never edit `history.md` by hand. Keep unrelated formatting changes out of item commits.
-- `pnpm docs:sync` also copies `faq.md` and `history.md` into the web app, where the help modal shows them.
+- `pnpm docs:sync` also copies `faq.md` and `history.md` into the web app, where the help modal shows them. Translated FAQ copies live next to `faq.md` as `faq.<locale>.md` (for example `faq.uk-UA.md`) and are copied to `<locale>/faq.md`. Change a translated copy in the same commit as `faq.md`.
 
 ## 7. Dependencies
 
