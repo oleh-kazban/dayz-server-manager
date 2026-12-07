@@ -19,7 +19,7 @@ Scope: five small fixes in the web app shell, from the tech debt register: `TD-W
 
 ### Unknown URL (TD-WEB-001)
 
-- R-404-1: A signed-in user who opens a URL that matches no route sees the error page inside the normal shell (header and menu): label "ERROR 404", heading "Page not found", the sentence "The page you are looking for does not exist or has been moved.", a primary "Back to dashboard" button and the hint "If you entered the address manually, check it and try again."
+- R-404-1: A signed-in user who opens a URL that matches no route sees the error page inside the normal shell (header and menu): label "ERROR 404", heading "Page not found", the sentence "The page you are looking for does not exist or has been moved.", a small monospace "Path" chip under the sentence with the unknown address (truncated, the full address in its tooltip), a primary "Back to dashboard" button, a secondary "Go back" button that is shown only when there is an earlier Aegis page to return to, and the hint "If you entered the address manually, check it and try again." The header breadcrumb ends at the active server for an unknown address, or at "Servers" when there is no server.
 - R-404-2: A signed-out user who opens such a URL is sent to the sign-in page.
 - R-404-3: The not-found page has one `h1` and its tab title is "Page not found · Aegis". Neither the tab title nor the address changes after the server list loads.
 
