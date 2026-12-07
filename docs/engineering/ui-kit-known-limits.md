@@ -129,11 +129,12 @@ These items come from the closing reports of earlier packages. Most are live che
 
 ### Tooling and review gates
 
-| Item                                      | State      | Note                                                                                                                                                                   |
-| :---------------------------------------- | :--------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sonar accessibility rules and duplication | Unverified | `eslint-plugin-jsx-a11y` is not installed. Only the Sonar scan on the PR tells. The import label may need its text directly inside the `<label>` (changes the layout). |
-| Six more `invalidateQueries` calls        | Open       | In `useConfigEditSession` (4), `useServerLifecycleAction` (1), `server-status.realtime` (1). Not flagged by Sonar.                                                     |
-| `LogViewer` has no page                   | Accepted   | Not checked in the app. The live log page is `DSM-00208`.                                                                                                              |
+| Item                                      | State      | Note                                                                                                                                                                                                                       |
+| :---------------------------------------- | :--------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sonar accessibility rules and duplication | Unverified | `eslint-plugin-jsx-a11y` is not installed. Only the Sonar scan on the PR tells. The import label may need its text directly inside the `<label>` (changes the layout).                                                     |
+| Six more `invalidateQueries` calls        | Open       | In `useConfigEditSession` (4), `useServerLifecycleAction` (1), `server-status.realtime` (1). Not flagged by Sonar.                                                                                                         |
+| Identity tests slow under the full gate   | Accepted   | `startup.spec.ts` and the two `setup-file` specs run real scrypt and `icacls`. They exceeded 5 s under the parallel gate four runs in a row, so they now have a 20 s timeout (R13 part A). A slower host can still hit it. |
+| `LogViewer` has no page                   | Accepted   | Not checked in the app. The live log page is `DSM-00208`.                                                                                                                                                                  |
 
 ## Work before R1: recovered from task reports (server, identity, platform)
 
@@ -191,6 +192,18 @@ Source: the private reports of the tasks done between 2026-11-18 and 2026-11-28 
 | `LogViewer` has no app consumer                                                                             | Accepted   | `DSM-00207` and `DSM-00208`. Prop names and anchored severity are untested against a real log page.                                                                                                                                                                                                                                     |
 | `CodeEditor` `disabled`                                                                                     | Accepted   | Shown as read-only (still focusable, has `aria-disabled`), and the hidden `name` input still submits its value.                                                                                                                                                                                                                         |
 | Search panel labels outside React                                                                           | Accepted   | The panel is a separate React root. Labels follow the provider through a holder updated by the editor. Not checked with a live language switch.                                                                                                                                                                                         |
+
+## R13: translations
+
+| Item                                          | State    | Note                                                                                                                                                                                                                      |
+| :-------------------------------------------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Ukrainian is selectable before it exists      | Accepted | Parts A and B offer "Українська", but the `uk-UA` dictionary arrives in part C. Until then the choice falls back to English.                                                                                              |
+| `DatePicker` locale is not wired              | Accepted | The app uses no `DatePicker`. The kit maps only en, de and uk; the consumer must pass `locale` when a screen adopts it.                                                                                                   |
+| Server text stays English                     | Accepted | Decision D5: logs, RCON output and the free-text `apiMessage` for storage and SteamCMD errors are not translated.                                                                                                         |
+| Polish, German, Italian and French            | Open     | Later package (`DSM-00327`).                                                                                                                                                                                              |
+| Machine translation quality                   | Open     | The owner reviews Ukrainian before part C merges. Later languages have no planned human review.                                                                                                                           |
+| "1 columns hidden" in English                 | Open     | The kit default has no singular, and the `en-US` dictionary copies it to stay identical. Part B (R-STR-2) adds the singular.                                                                                              |
+| Sign-in language load against a language save | Accepted | The profile load at sign-in applies its locale when it answers. If it answers after the operator already saved another language (slower than a full save round trip), the old language comes back until the next sign-in. |
 
 ## Open questions for the product owner
 
