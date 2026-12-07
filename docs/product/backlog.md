@@ -219,7 +219,7 @@
 | `DSM-00324` | Persist the operator's interface language                                                | `Task`  | `P2 (Medium)`   | `BACKLOG`     | `None`                                                          |
 | `DSM-00325` | Choose interface language in Personal Settings                                           | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00323`, `DSM-00324`                                        |
 | `DSM-00326` | Move form labels and feedback messages into the dictionary                               | `Task`  | `P3 (Low)`      | `BACKLOG`     | `DSM-00322`                                                     |
-| `DSM-00327` | German and French translations                                                           | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00325`, `DSM-00326`                                        |
+| `DSM-00327` | Polish, German, Italian and French translations                                          | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00325`, `DSM-00326`                                        |
 | `DSM-00328` | List host directories for the picker (admin only)                                        | `Story` | `P2 (Medium)`   | `BACKLOG`     | `None`                                                          |
 | `DSM-00329` | BrowseInput component in @aegis/ui                                                       | `Task`  | `P2 (Medium)`   | `CANCELLED`   | `None`                                                          |
 | `DSM-00330` | DirectoryList component in @aegis/ui                                                     | `Task`  | `P2 (Medium)`   | `BACKLOG`     | `None`                                                          |
@@ -439,7 +439,7 @@
 - **Type**: `Epic`
 - **Status**: `BACKLOG`
 - **Depends On**: `DSM-00322`–`DSM-00327`
-- **Child Items**: `DSM-00322` (Move shell, navigation and breadcrumb strings into the en-US dictionary), `DSM-00323` (Ukrainian translation for shell, navigation and common actions), `DSM-00324` (Persist the operator's interface language), `DSM-00325` (Choose interface language in Personal Settings), `DSM-00326` (Move form labels and feedback messages into the dictionary), `DSM-00327` (German and French translations).
+- **Child Items**: `DSM-00322` (Move shell, navigation and breadcrumb strings into the en-US dictionary), `DSM-00323` (Ukrainian translation for shell, navigation and common actions), `DSM-00324` (Persist the operator's interface language), `DSM-00325` (Choose interface language in Personal Settings), `DSM-00326` (Move form labels and feedback messages into the dictionary), `DSM-00327` (Polish, German, Italian and French translations).
 - **High-Level Requirements**:
   Expand the DSM internationalization subsystem from the initial `en-US` error dictionary into a comprehensive multilingual localization framework. Add an interactive Language Selector in the Personal Settings workbench (`ProfileIdentityCard`), allowing operators to select their preferred interface language (e.g., English, Ukrainian, German, French). Deliver structured translation bundles for application shell navigation, breadcrumbs, common button actions, error envelopes, and workbench headers with live language switching without page reloads.
 - **Scope Boundaries**:
@@ -3555,7 +3555,8 @@
   A language selector in Personal Settings switches the interface live without reload, saves the choice, and applies it at sign-in.
 - **Scope Boundaries**:
   - **Included**: Selector, live switch, persistence, toasts, tests.
-  - **Excluded / Deferred**: Auto-detecting browser language.
+  - **Included (decided 2026-12-07)**: until an operator picks a language, the browser language is used when supported, else English. See [translations](translations.md).
+  - **Excluded / Deferred**: Languages other than English and Ukrainian (`DSM-00327`).
 
 ---
 
@@ -3574,7 +3575,7 @@
 
 ---
 
-### [DSM-00327] German and French translations
+### [DSM-00327] Polish, German, Italian and French translations
 
 - **Priority**: `P3 (Low)`
 - **Type**: `Story`
@@ -3582,7 +3583,7 @@
 - **Parent**: `DSM-00111`
 - **Depends On**: `DSM-00325`, `DSM-00326`
 - **High-Level Requirements**:
-  `de-DE` and `fr-FR` dictionaries with completeness tests, selectable in Personal Settings.
+  `pl-PL`, `de-DE`, `it-IT` and `fr-FR` dictionaries (machine translation) with completeness and plural tests, selectable in Personal Settings. Follows package R13 (English and Ukrainian).
 - **Scope Boundaries**:
   - **Included**: Dictionaries, tests.
   - **Excluded / Deferred**: Log or economy translations.
