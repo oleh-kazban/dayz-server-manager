@@ -1191,7 +1191,7 @@
 - **Depends On**: `DSM-00340`–`DSM-00347`
 - **Child Items**: `DSM-00340` (Allow the SteamCMD path to be 'not configured'), `DSM-00341` (Show 'Not configured' and live path status in Steam settings), `DSM-00342` (Auto-detect SteamCMD installations), `DSM-00343` (Install SteamCMD for me), `DSM-00344` (Check SteamCMD at startup and expose dependency health), `DSM-00345` (Preflight SteamCMD check before every SteamCMD operation), `DSM-00346` (Disable SteamCMD features with an explanation), `DSM-00347` (Startup health notification and dashboard banner).
 - **High-Level Requirements**:
-  Treat SteamCMD as an optional host dependency instead of a hard precondition. Aegis must start and stay usable without it (logs, `serverDZ.cfg`, players, maintenance); only features that run SteamCMD (DayZ server install/update, Workshop mod sync) are disabled, each explaining why and linking to the fix. Replace the fabricated first-boot default (`C:\steamcmd\steamcmd.exe` / `/usr/games/steamcmd` in `apps/server/src/routes/steam.ts`) with an explicit _not configured_ state, and help the admin reach a working path in one click: auto-detect, guided install, or browse.
+  Treat SteamCMD as an optional host dependency instead of a hard precondition. Aegis must start and stay usable without it (logs, `serverDZ.cfg`, players, maintenance); only features that run SteamCMD (DayZ server install/update, Workshop mod sync) are disabled, each explaining why and linking to the fix. Replace the fabricated first-boot default (`C:\steamcmd\steamcmd.exe` / `/usr/games/steamcmd`, seeded by migration `0004`) with an explicit _not configured_ state, and help the admin reach a working path in one click: auto-detect, guided install, or browse.
 - **Validation layers**:
   | When                                          | Check                                                                                                                          | Purpose                                                                          |
   | :-------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------- |
@@ -3779,7 +3779,7 @@
 - **Parent**: `DSM-00159`
 - **Depends On**: `None`
 - **High-Level Requirements**:
-  A migration and `steamSettingsSchema` make `steamCmdPath` nullable and remove the fabricated first-boot default in `apps/server/src/services/steam/steam-settings.service.ts`; existing configured paths are unchanged.
+  A migration and `steamSettingsSchema` make `steamCmdPath`, `steamWorkshopPath` and `steamMetaPath` nullable and remove the fabricated first-boot defaults (migration `0004` and the fallback row in `apps/server/src/services/steam/steam-settings.service.ts`); existing configured paths are unchanged. Clear session, Login and diagnostics refuse with `409 INVALID_STEAMCMD_PATH` while the SteamCMD path is unset.
 - **Scope Boundaries**:
   - **Included**: Migration, contract change (backward compatible), tests.
   - **Excluded / Deferred**: UI (`DSM-00341`).
@@ -3794,7 +3794,7 @@
 - **Parent**: `DSM-00159`
 - **Depends On**: `DSM-00340`
 - **High-Level Requirements**:
-  `SteamSettingsView` shows a "Not configured" badge instead of a placeholder path, and next to a configured path shows Found · version, Not found or Not executable (reusing Run Diagnostics data).
+  `SteamSettingsView` shows a "Not configured" badge instead of a placeholder path, and next to a configured path shows Found · version, Not found or Not executable (reusing Run Diagnostics data). The "Not configured" badge for all three paths is built with `DSM-00340`; the live path status is still open.
 - **Scope Boundaries**:
   - **Included**: Badge, inline status, tests.
   - **Excluded / Deferred**: Detection (`DSM-00342`).
