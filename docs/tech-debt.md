@@ -830,11 +830,12 @@ The audit read the daemon's source (36 files, about 10,300 lines), ran its tests
 - **Decision:** no.
 - **Resolved (R9).** `reportPath` and `reportExecutable` build the path statuses. The permission problem has its own code, `INSTALL_DIR_NOT_READABLE`. `inspect` takes the platform as an input. The response carries `writesProbeFile: true`, the path-check UI says the check writes a probe file, and a stale probe file is removed at the next check.
 
-#### TD-SRV-015 · Steam settings start with guessed paths · Low
+#### TD-SRV-015 · Steam settings start with guessed paths (resolved) · Low
 
-- **Code:** the first read of the Steam settings stores defaults that look configured: `C:\steamcmd\steamcmd.exe`, `C:\DayZServer\steamapps\workshop` and `C:\DayZServer\steamapps` on Windows, and `/usr/games/steamcmd`, `/var/dayz/workshop` and `/var/dayz/steamapps` on Linux. Nothing checks them until the operator runs diagnostics. The backlog already plans a "not configured" state (`DSM-00340` to `DSM-00342`).
+- **Code:** migration `0004` stores defaults at database boot that look configured: `C:\steamcmd\steamcmd.exe`, `C:\DayZServer\steamapps\workshop` and `C:\DayZServer\steamapps` on Windows, and `/usr/games/steamcmd`, `/var/dayz/workshop` and `/var/dayz/steamapps` on Linux. Nothing checks them until the operator runs diagnostics. The backlog already plans a "not configured" state (`DSM-00340` to `DSM-00342`).
 - **Recommendation:** store no path until the operator or the auto-detection sets one, as the backlog item says.
 - **Decision:** no.
+- **Resolved.** The three paths are nullable. Migration `0016` clears the guesses (on an existing database only when the guessed path does not exist on disk), the fallback row creation stores no path, and the Steam settings page shows "Not configured" for each unset path. Clear session, Login and diagnostics refuse with `409 INVALID_STEAMCMD_PATH` while the SteamCMD path is unset, and SteamCMD never runs in the Aegis working directory.
 
 #### TD-SRV-016 · The "no non-null assertion" rule is not enforced (resolved) · Low
 
@@ -859,8 +860,26 @@ The audit read the daemon's source (36 files, about 10,300 lines), ran its tests
 
 #### TD-SRV-019 · `steam-runner.service.ts` is over the file size limit · Low
 
-- **Code:** `apps/server/src/services/steam/steam-runner.service.ts` has 536 lines on `master` and 566 after the Steam sign-in follow-ups, over the 400-line limit. It holds the path checks, the diagnostics probe, the sign-in and the Steam Guard challenge lifecycle in one class.
+- **Code:** `apps/server/src/services/steam/steam-runner.service.ts` has 536 lines on `master`, 566 after the Steam sign-in follow-ups and 527 after the unset Steam paths change (`DSM-00340`), over the 400-line limit. It holds the path checks, the diagnostics probe, the sign-in and the Steam Guard challenge lifecycle in one class.
 - **Recommendation:** split the challenge lifecycle and the diagnostics probe into their own modules.
+- **Decision:** no.
+
+#### TD-SRV-020 · On Linux, a Windows-style Workshop or working folder resolves inside the Aegis working directory · Low
+
+- **Code:** `validateLexicalPath` (`apps/server/src/services/steam/steam-path.service.ts:37`) accepts both Windows and POSIX absolute paths. On Linux a value such as `C:\dayz` passes, `path.resolve` puts it under the Aegis working directory, the write probe runs there, and diagnostics reports the free space of that volume. Only an admin can set the path.
+- **Recommendation:** check the path with the host platform's `path.isAbsolute`, as `requireSteamCmdPath` (`steamcmd-paths.ts`) does.
+- **Decision:** no.
+
+#### TD-SRV-021 · PATCH stores Steam paths with surrounding whitespace · Low
+
+- **Code:** `validateLexicalPath` trims the value only for its own check. `PATCH /api/v1/settings/steam` stores the path with its leading or trailing spaces, and `requireSteamCmdPath` then refuses it. The Steam settings page shows Clear session, Login and Run diagnostics as active, and the API refuses them with `409 INVALID_STEAMCMD_PATH`. Only a direct API client can store such a value; the web trims every path before it sends it.
+- **Recommendation:** trim the three paths in the contract, or refuse surrounding whitespace with `fieldErrors`.
+- **Decision:** no.
+
+#### TD-SRV-022 · Diagnostics reports the Valve CM network as failed when no connection was tried · Low
+
+- **Code:** when the SteamCMD binary is missing or invalid, diagnostics returns early with `connectionSuccess: false` and starts no process. The modal then shows "Valve CM Network: Connection Failed", although no connection was tried.
+- **Recommendation:** report the network check as not run in that case, and show "Not checked" in the modal.
 - **Decision:** no.
 
 ## 4. Web app (`apps/web`)
@@ -1003,6 +1022,12 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Recommendation:** replace both old names with "Aegis" in the web dictionary and the server messages in one change, and update the tests that assert the old text (`EmptyServersState.test.tsx`, `ServerSettingsView.test.tsx`, `ServerConfigCard.test.tsx`, `server-config.utils.test.ts`, `server-status.spec.ts`, `splash.spec.ts`, `i18n.spec.ts`, `server-fs-inspector.service.spec.ts`). Kept out of R13 because D8 allows English changes only for plurals, codes and the server-name message. One exception is already made: the launch command shows the source label of Aegis-managed arguments, and it changed from "DSM" to "Aegis" in R13 part C, because that label sits in a command line next to Ukrainian text and both languages must show the same product name.
 - **Decision:** no.
 - **Resolved (R13 part C, decision D10).** Every visible English text says Aegis. Code comments that say "DSM" are unchanged.
+
+#### TD-WEB-018 · Screen readers do not announce the path field hints · Low
+
+- **Code:** in `apps/web/src/features/steam/components/SteamStoragePathsCard.tsx` the hint under each path input has no id and is not in the input's `aria-describedby`. Only the "Not configured" tag is linked, so a screen reader announces the tag but not the hint.
+- **Recommendation:** give each hint an id and add it to the input's `aria-describedby`, next to the tag id.
+- **Decision:** no.
 
 ## 5. Libraries (`libs/*` except `ui`)
 

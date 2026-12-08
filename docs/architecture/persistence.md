@@ -25,7 +25,7 @@ Aegis stores its own state in one SQLite file. Game files stay on disk in their 
 
 ## 2. Migrations
 
-- Migrations are written by hand in `migrations.ts`, in an ordered array. Each has an id (`0001_initial_users` ... `0014_user_email_unique`), a name and an `up` function. Drizzle's own migrator and `drizzle-kit` are not used.
+- Migrations are written by hand in `migrations.ts`, in an ordered array. Each has an id (`0001_initial_users` ... `0016_steam_settings_nullable_paths`), a name and an `up` function. Drizzle's own migrator and `drizzle-kit` are not used.
 - Applied ids are recorded in `_dsm_migrations` (`id`, `name`, `applied_at`).
 - `runMigrations` runs all pending migrations inside one `IMMEDIATE` transaction, so two processes that start together do not apply them twice.
 - The existing migrations are idempotent: they use `CREATE TABLE IF NOT EXISTS` and check `table_info` before `ALTER TABLE`. A new migration follows the same pattern, gets the next number, and updates `schema.ts` in the same change.
@@ -61,7 +61,7 @@ Seven application tables.
 - **`servers`** holds the supervision state that must survive an Aegis restart: the tracked process (`process_pid`, `process_start_token`, `process_started_at`), the last exit (`last_exit_reason`, `last_exit_code`, `last_exit_signal`, `last_exit_at`), a delayed graceful stop (`pending_stop_at`, `pending_stop_requested_at`) and a requested restart (`restart_requested`). `ServerLifecycleService.reconcile()` reads them at boot.
 - **`servers.launch_options`** is a JSON column typed as `LaunchOptionsDto` (`libs/api-contracts`). It replaced the free-text `launch_parameters` column.
 - **`servers.rcon_password`** is a legacy plaintext column, nullable. Migration `0006` moves its content into `rcon_password_encrypted` and sets it to `NULL`. New writes use only the encrypted column; the plaintext column is still read as a fallback for rows that were not migrated.
-- **`steam_settings`** is a singleton: one row with the id `default`, created by migration `0004`. It stores encrypted values for the Steam password, the branch password and the Steam Web API key.
+- **`steam_settings`** is a singleton: one row with the id `default`, created by migration `0004`. It stores encrypted values for the Steam password, the branch password and the Steam Web API key. `steam_cmd_path`, `steam_workshop_path` and `steam_meta_path` are nullable: `null` means not configured. Migration `0016` rebuilds the table to drop their `NOT NULL` (SQLite cannot drop it in place; every other column is copied unchanged by SQL) and clears the paths `0004` guessed for the platform. On a fresh database it clears every guess; on an existing database it clears a guess only when that path does not exist on disk, and keeps any other value. An older Aegis build cannot read a `null` path (GET fails) until each path is set again, so to roll back restore the database file saved before the upgrade.
 - **`server_config_revisions.source`** and **`file_kind`** are enums defined in `libs/api-contracts` (`CONFIG_REVISION_SOURCE_VALUES`, `CONFIG_FILE_KIND_VALUES`).
 
 ## 4. Secrets and hashes
