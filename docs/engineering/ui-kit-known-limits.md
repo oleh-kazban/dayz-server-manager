@@ -90,7 +90,8 @@ These items come from the closing reports of earlier packages. Most are live che
 | Cached login without a password, full Steam Guard sign-in, real signed-in session | Unverified | Need a real Steam account. Manual steps for the owner (section 7 of the requirements).                                       |
 | Steam Guard prompt through a pipe                                                 | Unverified | May need its own follow-up.                                                                                                  |
 | First start where SteamCMD updates itself and exits                               | Unverified | A fresh copy needed no update. Unit tests only.                                                                              |
-| Linux session folders (`~/Steam`, `~/.steam/steam`, `~/.local/share/Steam`)       | Unverified | Paths not verified. "Clear session" could delete the desktop Steam client's sign-in and settings on a machine that has both. |
+| Linux session folder (`<binary folder>/Steam`)                                    | Unverified | SteamCMD runs with `HOME` set to its binary folder, so the user's `~/Steam` is never touched. No live Linux sign-in run yet. |
+| Linux SteamCMD folder must be writable                                            | Accepted   | It is SteamCMD's `HOME`. Valve's tarball in a folder the service user owns works; `/usr/games/steamcmd` does not.            |
 | Storage write probe and CodeQL                                                    | Unverified | CodeQL may still flag it. A `mkdtemp` probe is the fallback.                                                                 |
 
 ### Storage, data location and daemon
