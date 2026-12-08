@@ -1,10 +1,10 @@
 # UI Kit Fix Plan
 
-|              |                                                                                              |
-| :----------- | :------------------------------------------------------------------------------------------- |
-| **Status**   | Approved as a plan. No package starts yet: this session's goal is the audit and the register |
-| **Verified** | Against the [tech debt register](../tech-debt.md), findings TD-UI-001 to TD-UI-075           |
-| **Audience** | Maintainers and AI agents                                                                    |
+|              |                                                                                       |
+| :----------- | :------------------------------------------------------------------------------------ |
+| **Status**   | Delivered. Packages 1 to 10 shipped as roadmap packages R5, R8, R10, R12, R13 and R14 |
+| **Verified** | Against the [tech debt register](../tech-debt.md), findings TD-UI-001 to TD-UI-075    |
+| **Audience** | Maintainers and AI agents                                                             |
 
 This plan orders the work that turns the findings of the UI kit audit into code. It changes no code by itself. Each package is approved before it starts.
 

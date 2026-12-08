@@ -228,12 +228,13 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Decision (product owner):** one style everywhere. Proposed: labels 12 px medium in the main color, hints and errors in the caption token (11 px).
 - **Resolved (UI foundations, part A).** `text-form-label` and `text-form-hint` are applied in every field.
 
-#### TD-UI-023 · Four components have no consumers · Medium
+#### TD-UI-023 · Four components have no consumers (kept, audited) · Medium
 
 - **Evidence:** `Autosuggest` (369 lines), `DatePicker` (275), `TagInput` (444) and `TagSelect` (415) are not used by any application code or by any other kit component. No backlog item names them. They carry tests, stories and, for `DatePicker`, the `react-day-picker` dependency. About 1,500 lines of source in total.
 - **Impact:** every audit, dependency update and design change has to keep them correct, with no user for them.
 - **Recommendation:** keep them if features on the roadmap need them (for example the Types workbench filters or the restart scheduler) and audit them when those features start, or remove them now and restore them from history when needed.
 - **Decision (product owner):** keep all four. They are audited in detail and made clean and tidy like the rest of the kit (consumer-free does not mean exempt from the standards).
+- **Done (R12 part B).** The four components are kept and were fixed to the kit standard through `TD-UI-030` to `TD-UI-033` ([UI controls and data display](product/ui-controls-and-data-display.md)).
 
 #### TD-UI-024 · `Select`: unused options and a large file (resolved) · Medium
 
@@ -856,6 +857,12 @@ The audit read the daemon's source (36 files, about 10,300 lines), ran its tests
 - **Recommendation:** keep as is (house style, decision D11 in [sign-in protection](product/sign-in-protection.md)). Revisit only if a collision causes a real problem.
 - **Decision:** no.
 
+#### TD-SRV-019 · `steam-runner.service.ts` is over the file size limit · Low
+
+- **Code:** `apps/server/src/services/steam/steam-runner.service.ts` has 536 lines on `master` and 566 after the Steam sign-in follow-ups, over the 400-line limit. It holds the path checks, the diagnostics probe, the sign-in and the Steam Guard challenge lifecycle in one class.
+- **Recommendation:** split the challenge lifecycle and the diagnostics probe into their own modules.
+- **Decision:** no.
+
 ## 4. Web app (`apps/web`)
 
 The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the structure and the main flows of the source (147 files, about 16,300 lines), and then drove the running app with Playwright against a scratch database: sign-in (wrong and right password), all 18 routes at 1440 and 390 px, creating and saving a server with good and bad input, the `serverDZ.cfg` editor and its unsaved-changes guard, a mod add with bad and good input and a double click, the profile password form, the Steam settings and diagnostics, the notification bell, the help modal, the theme, sign-out, and a run with the API server stopped. **Verified** means seen in the running app, **Code** means read from the source.
@@ -957,11 +964,12 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Decision:** no.
 - **Resolved (R11 part C).** The `remove` log text of `session-storage.driver.ts` is correct. Each of the four profile mutations handles its error in one place, at its call site (the form cards need `reportServerErrors`); `profile.mutations.ts` states this.
 
-#### TD-WEB-013 · Unhandled promises and three accessibility findings reported by Sonar · Medium
+#### TD-WEB-013 · Unhandled promises and three accessibility findings reported by Sonar (resolved) · Medium
 
 - **Code (Sonar, 26 issues, about 2 h 10 min):** 23 calls start a promise and ignore it: 17 `queryClient.invalidateQueries(...)` in `onSuccess` handlers (`ModsView`, `AddModModal`, `EditModModal`, `ImportModsModal`, `profile.mutations`, `CreateServerModal`, `ServerSettingsView`, `SteamSettingsView`, `useSteamAuthChallenge`), 5 `navigate(...)` calls (`useActiveServer`, `ServerSettingsView`) and one `router.invalidate()` in `App.tsx`. All run after the action has already succeeded. Three more issues are accessibility rules: a `<label>` without text in `ImportModsModal.tsx`, a non-native interactive `<div>` in `libs/ui/src/input/Input.tsx`, and `tabIndex` on a non-interactive element in `libs/ui/src/log-viewer/LogViewer.tsx`.
 - **Recommendation:** mark the 23 calls with `void`, because a failed refetch already shows through the query state and awaiting would keep the mutation busy longer. Handle each accessibility finding by its own cause. Consider the ESLint rule `@typescript-eslint/no-floating-promises` with `void` allowed, so lint catches new cases.
 - **Decision:** no (the lint rule needs a yes).
+- **Resolved (pull request #103).** The calls are marked with `void` and the three accessibility findings are fixed. The lint rule moved to `TD-16`, whose trial found no floating promise left.
 
 #### TD-WEB-014 · A failed data load shows no error toast (resolved) · Medium
 
