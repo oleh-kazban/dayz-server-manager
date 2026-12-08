@@ -80,21 +80,23 @@ The default theme uses Aegis Royal Blue (`--color-primary: #3366d6`). The status
 
 ### Inventory of arbitrary values in `libs/ui` (R-TOK-6)
 
-Replaced by tokens: every `text-[Npx]` (11, 10, 9, 13, 27, 32 px; also 18 and 8 px in the app sidebar), every `ring-*` focus style, `bg-black`, `bg-white`, `text-white`, `border-white` and `rgba(...)` in components, the `z-50` and `zIndex: 50` of popups, the popup shadows, and the segmented `Tabs` height (`h-9`).
+Replaced by tokens: `min-h-kpi` and `min-h-hero` for the card and banner heights, `-mr-1` on the `Tag` remove button, every `text-[Npx]` (11, 10, 9, 13, 27, 32 px; also 18 and 8 px in the app sidebar), every `ring-*` focus style, `bg-black`, `bg-white`, `text-white`, `border-white` and `rgba(...)` in components, the `z-50` and `zIndex: 50` of popups, the popup shadows, and the segmented `Tabs` height (`h-9`).
 
-Left as is, with the reason (the lint rule that rejects new ones is R14):
+The R14 lint rule (`aegis/no-arbitrary-value`) now enforces this: an arbitrary value outside `[var(--...)]` fails `pnpm lint` in `libs/ui` and `apps/web`, and each value below carries an `eslint-disable-next-line` comment with its reason. A value with an exact Tailwind scale class uses it instead (spacing steps of 4 px, including the quarter steps such as `w-4.75` for 19 px, `opacity-6`, `stroke-3`, `wrap-anywhere`). `apps/web` keeps its own exceptions (letter spacing, line heights, the 28 px and 13 px sign-in text, viewport-bound sizes) the same way.
 
-| Value                                        | Where                                 | Reason                                                       |
-| :------------------------------------------- | :------------------------------------ | :----------------------------------------------------------- |
-| `min-h-[114px]`                              | `KpiCard` skeleton and card           | Fixed card height so a loading card does not shift the grid. |
-| `min-h-[180px]`                              | `HeroBanner`                          | The banner's design height.                                  |
-| `h-[18px]` (with `w-8`)                      | `Toggle` track                        | Track geometry tied to the 14 px knob and its translate.     |
-| `-mr-[7px]`                                  | `Tag` remove button                   | Optical alignment of the icon button inside a rounded tag.   |
-| `w-[min(24rem,100vw-1rem)]`                  | `NotificationMenu`                    | Viewport-bound width, no token form.                         |
-| `stroke-[2.5]`, `stroke-[3]`                 | check icons in `KpiCard`, `TagSelect` | Icon stroke weight at 10 to 12 px, no token form.            |
-| `ring-2 ring-[var(--color-primary)]/20`      | `FileUploader` drag-over state        | A drop highlight, not a focus ring.                          |
-| `z-10` on `HeroBanner` and `DatePicker`      | local stacking inside the component   | Not a popup layer; stays inside its own stacking context.    |
-| `w-[260px]` and `z-50` on the sidebar drawer | `apps/web` `Sidebar`                  | App layout, outside the kit; moves with the layout work.     |
+Left as is, with the reason:
+
+| Value                                           | Where                                                            | Reason                                                      |
+| :---------------------------------------------- | :--------------------------------------------------------------- | :---------------------------------------------------------- |
+| `w-[min(24rem,100vw-1rem)]`                     | `NotificationMenu`                                               | Viewport-bound width, no token form.                        |
+| `max-h-[calc(100dvh-2rem)]`                     | `Modal`                                                          | Viewport-bound height, no token form.                       |
+| `stroke-[2.5]`                                  | check icon in `NotificationMenu`                                 | Icon stroke weight at 12 px; the scale has no `stroke-2.5`. |
+| `transition-[...]` with a property list         | `Card`, `KpiCard`, `ProgressBar`, `TableColumnVisibility`, toast | Transitions only the properties that change.                |
+| `[scrollbar-width:none]`                        | `Tabs` list                                                      | No Tailwind utility for `scrollbar-width`.                  |
+| `before:animate-[shimmer_1.6s_infinite]`        | `Skeleton` wave                                                  | Keyframes plus duration, no token form.                     |
+| `ring-2 ring-[var(--color-primary)]/20`         | `FileUploader` drag-over state                                   | A drop highlight, not a focus ring.                         |
+| `z-10` on `HeroBanner` and `DatePicker`         | local stacking inside the component                              | Not a popup layer; stays inside its own stacking context.   |
+| `max-w-[85vw]` and `z-50` on the sidebar drawer | `apps/web` `Sidebar`                                             | App layout, outside the kit; moves with the layout work.    |
 
 ## 4. Typography
 
