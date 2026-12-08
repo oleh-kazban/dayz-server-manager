@@ -18,7 +18,7 @@ describe('steam-session-dir (AC-7, AC-8)', () => {
   });
 
   describe('getSteamSessionDirs', () => {
-    it.each(['win32', 'linux', 'darwin'] as const)(
+    it.each(['win32', 'darwin'] as const)(
       'returns only the folder of the binary file on %s, with no home-folder candidates',
       async platform => {
         const binary = path.join(dir, 'steamcmd.exe');
@@ -26,6 +26,20 @@ describe('steam-session-dir (AC-7, AC-8)', () => {
         expect(await getSteamSessionDirs(binary, platform)).toEqual([dir]);
       },
     );
+
+    it('returns only the Steam folder inside the binary folder on linux, never the user home', async () => {
+      const home = path.join(dir, 'home');
+      fs.mkdirSync(path.join(home, 'Steam'), { recursive: true });
+      const binary = path.join(dir, 'steamcmd', 'steamcmd.sh');
+      fs.mkdirSync(path.dirname(binary));
+      fs.writeFileSync(binary, '');
+      vi.spyOn(os, 'homedir').mockReturnValue(home);
+
+      const dirs = await getSteamSessionDirs(binary, 'linux');
+
+      expect(dirs).toEqual([path.join(dir, 'steamcmd', 'Steam')]);
+      expect(dirs).not.toContain(path.join(home, 'Steam'));
+    });
 
     it('returns no folder when the path is a directory (no steamcmd.exe or steamcmd.sh inside)', async () => {
       const sub = path.join(dir, 'steamcmd');
@@ -36,6 +50,12 @@ describe('steam-session-dir (AC-7, AC-8)', () => {
 
     it('returns no folder when the path does not exist', async () => {
       expect(await getSteamSessionDirs(path.join(dir, 'missing', 'steamcmd.exe'), 'win32')).toEqual(
+        [],
+      );
+    });
+
+    it('returns no folder on linux when the binary path does not exist', async () => {
+      expect(await getSteamSessionDirs(path.join(dir, 'missing', 'steamcmd.sh'), 'linux')).toEqual(
         [],
       );
     });
