@@ -49,6 +49,11 @@ Reject bad input at the route with the shared schema. Reply with `sendApiError`,
 - Derive values during render. Never copy props or state into state through `useEffect`.
 - **Controls are 36 px high** (`h-9`). The `size` prop is retired. A component that wraps an input exposes `containerClassName`.
 - Colors, font sizes, radii, shadows and fixed dimensions come from tokens (`var(--color-primary)`), never hardcoded values. See the [design system](../design/design-system.md).
+- **Lint rules (R14).** In `libs/ui` and `apps/web` production code, `pnpm lint` rejects:
+  - a Tailwind arbitrary value (`text-[11px]`, `w-[320px]`, `[prop:value]`) or arbitrary opacity modifier (`bg-black/[0.5]`) unless it is a CSS variable (`[var(--...)]`, also with a type hint such as `[length:var(--x)]`). Use the exact Tailwind scale class when one exists (`max-w-360`, `wrap-anywhere`). Variant selectors such as `data-[state=open]:` stay allowed. A value with no token form stays only with `// eslint-disable-next-line aegis/no-arbitrary-value -- <reason>` (in JSX, `{/* ... */}`). Tests and stories are not checked.
+  - a `customClassName` prop or props member. Use `className`, or `containerClassName` for the outer wrapper of a control.
+  - in `libs/ui` only, a fixed `data-testid` string. Pass the caller's `data-testid` through.
+- **Drift checks (R14).** Unit tests fail when production code reads a `var(--name)` that no stylesheet defines, when the API client calls a method and path the server does not register, and when the web listens for a live event that `libs/api-contracts` does not export as a `*_EVENT` constant.
 - Mutations and queries go through the `libs/api-client` facade and TanStack Query. Query keys come from factories.
 
 ## 6. User feedback contract
