@@ -103,7 +103,7 @@ Left as is, with the reason:
 - **Sans:** Inter (300 to 700). **Mono:** IBM Plex Mono (400 to 600), for logs, code and configuration.
 - Use monospace only for raw content such as logs and `serverDZ.cfg`, never for navigation or explanations.
 - Build hierarchy from size, weight, color and spacing together. Use tabular numerals for values that update.
-- Both fonts are currently loaded from Google Fonts at runtime. See [Open questions](#open-questions).
+- Both fonts are bundled with the app from the Fontsource packages (`libs/ui/src/styles/fonts.css`), with Latin and Cyrillic subsets. The app makes no request to Google Fonts.
 
 ## 5. Shape, spacing and controls
 
@@ -224,8 +224,8 @@ Before approving a page or component:
 
 ## Open questions
 
-1. **Quote rotation.** The old design said the footer quote must not rotate, and should change per session. The code rotates every 60 seconds (`useFlavorText`, `interval = 60_000`). Which behavior do you want?
-2. **Fonts.** `fonts.css` imports Inter and IBM Plex Mono from `fonts.googleapis.com`. A self-hosted appliance on a LAN or offline host falls back to system fonts, and every page load contacts Google. Bundle the fonts locally? I recommend yes, for the security and consistency pillars.
+1. **Quote rotation (answered 2026-12-08).** The old design said the footer quote must not rotate, and should change per session. Decision: keep the rotation every 60 seconds, as the code does (`useFlavorText`, `interval = 60_000`).
+2. **Fonts (answered 2026-12-08).** Decision: bundle the fonts locally. Inter and IBM Plex Mono come from the Fontsource packages, so a LAN or offline host shows the right fonts and no page load contacts Google.
 3. **Sidebar collapse and global search.** The old design had a collapsible icon-only sidebar and a global search or command palette. Neither exists in the code. Are they planned?
 4. **Section voice.** The old materials included a long phrase bank for hero banners on each page (`HeroBanner` exists in the kit but no page uses it, and none of the phrases are in the code). Keep it as a future concept, or archive it?
 5. **Contrast across 12 themes.** The target is WCAG 2.2 AA. Is there a measured audit of every theme, or should that be a tech-debt item?

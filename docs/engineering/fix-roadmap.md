@@ -45,7 +45,7 @@ This roadmap puts every finding of the first audit pass into one ordered list of
 | R12 | Forms, data display, editor and log viewer | UI kit packages 5, 7 and 8                                                                                      | L    | R8, R10    | 4    |
 | R13 | Translations                               | UI kit package 9 and the app's own strings: English and Ukrainian (machine translation); pl, de, it, fr later   | M    | R12        | 5    |
 | R14 | Guardrails                                 | UI kit package 10, `TD-11`, `TD-UI-018` lint rule, the non-null rule                                            | S    | R13        | 5    |
-| R15 | Small items                                | `TD-02` fonts, `TD-05` quote rotation, `TD-06` fixture name, `TD-LIB-003` RCON acknowledgements, the `Low` rest | S    | any        | 5    |
+| R15 | Small items                                | `TD-02` fonts, `TD-05` quote rotation, `TD-06` fixture name, `TD-15` toggle, `TD-WEB-016`, `TD-LIB-003` (later) | S    | any        | 5    |
 
 Already done: `TD-04` (the README was rewritten), and `TD-UI-001` and `TD-UI-002` (closed).
 
@@ -74,7 +74,7 @@ Already done: `TD-04` (the README was rewritten), and `TD-UI-001` and `TD-UI-002
 - **R12 Forms, data display, editor and log viewer (all four parts (A to D) implemented).** Part A (basic controls): `PasswordInput` props, `Select` split and render props, redundant ARIA removed, `Toggle` colors. Part B (composite controls): `TagSelect`, `TagInput`, `Autosuggest`, `DatePicker` with locale, `FileUploader`. Part C (data display): `StatusTag`, `Tag`, `KpiCard`, `HeroBanner`, `ProgressBar`, `Skeleton`, `Card`, `Table` loading state and sort type, `Tabs`, `Breadcrumbs` in the header, column-move announcement. Part D (editor and logs): kit search panel, `CodeEditor` field props, `CodeDiffView` unified fallback and markers, `LogViewer` live region, height and severity. Requirements: [UI controls and data display](../product/ui-controls-and-data-display.md).
 - **R13 Translations.** Message provider and strings for the kit and the app, with plural-aware messages. English and Ukrainian; requirements in [translations](../product/translations.md). Polish, German, Italian and French follow later (`DSM-00327`).
 - **R14 Guardrails (implemented; review pending).** Lint rules and checks that stop the drift from coming back: arbitrary Tailwind values, `customClassName` and fixed kit `data-testid` fail `pnpm lint`; unit tests check `var(--name)` references, client routes against the server, and live event names against the contracts. Requirements in [guardrails](../product/guardrails.md). Type-aware linting is left for later (`TD-16`).
-- **R15 Small items.** Local fonts, the quote rotation, a renamed fixture, and the rest of the `Low` items.
+- **R15 Small items (implemented; review pending).** Fonts bundled locally (`TD-02`), the 60-second quote rotation kept (`TD-05`), the fixture renamed (`TD-06`), the password toggle closed as already fixed (`TD-15`), and a schema mismatch shown as an unexpected response (`TD-WEB-016`). `TD-LIB-003` is deferred to the first feature that holds an RCON session open (player list, chat, kick).
 
 ## 5. Decisions needed before a wave starts
 
@@ -84,7 +84,7 @@ Already done: `TD-04` (the README was rewritten), and `TD-UI-001` and `TD-UI-002
 | R2     | Remove the header search box now (recommended) or build search? Global search is an open question in the [design system](../design/design-system.md). |
 | R4     | Confirm the explicit sync step for the config file (recommended), instead of syncing on every read.                                                   |
 | R7     | The backlog items for the root role, the setup screen, the operators page and the reset command must be written and approved first.                   |
-| R15    | `TD-02`: bundle the fonts locally (recommended). `TD-05`: rotate the footer quote every 60 seconds, or once per session.                              |
+| R15    | Decided 2026-12-08: bundle the fonts locally (`TD-02`), keep the 60-second rotation (`TD-05`), defer `TD-LIB-003` to the first RCON session feature.  |
 | R11    | Which events belong in the bell (the list is open in `TD-08`).                                                                                        |
 
 ## 6. How a package runs
