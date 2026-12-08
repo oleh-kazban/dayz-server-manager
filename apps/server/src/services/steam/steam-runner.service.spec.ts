@@ -53,6 +53,8 @@ vi.mock('node:child_process', async importOriginal => {
   };
 });
 
+const HOST_PLATFORM = process.platform;
+
 describe('SteamRunnerService (apps/server/src/services/steam)', () => {
   let mockHub: SseHub;
   let runner: SteamRunnerService;
@@ -81,6 +83,15 @@ describe('SteamRunnerService (apps/server/src/services/steam)', () => {
     } as unknown as SteamPathService;
 
     runner = new SteamRunnerService(mockHub, mockPathService);
+  });
+
+  // The binary-folder session rule is the Windows one; Linux cases pin 'linux' in their own blocks.
+  beforeEach(() => {
+    Object.defineProperty(process, 'platform', { value: 'win32' });
+  });
+
+  afterEach(() => {
+    Object.defineProperty(process, 'platform', { value: HOST_PLATFORM });
   });
 
   describe('Session Token Purge (REQ-04)', () => {

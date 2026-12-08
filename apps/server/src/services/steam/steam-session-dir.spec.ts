@@ -5,14 +5,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { clearSteamSessionFiles, getSteamSessionDirs, hasSteamSession } from './steam-session-dir';
 
+const HOST_PLATFORM = process.platform;
+
 describe('steam-session-dir (AC-7, AC-8)', () => {
   let dir: string;
 
   beforeEach(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsm-steam-session-'));
+    // Calls without a platform argument follow the Windows (binary-folder) rule on any host.
+    Object.defineProperty(process, 'platform', { value: 'win32' });
   });
 
   afterEach(() => {
+    Object.defineProperty(process, 'platform', { value: HOST_PLATFORM });
     vi.restoreAllMocks();
     fs.rmSync(dir, { recursive: true, force: true });
   });
