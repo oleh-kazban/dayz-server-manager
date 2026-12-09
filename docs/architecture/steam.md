@@ -103,7 +103,7 @@ Browser                         Daemon                              SteamCMD
 - **Answer.** The code is five uppercase letters or digits (the contract checks it, and the web field removes anything else). It is written to SteamCMD's standard input.
 - **End.** Abort (`challenge/abort`) stops the process and sends `steam.auth.challenge.expired`. After 90 s without an answer the challenge expires, the status becomes `EXPIRED`, and both events are sent.
 - **Who sees it.** The events go to every connected operator through the broadcast hub, and any signed-in operator can answer.
-- **In the browser.** `useSteamAuthChallenge` opens its own `EventSource` (with its own ticket) on the Steam settings page and shows `SteamGuardChallengeModal`, which counts down the 90 s ([frontend](frontend.md#8-realtime)).
+- **In the browser.** `SteamGuardProvider` (mounted in the signed-in shell) receives the challenge on the shared realtime stream. `SteamGuardNotice` shows a banner under the header on every page and opens `SteamGuardChallengeModal`, which counts down the time left since the browser received the challenge (not a fresh 90 s when opened late); the Steam settings page opens it automatically. A challenge that ends by `steam.auth.challenge.expired` or by the local timeout (not by an abort, a status change or a failure) raises a red toast and a bell entry (`steam.auth.expired`). `useSteamAuthChallenge` reads that state ([frontend](frontend.md#8-realtime)).
 
 | Event                          | Payload                                                                            |
 | :----------------------------- | :--------------------------------------------------------------------------------- |

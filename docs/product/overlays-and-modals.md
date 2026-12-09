@@ -23,6 +23,7 @@ Scope: package R10 of the [fix roadmap](../engineering/fix-roadmap.md), which is
 | D6  | `Select` is for form fields. `FloatingMenu` is for toolbar and filter choices (product owner decision, `TD-UI-046`).                                                                                                                                                                                                                       |
 | D7  | Toasts and popups render inside the topmost open modal when there is one, and in the page body otherwise. A native modal makes everything outside it inert, even elements in the top layer (`popover`), so only content inside the modal stays clickable. A popup opened in a modal stays above its content, and a toast stays above both. |
 | D8  | The modal keeps the current call-site shape: the caller mounts it while it is shown and passes `onClose`. No `open` prop.                                                                                                                                                                                                                  |
+| D9  | `SteamGuardChallengeModal` is mounted once in the signed-in shell (`SteamGuardProvider`). A persistent banner under the header opens it from any page; it opens by itself only while the Steam settings page is mounted (`TD-WEB-019`). Closing it aborts the sign-in.                                                                     |
 
 ## 3. Requirements
 
