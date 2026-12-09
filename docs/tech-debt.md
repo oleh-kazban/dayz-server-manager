@@ -874,9 +874,10 @@ The audit read the daemon's source (36 files, about 10,300 lines), ran its tests
 
 #### TD-SRV-021 · PATCH stores Steam paths with surrounding whitespace · Low
 
-- **Code:** `validateLexicalPath` trims the value only for its own check. `PATCH /api/v1/settings/steam` stores the path with its leading or trailing spaces, and `requireSteamCmdPath` then refuses it. The Steam settings page shows Clear session, Login and Run diagnostics as active, and the API refuses them with `409 INVALID_STEAMCMD_PATH`. Only a direct API client can store such a value; the web trims every path before it sends it.
-- **Recommendation:** trim the three paths in the contract, or refuse surrounding whitespace with `fieldErrors`.
-- **Decision:** no.
+- **Code:** `PATCH /api/v1/settings/steam` stored the three Steam paths untrimmed. The contract already rejects an ASCII leading space, so only a trailing space or Unicode leading whitespace got through. A trailing space was stored and spawned as it was, so the file started could differ from the file checked. Unicode leading whitespace was stored and `requireSteamCmdPath` then refused it with `409 INVALID_STEAMCMD_PATH`. Only a direct API client can store such a value; the web trims every path before it sends it.
+- **Recommendation:** trim the three paths in the contract and in the readers.
+- **Decision:** yes (2026-12-09), trim and do not refuse.
+- **Resolved.** The three update fields use `z.string().trim().pipe(safePathSchema)`, so a value is stored and returned trimmed and a whitespace-only value is a 400 with `fieldErrors`. `requireSteamCmdPath` returns the trimmed value and `steamCmdWorkingDir` trims the meta path, so a row already stored with a trailing space also starts the file that was checked. Limit: the capacity getters (`getVolumeCapacity`, `getAvailableDiskSpace`) and the diagnostics log line (`steam-runner.service.ts:74`) still use the raw stored value, so such an old row can show a wrong free-space figure on Linux and a log line with the space; spawn and validation are not affected. Server install, profile and mission paths keep `safePathSchema` untrimmed. No migration.
 
 #### TD-SRV-022 · Diagnostics reports the Valve CM network as failed when no connection was tried · Low
 
