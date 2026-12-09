@@ -104,7 +104,7 @@ Nothing in this list is a package yet. Each item needs the product owner's choic
 
 | Item                                  | What                                                                  | Next step                                                              |
 | :------------------------------------ | :-------------------------------------------------------------------- | :--------------------------------------------------------------------- |
-| `TD-WEB-015`                          | The side menu shows server pages when no server is registered         | Decision needed                                                        |
+| `TD-WEB-015`                          | The side menu shows server pages when no server is registered         | Done (disabled except Server settings)                                 |
 | `TD-SRV-015`                          | Steam settings start with guessed paths                               | Decision needed                                                        |
 | `TD-LIB-003`                          | The RCON client sends no acknowledgement and no keep-alive            | With the first feature that holds an RCON session open                 |
 | `TD-16`                               | Type-aware linting, `no-floating-promises` and 380 `sonarjs` findings | A later package                                                        |
