@@ -893,7 +893,8 @@ The audit read the daemon's source (36 files, about 10,300 lines), ran its tests
 
 - **Code:** `redact` in `apps/server/src/services/steam/steamcmd-signin.ts` removes only exact whole-password matches. A failure reason taken from `ERROR (<reason>)` or `FAILED (<reason>)` stops at the first `)`, so a password that contains `)` could leave a prefix of itself in the reason. A Steam Guard code is not redacted from a reason at all. A live test on 2026-12-08 showed that SteamCMD does not echo the code or the password into `console_log.txt`, so this has not been seen.
 - **Recommendation:** mask everything inside the brackets of a failure reason, or send only the SteamCMD reason keyword.
-- **Decision:** no.
+- **Decision:** allow-list.
+- **Resolved.** The reason of an `ERROR (...)` or `FAILED (...)` line is one of a fixed list of SteamCMD reasons; any other text becomes `SteamCMD reported a sign-in error`. The driver redacts the password and every Steam Guard code written to standard input from the logs and the result output. Only `Rate Limit Exceeded`, `Account Disabled` and `No cached credentials and @NoPromptForPassword is set` are observed or covered by specs; the other six list names are not verified against real SteamCMD output. A real reason missing from the list shows the generic text (no leak, less detail), and the list grows from live runs.
 
 ## 4. Web app (`apps/web`)
 
