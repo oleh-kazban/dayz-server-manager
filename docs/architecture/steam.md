@@ -50,6 +50,8 @@ Each path must be absolute, at most 512 characters, without `..`, null bytes or 
 
 ## 3. The SteamCMD runner
 
+The runner is split by responsibility in `apps/server/src/services/steam/`: `steam-runner.service.ts` (operations and sign-in), `steam-challenge.ts` (the Steam Guard challenge lifecycle: detection, code, abort, expiry), `steam-probe.ts` (probe arguments, output parsing, failure text) and `steam-password.ts` (the stored password getter).
+
 `SteamRunnerService` starts SteamCMD with an argument array, without a shell and with a hidden window on Windows. Outside Windows each run gets its own process group (`detached`), and every stop (failure, time limit, abort, expiry) sends `SIGTERM` to the whole group. `steamcmd.sh` runs the real binary as a child, so a signal to the wrapper alone would leave it running. Windows stops the process itself (`killSteamCmd` in `steamcmd-signin.ts`). On every platform SteamCMD gets the server's environment without the Aegis secrets (`STEAM_VAULT_KEY`, `DSM_VAULT_KEY`, `SESSION_SECRET`, `DSM_ADMIN_PASSWORD`).
 
 - **SteamCMD path required.** While `steamCmdPath` is unset, blank or not absolute, Clear session, Login and diagnostics answer `409 INVALID_STEAMCMD_PATH` before anything else, and the page makes those actions inert with one reason line. The path is never resolved against the Aegis working directory (`requireSteamCmdPath` in `steamcmd-paths.ts`, also called by `resolveSteamCmdBinary`, which every runner path uses).

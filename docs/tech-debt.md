@@ -858,11 +858,12 @@ The audit read the daemon's source (36 files, about 10,300 lines), ran its tests
 - **Recommendation:** keep as is (house style, decision D11 in [sign-in protection](product/sign-in-protection.md)). Revisit only if a collision causes a real problem.
 - **Decision:** no.
 
-#### TD-SRV-019 · `steam-runner.service.ts` is over the file size limit · Low
+#### TD-SRV-019 · `steam-runner.service.ts` is over the file size limit (resolved) · Low
 
 - **Code:** `apps/server/src/services/steam/steam-runner.service.ts` has 536 lines on `master`, 566 after the Steam sign-in follow-ups and 527 after the unset Steam paths change (`DSM-00340`), over the 400-line limit. It holds the path checks, the diagnostics probe, the sign-in and the Steam Guard challenge lifecycle in one class.
 - **Recommendation:** split the challenge lifecycle and the diagnostics probe into their own modules.
 - **Decision:** no.
+- **Resolved.** The class now has 393 lines. The challenge lifecycle moved to `steam-challenge.ts` (135 lines, `SteamChallengeRegistry`), the probe arguments, output parsing and failure text to `steam-probe.ts` (39 lines) and the password getter to `steam-password.ts` (17 lines). No behaviour change.
 
 #### TD-SRV-020 · On Linux, a Windows-style Workshop or working folder resolves inside the Aegis working directory · Low
 
