@@ -4,6 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SteamPathService } from './steam-path.service';
 
+// Captured before any spy: on Linux `path === path.posix`, so spying `path.*` and calling `path.posix.*` would recurse.
+const realPosix = {
+  resolve: path.posix.resolve.bind(path.posix),
+  dirname: path.posix.dirname.bind(path.posix),
+  join: path.posix.join.bind(path.posix),
+};
+
 const CWD = '/srv/aegis';
 const FOREIGN_PATHS = ['C:\\dayz', 'C:/dayz', '\\\\srv\\share'];
 
@@ -16,9 +23,9 @@ describe('SteamPathService on a Linux host', () => {
     // Fake a Linux host: posix path functions, platform, cwd. Works on Windows and Linux runners.
     vi.spyOn(process, 'platform', 'get').mockReturnValue('linux');
     vi.spyOn(process, 'cwd').mockReturnValue(CWD);
-    vi.spyOn(path, 'resolve').mockImplementation((...a: string[]) => path.posix.resolve(...a));
-    vi.spyOn(path, 'dirname').mockImplementation((p: string) => path.posix.dirname(p));
-    vi.spyOn(path, 'join').mockImplementation((...a: string[]) => path.posix.join(...a));
+    vi.spyOn(path, 'resolve').mockImplementation((...a: string[]) => realPosix.resolve(...a));
+    vi.spyOn(path, 'dirname').mockImplementation((p: string) => realPosix.dirname(p));
+    vi.spyOn(path, 'join').mockImplementation((...a: string[]) => realPosix.join(...a));
     vi.spyOn(fs.promises, 'access').mockImplementation(async p => {
       if (!['/', '/srv', CWD, '/opt'].includes(String(p))) {
         throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' });
