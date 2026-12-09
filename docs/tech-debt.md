@@ -1050,12 +1050,13 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Decision:** yes (product owner, 2026-12-09): wanted globally.
 - **Resolved (2026-12-09).** `SteamGuardProvider` in `AuthedLayout` listens on the shared realtime stream (`useRealtimeEvent`), so the Steam page opens no second connection. `SteamGuardNotice` is a persistent, non-dismissable banner under the header on every page and opens the one shared dialog. The Steam page opens the dialog on its own. The 4 s info toast is removed, and a challenge with no end event is cleared locally after `timeoutSeconds` plus 2 s.
 
-#### TD-WEB-020 · The Steam settings page keeps showing "Steam Guard 2FA Pending" after a challenge ends without a status event · Medium
+#### TD-WEB-020 · The Steam settings page keeps showing "Steam Guard 2FA Pending" after a challenge ends without a status event · Closed
 
 - **Code (2026-12-09):** after an abort, or any end of a challenge that emits only `steam.auth.challenge.expired` and no `steam.auth.status`, the Steam settings page keeps the badge "Steam Guard 2FA Pending" and the Authenticate button, although the challenge is gone. Seen in the live pass on `feature/global-steam-guard-notice` (fake SteamCMD, Chromium). After the 90 s expiry the status did change to `EXPIRED`. Whether `master` behaves the same is **unverified**.
 - **Impact:** the page shows a pending sign-in that no longer exists, so the operator cannot tell that the request ended.
 - **Recommendation:** first check whether `master` behaves the same. Then refresh the Steam session status when a challenge ends: either the web invalidates the settings query on a challenge end or `steam.auth.challenge.expired`, or the server emits a `steam.auth.status` event on abort.
-- **Decision:** undecided.
+- **Decision:** fix on the server.
+- **Resolved (2026-12-09).** Cause (server side): `SteamRunnerService.abortChallenge` killed the process but never stored a status or sent `steam.auth.status`, so the stored status stayed `CHALLENGE_REQUIRED`, also after reload. `master` has the same code path. The expiry path already stored and sent `EXPIRED`. The abort now calls the sign-in's `onStatusChange('UNAUTHENTICATED')` (kept on the active challenge) and broadcasts `steam.auth.status`. The web already invalidates the settings query on every status event, so it needed no change.
 
 ## 5. Libraries (`libs/*` except `ui`)
 
