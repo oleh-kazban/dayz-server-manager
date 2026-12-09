@@ -16,6 +16,12 @@
 
 ```bash
 pnpm install
+pnpm start          # both, in one terminal
+```
+
+Or start them separately, one terminal each:
+
+```bash
 pnpm start:server   # Fastify daemon on http://localhost:5000
 pnpm start:web      # web console on http://localhost:4200
 ```
