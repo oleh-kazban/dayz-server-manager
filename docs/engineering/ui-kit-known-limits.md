@@ -2,7 +2,7 @@
 
 Status: Draft. A working list of limits and unchecked points. The first sections come from R12; the later sections are recovered from the reports of R1 to R11 and of the work before R1. Each item is a candidate for a register entry, a backlog item or a decision. Part D (editor and log viewer) is not covered yet.
 
-Legend: **Open** = needs work or a decision. **Accepted** = a conscious trade-off. **Unverified** = not checked in a browser or with a tool.
+Legend: **Open** = needs work or a decision. **Accepted** = a conscious trade-off. **Unverified** = not checked in a browser or with a tool. **Verified** = checked live or with a tool, on the date given. **Resolved** = was a limit and is fixed; the note says how.
 
 ## Part A: basic controls
 
@@ -134,13 +134,13 @@ These items come from the closing reports of earlier packages. Most are live che
 
 ### Tooling and review gates
 
-| Item                                       | State      | Note                                                                                                                                                                                                                                            |
-| :----------------------------------------- | :--------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sonar accessibility rules and duplication  | Unverified | `eslint-plugin-jsx-a11y` is not installed. Only the Sonar scan on the PR tells. The import label may need its text directly inside the `<label>` (changes the layout).                                                                          |
-| Six more `invalidateQueries` calls         | Open       | In `useConfigEditSession` (4), `useServerLifecycleAction` (1), `server-status.realtime` (1). Not flagged by Sonar.                                                                                                                              |
-| Identity tests slow under the full gate    | Accepted   | `startup.spec.ts` and the two `setup-file` specs run real scrypt and `icacls`. They exceeded 5 s under the parallel gate four runs in a row, so they now have a 20 s timeout (R13 part A). A slower host can still hit it.                      |
-| `ui` tests: one-off `getClientRects` error | Unverified | One gate run (2026-12-07) failed `ui:test:coverage` with an unhandled `TypeError: textRange(...).getClientRects is not a function` (CodeMirror under jsdom) while all 1458 tests passed. The rerun passed. Which test triggers it is not known. |
-| `LogViewer` has no page                    | Accepted   | Not checked in the app. The live log page is `DSM-00208`.                                                                                                                                                                                       |
+| Item                                       | State      | Note                                                                                                                                                                                                                       |
+| :----------------------------------------- | :--------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sonar accessibility rules and duplication  | Unverified | `eslint-plugin-jsx-a11y` is not installed. Only the Sonar scan on the PR tells. The import label may need its text directly inside the `<label>` (changes the layout).                                                     |
+| Six more `invalidateQueries` calls         | Open       | In `useConfigEditSession` (4), `useServerLifecycleAction` (1), `server-status.realtime` (1). Not flagged by Sonar.                                                                                                         |
+| Identity tests slow under the full gate    | Accepted   | `startup.spec.ts` and the two `setup-file` specs run real scrypt and `icacls`. They exceeded 5 s under the parallel gate four runs in a row, so they now have a 20 s timeout (R13 part A). A slower host can still hit it. |
+| `ui` tests: one-off `getClientRects` error | Resolved   | CodeMirror's hover timer fired after a test ended, and jsdom has no `Range.getClientRects`. Fixed 2026-12-09 with shared jsdom stubs in `libs/ui/test-setup.ts`.                                                           |
+| `LogViewer` has no page                    | Accepted   | Not checked in the app. The live log page is `DSM-00208`.                                                                                                                                                                  |
 
 ## Work before R1: recovered from task reports (server, identity, platform)
 
