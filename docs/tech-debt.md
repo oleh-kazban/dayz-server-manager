@@ -883,7 +883,8 @@ The audit read the daemon's source (36 files, about 10,300 lines), ran its tests
 
 - **Code:** when the SteamCMD binary is missing or invalid, diagnostics returns early with `connectionSuccess: false` and starts no process. The modal then shows "Valve CM Network: Connection Failed", although no connection was tried.
 - **Recommendation:** report the network check as not run in that case, and show "Not checked" in the modal.
-- **Decision:** no.
+- **Decision:** not checked is `null`; it covers an invalid binary, a refused probe and a process that never started.
+- **Resolved.** `connectionSuccess` is `boolean | null` (`z.boolean().nullable()`). The runner sets it to `true` or `false` only after the probe process resolves and leaves `null` otherwise; `success` stays `false`. The modal shows `null` as a neutral "Not checked" card. A process that ran and failed, timed out or was killed still gives `false`. `steam-settings.service` treats `null` as not connected.
 
 #### TD-SRV-023 · `MOBILE_PUSH` has no matching SteamCMD text · Low
 
