@@ -71,13 +71,17 @@ The runner is split by responsibility in `apps/server/src/services/steam/`: `ste
 - **Clear session.** `POST /settings/steam/session/clear` deletes the `ssfn*` files and `config/config.vdf` (and its `.bak`) in that folder, sets the status to `UNAUTHENTICATED` and reports the number of removed files in the message.
 - **Failures.** The driver stops the process and reports one failure per run:
 
-| Code                      | Cause                                                                                                                                     |
-| :------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------- |
-| `STEAM_PASSWORD_REJECTED` | SteamCMD printed `Invalid Password`                                                                                                       |
-| `STEAM_LOGIN_FAILED`      | Another `ERROR (<reason>)` or `FAILED (<reason>)` line, also when it arrives in two pieces: the reason is the text in the brackets        |
-| `STEAM_LOGIN_FAILED`      | A wrong Steam Guard code: `That Steam Guard code was invalid.` or `Two-factor code mismatch`, which is also the reason                    |
-| `STEAM_LOGIN_FAILED`      | An account sign-in ended with no success, no failure line and no Steam Guard challenge: `SteamCMD ended without signing in (exit code N)` |
-| `STEAM_LOGIN_FAILED`      | The time limit passed: `SteamCMD did not finish signing in. If a saved session exists, clear it and sign in again.`                       |
+| Code                      | Cause                                                                                                                                                               |
+| :------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `STEAM_PASSWORD_REJECTED` | SteamCMD printed `Invalid Password`                                                                                                                                 |
+| `STEAM_LOGIN_FAILED`      | Another `ERROR (<reason>)` or `FAILED (<reason>)` line, also when it arrives in two pieces: the reason is the text in the brackets, if it is a known reason (below) |
+| `STEAM_LOGIN_FAILED`      | A wrong Steam Guard code: `That Steam Guard code was invalid.` or `Two-factor code mismatch`, which is also the reason                                              |
+| `STEAM_LOGIN_FAILED`      | An account sign-in ended with no success, no failure line and no Steam Guard challenge: `SteamCMD ended without signing in (exit code N)`                           |
+| `STEAM_LOGIN_FAILED`      | The time limit passed: `SteamCMD did not finish signing in. If a saved session exists, clear it and sign in again.`                                                 |
+
+Known bracket reasons: `Rate Limit Exceeded`, `Account Disabled`, `Account Logon Denied`, `Invalid Login Auth Code`, `Expired Login Auth Code`, `Service Unavailable`, `Timeout`, `No Connection`, `No cached credentials and @NoPromptForPassword is set`. Any other text becomes `SteamCMD reported a sign-in error`, so a secret that SteamCMD echoes inside the brackets never leaves the driver. Only `Rate Limit Exceeded`, `Account Disabled` and `No cached credentials and @NoPromptForPassword is set` come from observed behaviour and the specs. The other six names are not verified against real SteamCMD output. A real reason that is missing from the list shows the generic text, which leaks nothing and only gives less detail. The list grows from live runs.
+
+The driver learns every line written to SteamCMD's standard input (the password, then any Steam Guard code) and replaces it with `***` in the logs and in the result output.
 
 Each failure sets the status to `UNAUTHENTICATED` and sends `steam.auth.status` and `steam.auth.failed` with `{ code, reason? }`.
 
