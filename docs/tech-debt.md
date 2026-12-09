@@ -1011,13 +1011,14 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Decision:** no.
 - **Resolved (data freshness and errors).** A global query error handler toasts failed loads: one toast per outage, one per distinct message per minute, none for 401, cancelled queries or queries that opt out with `meta.suppressErrorToast`.
 
-#### TD-WEB-015 · The side menu shows server pages when no server is available · Medium
+#### TD-WEB-015 · The side menu shows server pages when no server is available (resolved) · Medium
 
 - **Verified (product owner, 2026-12-01):** the server selector shows "No server registered", and the menu still lists the server pages (Players, Mods, Maintenance, Server logs, Tactical map, Loot heatmap, Types workbench, Server settings, Discord webhooks). The operator cannot tell which server "Mods" or "Maintenance" refers to. The same screen appears when no server exists and when the server list could not be loaded, and the two cases look identical.
 - **Code:** `Sidebar.tsx` chooses the menu sections only by route scope (`getNavigationScope`). `activeServer` decides the link search parameter and nothing else. `ServerSelector.tsx` prints "No server registered" when `activeServer` is empty, including after a failed load.
 - **Impact:** the menu leads to pages that can only show an empty state, and the operator gets no hint what is wrong.
 - **Recommendation:** when there is no active server, show only what works without one (Dashboard, the appliance settings, the profile) and keep the server pages visible but disabled, or hide them, with one line that says why ("Register a server to use these pages" or "Could not load servers"). Separate the "none registered" and "could not load" texts in the selector. Needs a product decision on disabled versus hidden.
-- **Decision:** no.
+- **Decision:** disabled, not hidden. With no active server the server pages are inert (`aria-disabled`, not links) and share one reason line. Server settings stays a link, because it is where a server is registered. Dashboard, System overview, the appliance settings and the profile are unchanged. Two texts: "No server registered" / "Register a server to use these pages" when the list is empty, and "Could not load servers" / a load-failed reason when the load failed. While loading, or when an active server exists (also after a failed refetch), every item is a link.
+- **Resolved.** `navigation.config.ts` marks the server pages with `requiresServer`. `Sidebar.tsx` renders them inert with the reason, and `ServerSelector.tsx` separates the two texts.
 
 #### TD-WEB-016 · A response that fails schema validation shows its raw text (resolved) · Low
 
@@ -1040,6 +1041,13 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Code:** in `apps/web/src/features/steam/components/SteamStoragePathsCard.tsx` the hint under each path input has no id and is not in the input's `aria-describedby`. Only the "Not configured" tag is linked, so a screen reader announces the tag but not the hint.
 - **Recommendation:** give each hint an id and add it to the input's `aria-describedby`, next to the tag id.
 - **Decision:** no.
+
+#### TD-WEB-019 · The Steam Guard code request is only visible on the Steam settings page · High
+
+- **Code (2026-12-09):** `useSteamAuthChallenge` opens its own `EventSource` and holds the challenge state. Only `SteamSettingsView` calls it, and only that page mounts `SteamGuardChallengeModal`. On any other page nothing listens for `STEAM_AUTH_CHALLENGE_EVENT`.
+- **Impact:** SteamCMD waits for the code, and the server gives up after 90 seconds. An administrator who leaves the Steam page after clicking Sign in gets no dialog, no toast and no badge, and the sign-in fails with a timeout. A sign-in that something other than the Steam page starts would wait with nobody watching.
+- **Recommendation:** mount the listener once in the app shell, not in the Steam page. Show a persistent notice (a toast that stays until the challenge ends, or a header badge) that opens the same code dialog from any page. Keep the Steam page behaviour. Reuse the one shared event stream if the shell already has one, so there is no second connection per user. Follow the toast contract: green on success, red on failure, and the notice goes away when the challenge expires or is answered.
+- **Decision:** yes (product owner, 2026-12-09): wanted globally.
 
 ## 5. Libraries (`libs/*` except `ui`)
 
