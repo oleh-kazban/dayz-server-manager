@@ -865,11 +865,12 @@ The audit read the daemon's source (36 files, about 10,300 lines), ran its tests
 - **Decision:** no.
 - **Resolved.** The class now has 393 lines. The challenge lifecycle moved to `steam-challenge.ts` (135 lines, `SteamChallengeRegistry`), the probe arguments, output parsing and failure text to `steam-probe.ts` (39 lines) and the password getter to `steam-password.ts` (17 lines). No behaviour change.
 
-#### TD-SRV-020 · On Linux, a Windows-style Workshop or working folder resolves inside the Aegis working directory · Low
+#### TD-SRV-020 · On Linux, a Windows-style Workshop or working folder resolves inside the Aegis working directory (resolved) · Low
 
 - **Code:** `validateLexicalPath` (`apps/server/src/services/steam/steam-path.service.ts:37`) accepts both Windows and POSIX absolute paths. On Linux a value such as `C:\dayz` passes, `path.resolve` puts it under the Aegis working directory, the write probe runs there, and diagnostics reports the free space of that volume. Only an admin can set the path.
 - **Recommendation:** check the path with the host platform's `path.isAbsolute`, as `requireSteamCmdPath` (`steamcmd-paths.ts`) does.
 - **Decision:** no.
+- **Resolved.** `validateLexicalPath` now uses `isHostAbsolutePath` with `process.platform` read at call time. A drive or UNC path on Linux fails with `STORAGE_PATH_INVALID` and "Path must be an absolute path for this host (Linux)."; no probe is written and no free space is read. The probe and free-space read use the trimmed path. A stored foreign path is not migrated; its free space and capacity read as unknown.
 
 #### TD-SRV-021 · PATCH stores Steam paths with surrounding whitespace · Low
 
