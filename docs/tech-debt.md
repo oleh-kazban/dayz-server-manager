@@ -1041,6 +1041,13 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Recommendation:** give each hint an id and add it to the input's `aria-describedby`, next to the tag id.
 - **Decision:** no.
 
+#### TD-WEB-019 · The Steam Guard code request is only visible on the Steam settings page · High
+
+- **Code (2026-12-09):** `useSteamAuthChallenge` opens its own `EventSource` and holds the challenge state. Only `SteamSettingsView` calls it, and only that page mounts `SteamGuardChallengeModal`. On any other page nothing listens for `STEAM_AUTH_CHALLENGE_EVENT`.
+- **Impact:** SteamCMD waits for the code, and the server gives up after 90 seconds. An administrator who leaves the Steam page after clicking Sign in gets no dialog, no toast and no badge, and the sign-in fails with a timeout. A sign-in that something other than the Steam page starts would wait with nobody watching.
+- **Recommendation:** mount the listener once in the app shell, not in the Steam page. Show a persistent notice (a toast that stays until the challenge ends, or a header badge) that opens the same code dialog from any page. Keep the Steam page behaviour. Reuse the one shared event stream if the shell already has one, so there is no second connection per user. Follow the toast contract: green on success, red on failure, and the notice goes away when the challenge expires or is answered.
+- **Decision:** yes (product owner, 2026-12-09): wanted globally.
+
 ## 5. Libraries (`libs/*` except `ui`)
 
 The audit ran every library's tests with coverage, counted the usual smells, read the riskiest code (the process managers, the RCON packet decoder, the HTTP client) and fuzzed the `serverDZ.cfg` parser with 4,000 random inputs and seven adversarial ones.
