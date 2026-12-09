@@ -2,7 +2,7 @@
 
 > **Project Acronym:** `DSM`
 > **Last Updated:** `2026-11-18 22:30`
-> **Next Available ID:** `DSM-00358`
+> **Next Available ID:** `DSM-00359`
 
 ---
 
@@ -250,6 +250,7 @@
 | `DSM-00355` | Import Mods Modal with Dual-Input, Strategy Selector, and Diff Preview                   | `Story` | `P1 (High)`     | `DONE`        | `DSM-00353`, `DSM-00354`                                        |
 | `DSM-00356` | Export Mod Preset Action in Mods Management Console                                      | `Story` | `P2 (Medium)`   | `DONE`        | `DSM-00354`                                                     |
 | `DSM-00357` | Measure `.ts` Files in Web App Coverage (not a defect)                                   | `Task`  | `P1 (High)`     | `DONE`        | `None`                                                          |
+| `DSM-00358` | Show the Steam Guard code request on every page                                          | `Story` | `P1 (High)`     | `IN_PROGRESS` | `DSM-00348`                                                     |
 
 ---
 
@@ -4043,5 +4044,18 @@
   - **Included**: the web coverage `include` setting, a fresh coverage run, the `.claude/CLAUDE.md` note.
   - **Excluded / Deferred**: closing the three partial `.ts` gaps below (not required by the thresholds; a follow-up if wanted).
 - **Implementation Notes**: Measured 2026-11-18 with both globs (870 tests, 87 files, all passing): web lines **96.82%** (statements 96.12%, branches 92.37%); the 51 measured `.ts` files alone are at **98.3%** lines. Only three are below 100%: `features/server-settings/components/server-config/useConfigEditSession.ts` (92.4%, 14 lines, branches 75.4%), `features/steam/hooks/useSteamAuthChallenge.ts` (92%, 4 lines, branches 71.4%) and `core/forms/unsaved-changes.ts` (97.6%, 1 line). The fix is the one-line `include` change; it fits the sdlc small-change lane. Don't override the coverage reporter when measuring locally (e.g. `--coverage.reporter=text`): Vitest cleans `coverage/apps/web` first and then writes no `lcov.info`.
+
+### [DSM-00358] Show the Steam Guard code request on every page
+
+- **Priority**: `P1 (High)`
+- **Type**: `Story`
+- **Status**: `IN_PROGRESS`
+- **Depends On**: `DSM-00348`
+- **High-Level Requirements**:
+  A Steam Guard code request was visible only on the Steam settings page (`TD-WEB-019`). The signed-in shell now listens once on the shared realtime stream and shows a persistent, non-dismissable banner under the header that opens the existing code dialog from any page. The Steam page still opens the dialog by itself.
+- **Scope Boundaries**:
+  - **Included**: generic `useRealtimeEvent` listener API in `core/realtime`; `SteamGuardProvider` and `SteamGuardNotice`; removal of the Steam page's second `EventSource`; local clearing of a challenge that gets no end event; en-US and uk-UA copy; docs.
+  - **Excluded / Deferred**: replay after a stream drop, cross-tab coordination, a "minimize" action for the dialog.
+- **Implementation Notes**: Specs in `.agents/sdlc/20261209-1951-global-steam-guard-notice/`.
 
 ---

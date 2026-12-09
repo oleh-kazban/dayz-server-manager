@@ -22,7 +22,7 @@ AppErrorBoundary            catches render errors, shows RootErrorFallback
             └─ RouterProvider   context { auth, features }
 ```
 
-When the signed-in user changes, the app calls `router.invalidate()`, so route guards run again. Inside the signed-in area, `AuthedLayout` adds `RealtimeProvider` and `UnsavedChangesProvider` around `AppShell` (header, sidebar, footer).
+When the signed-in user changes, the app calls `router.invalidate()`, so route guards run again. Inside the signed-in area, `AuthedLayout` adds `RealtimeProvider`, `UnsavedChangesProvider` and `SteamGuardProvider` around `AppShell` (header, sidebar, footer).
 
 ## 2. Source layout
 
@@ -43,9 +43,9 @@ Imports use the aliases `@aegis/web/core` and `@aegis/web/components`. A feature
 | `core/query`         | The query client (30 s stale time, one retry, no refetch on window focus) and the global query error handler |
 | `core/server`        | Server queries and keys, and `useActiveServer`                                                               |
 | `core/server-status` | Display helpers for the server status                                                                        |
-| `core/realtime`      | The SSE connection and the handlers that update the query cache                                              |
+| `core/realtime`      | The SSE connection, the handlers that update the query cache and the `useRealtimeEvent` listener API         |
 | `core/forms`         | `useEditableForm`, form utilities, the unsaved-changes guard                                                 |
-| `core/notifications` | `notifySuccess`, `notifyInfo`, `notifyApiError` and the notification store                                   |
+| `core/notifications` | `notifySuccess`, `notifyInfo`, `notifyError`, `notifyApiError` and the notification store                    |
 | `core/i18n`          | i18next setup and the message catalog                                                                        |
 | `core/navigation`    | Route paths, scopes, breadcrumbs and the sidebar configuration                                               |
 | `core/features`      | Module feature flags                                                                                         |
@@ -117,7 +117,8 @@ Zustand is used for three small client-only stores: the layout (mobile sidebar),
 - **Reconnect.** `RealtimeConnection` owns the reconnect: after a failure it waits 1 s, then doubles the wait up to 30 s. The connection state is `connecting`, `open`, `reconnecting` or `closed`.
 - **Handlers.** `server.status.changed`, `server.stop.failed` and `server.restart.failed` update the query cache (`server-status.realtime.ts` and the two others). Background events never show a toast.
 - **Restore and indicator.** On `reconnecting` to `open`, `applyRealtimeStateChange` clears the outage gate, shows one green "Connection restored" toast and refetches the active queries that are in error. `ConnectionStatus` in the header shows "Reconnecting…" or "Connection lost" once the state has lasted 2 seconds (`useConnectionIssue`), and nothing during the first connect.
-- **Second connection.** The Steam settings page opens its own `EventSource` through `useSteamAuthChallenge`, with its own ticket, for the `steam.auth.*` events (login status and the Steam Guard challenge). The two connections do not share a state.
+- **Feature listeners.** `RealtimeProvider` also subscribes to the four `steam.auth.*` events and hands every event to listeners registered with `useRealtimeEvent` (`RealtimeEventsContext`), so `core` never imports a feature. There is no second connection.
+- **Steam Guard.** `SteamGuardProvider` (in `AuthedLayout`, inside `RealtimeProvider`) listens for the `steam.auth.*` events, holds the challenge, raises the outcome toasts and renders the one code dialog. `SteamGuardNotice` in `AppShell` shows a persistent banner under the header on every page and opens the dialog. The Steam settings page opens the dialog on its own when a challenge arrives. A challenge that gets no end event is cleared locally after `timeoutSeconds` plus 2 s; nothing is replayed after a reconnect. A challenge that ends unanswered (expired event or local timeout, not an abort, a status change or a failure) raises a red toast and a bell entry (`steam.auth.expired`).
 
 ## 9. Forms and feedback
 
@@ -125,7 +126,7 @@ Zustand is used for three small client-only stores: the layout (mobile sidebar),
 - **Feedback.** The contract (green toast on success, red toast on every failure the form does not show inline, inline field errors) is in [conventions](../engineering/conventions.md#6-user-feedback-contract). Toasts and the notification menu (the bell in the header) have different jobs. _Decided:_
   - A **toast** reports the result of an async request and its response. A form that the server rejects with validation errors shows them inline and raises no error toast (`reportServerErrors` returns true); every other failure gets a red toast. A form that saves gets a green toast. Warning and info toasts do not exist yet and are meant for later.
   - The **bell** is for background events: results of delayed or background tasks that no request is waiting for. The bell today also shows a greeting. The exact list of events is not written down yet.
-- **Bell.** `notifySuccess`, `notifyWarning`, `notifyInfo` and `notifyApiError` raise a toast only. `notifyBackground` adds a bell entry without a toast; the entry id is stable, so a repeat replaces it. The store keeps up to 50 entries per user in `localStorage` (`notification.storage.ts`), loads them when the user is known and clears them on sign-out. The background events that reach the bell are `server.stop.failed`, `server.restart.failed` and `steam.auth.failed`. The greeting is never saved.
+- **Bell.** `notifySuccess`, `notifyWarning`, `notifyInfo`, `notifyError` and `notifyApiError` raise a toast only. `notifyBackground` adds a bell entry without a toast; the entry id is stable, so a repeat replaces it. The store keeps up to 50 entries per user in `localStorage` (`notification.storage.ts`), loads them when the user is known and clears them on sign-out. The background events that reach the bell are `server.stop.failed`, `server.restart.failed`, `steam.auth.failed` and `steam.auth.expired`. The greeting is never saved.
 - **Messages.** Error and notification texts come from the i18n catalog by code: `errors.<CODE>.title` and `errors.<CODE>.description`. An unknown code falls back to the title and description the caller passes.
 
 ## 10. Internationalization

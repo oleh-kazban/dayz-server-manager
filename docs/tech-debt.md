@@ -1042,12 +1042,20 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Recommendation:** give each hint an id and add it to the input's `aria-describedby`, next to the tag id.
 - **Decision:** no.
 
-#### TD-WEB-019 · The Steam Guard code request is only visible on the Steam settings page · High
+#### TD-WEB-019 · The Steam Guard code request is only visible on the Steam settings page · Closed
 
 - **Code (2026-12-09):** `useSteamAuthChallenge` opens its own `EventSource` and holds the challenge state. Only `SteamSettingsView` calls it, and only that page mounts `SteamGuardChallengeModal`. On any other page nothing listens for `STEAM_AUTH_CHALLENGE_EVENT`.
 - **Impact:** SteamCMD waits for the code, and the server gives up after 90 seconds. An administrator who leaves the Steam page after clicking Sign in gets no dialog, no toast and no badge, and the sign-in fails with a timeout. A sign-in that something other than the Steam page starts would wait with nobody watching.
 - **Recommendation:** mount the listener once in the app shell, not in the Steam page. Show a persistent notice (a toast that stays until the challenge ends, or a header badge) that opens the same code dialog from any page. Keep the Steam page behaviour. Reuse the one shared event stream if the shell already has one, so there is no second connection per user. Follow the toast contract: green on success, red on failure, and the notice goes away when the challenge expires or is answered.
 - **Decision:** yes (product owner, 2026-12-09): wanted globally.
+- **Resolved (2026-12-09).** `SteamGuardProvider` in `AuthedLayout` listens on the shared realtime stream (`useRealtimeEvent`), so the Steam page opens no second connection. `SteamGuardNotice` is a persistent, non-dismissable banner under the header on every page and opens the one shared dialog. The Steam page opens the dialog on its own. The 4 s info toast is removed, and a challenge with no end event is cleared locally after `timeoutSeconds` plus 2 s.
+
+#### TD-WEB-020 · The Steam settings page keeps showing "Steam Guard 2FA Pending" after a challenge ends without a status event · Medium
+
+- **Code (2026-12-09):** after an abort, or any end of a challenge that emits only `steam.auth.challenge.expired` and no `steam.auth.status`, the Steam settings page keeps the badge "Steam Guard 2FA Pending" and the Authenticate button, although the challenge is gone. Seen in the live pass on `feature/global-steam-guard-notice` (fake SteamCMD, Chromium). After the 90 s expiry the status did change to `EXPIRED`. Whether `master` behaves the same is **unverified**.
+- **Impact:** the page shows a pending sign-in that no longer exists, so the operator cannot tell that the request ended.
+- **Recommendation:** first check whether `master` behaves the same. Then refresh the Steam session status when a challenge ends: either the web invalidates the settings query on a challenge end or `steam.auth.challenge.expired`, or the server emits a `steam.auth.status` event on abort.
+- **Decision:** undecided.
 
 ## 5. Libraries (`libs/*` except `ui`)
 
