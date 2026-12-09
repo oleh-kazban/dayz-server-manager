@@ -2,7 +2,7 @@
 
 Status: Draft. A working list of limits and unchecked points. The first sections come from R12; the later sections are recovered from the reports of R1 to R11 and of the work before R1. Each item is a candidate for a register entry, a backlog item or a decision. Part D (editor and log viewer) is not covered yet.
 
-Legend: **Open** = needs work or a decision. **Accepted** = a conscious trade-off. **Unverified** = not checked in a browser or with a tool.
+Legend: **Open** = needs work or a decision. **Accepted** = a conscious trade-off. **Unverified** = not checked in a browser or with a tool. **Verified** = checked live or with a tool, on the date given. **Resolved** = was a limit and is fixed; the note says how.
 
 ## Part A: basic controls
 
@@ -87,9 +87,11 @@ These items come from the closing reports of earlier packages. Most are live che
 
 | Item                                                                              | State      | Note                                                                                                                         |
 | :-------------------------------------------------------------------------------- | :--------- | :--------------------------------------------------------------------------------------------------------------------------- |
-| Cached login without a password, full Steam Guard sign-in, real signed-in session | Unverified | Need a real Steam account. Manual steps for the owner (section 7 of the requirements).                                       |
-| Steam Guard prompt through a pipe                                                 | Unverified | May need its own follow-up.                                                                                                  |
-| First start where SteamCMD updates itself and exits                               | Unverified | A fresh copy needed no update. Unit tests only.                                                                              |
+| Cached login without a password, full Steam Guard sign-in, real signed-in session | Verified   | Windows, 2026-12-09: full sign-in through Aegis, email Guard (dialog in 3.8 s). Cached session, Clear session: 2026-12-08.   |
+| Steam Guard prompt through a pipe                                                 | Verified   | Windows, 2026-12-08: the prompt reaches only `logs/console_log.txt`, so Aegis tails that file.                               |
+| First start where SteamCMD updates itself and exits                               | Verified   | Windows, 2026-12-08: self-update and anonymous sign-in in one run.                                                           |
+| Steam Guard and log file on Linux                                                 | Unverified | Log location (`<binary folder>/Steam/logs`) and output buffering. No Linux host.                                             |
+| Wrong Steam Guard code: whether SteamCMD prompts again or exits                   | Unverified | Aegis ends the sign-in with `STEAM_LOGIN_FAILED` either way.                                                                 |
 | Linux session folder (`<binary folder>/Steam`)                                    | Unverified | SteamCMD runs with `HOME` set to its binary folder, so the user's `~/Steam` is never touched. No live Linux sign-in run yet. |
 | Linux SteamCMD folder must be writable                                            | Accepted   | It is SteamCMD's `HOME`. Valve's tarball in a folder the service user owns works; `/usr/games/steamcmd` does not.            |
 | Storage write probe and CodeQL                                                    | Unverified | CodeQL may still flag it. A `mkdtemp` probe is the fallback.                                                                 |
@@ -132,13 +134,13 @@ These items come from the closing reports of earlier packages. Most are live che
 
 ### Tooling and review gates
 
-| Item                                       | State      | Note                                                                                                                                                                                                                                            |
-| :----------------------------------------- | :--------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sonar accessibility rules and duplication  | Unverified | `eslint-plugin-jsx-a11y` is not installed. Only the Sonar scan on the PR tells. The import label may need its text directly inside the `<label>` (changes the layout).                                                                          |
-| Six more `invalidateQueries` calls         | Open       | In `useConfigEditSession` (4), `useServerLifecycleAction` (1), `server-status.realtime` (1). Not flagged by Sonar.                                                                                                                              |
-| Identity tests slow under the full gate    | Accepted   | `startup.spec.ts` and the two `setup-file` specs run real scrypt and `icacls`. They exceeded 5 s under the parallel gate four runs in a row, so they now have a 20 s timeout (R13 part A). A slower host can still hit it.                      |
-| `ui` tests: one-off `getClientRects` error | Unverified | One gate run (2026-12-07) failed `ui:test:coverage` with an unhandled `TypeError: textRange(...).getClientRects is not a function` (CodeMirror under jsdom) while all 1458 tests passed. The rerun passed. Which test triggers it is not known. |
-| `LogViewer` has no page                    | Accepted   | Not checked in the app. The live log page is `DSM-00208`.                                                                                                                                                                                       |
+| Item                                       | State      | Note                                                                                                                                                                                                                       |
+| :----------------------------------------- | :--------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sonar accessibility rules and duplication  | Unverified | `eslint-plugin-jsx-a11y` is not installed. Only the Sonar scan on the PR tells. The import label may need its text directly inside the `<label>` (changes the layout).                                                     |
+| Six more `invalidateQueries` calls         | Open       | In `useConfigEditSession` (4), `useServerLifecycleAction` (1), `server-status.realtime` (1). Not flagged by Sonar.                                                                                                         |
+| Identity tests slow under the full gate    | Accepted   | `startup.spec.ts` and the two `setup-file` specs run real scrypt and `icacls`. They exceeded 5 s under the parallel gate four runs in a row, so they now have a 20 s timeout (R13 part A). A slower host can still hit it. |
+| `ui` tests: one-off `getClientRects` error | Resolved   | CodeMirror's hover timer fired after a test ended, and jsdom has no `Range.getClientRects`. Fixed 2026-12-09 with shared jsdom stubs in `libs/ui/test-setup.ts`.                                                           |
+| `LogViewer` has no page                    | Accepted   | Not checked in the app. The live log page is `DSM-00208`.                                                                                                                                                                  |
 
 ## Work before R1: recovered from task reports (server, identity, platform)
 

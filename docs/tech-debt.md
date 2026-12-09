@@ -882,6 +882,18 @@ The audit read the daemon's source (36 files, about 10,300 lines), ran its tests
 - **Recommendation:** report the network check as not run in that case, and show "Not checked" in the modal.
 - **Decision:** no.
 
+#### TD-SRV-023 · `MOBILE_PUSH` has no matching SteamCMD text · Low
+
+- **Code:** `MOBILE_PUSH_REGEX` (`apps/server/src/services/steam/steamcmd-signin.ts`) matches `Waiting for confirmation in your Steam Mobile App` or `Steam Mobile Confirmation`. Neither string exists in SteamCMD 1794537082 (`steamconsole64.dll`, ASCII or UTF-16), so the `MOBILE_PUSH` challenge type in the contract and the web modal is unreachable today. A mobile-authenticator account gets the `Two-factor code:` prompt, which maps to `OTP_CODE`.
+- **Recommendation:** drop `MOBILE_PUSH` from the contract, the driver and the modal, or match the real text once a SteamCMD build shows a push-approval prompt.
+- **Decision:** no.
+
+#### TD-SRV-024 · Secret removal from Steam failure reasons only matches the whole password · Low
+
+- **Code:** `redact` in `apps/server/src/services/steam/steamcmd-signin.ts` removes only exact whole-password matches. A failure reason taken from `ERROR (<reason>)` or `FAILED (<reason>)` stops at the first `)`, so a password that contains `)` could leave a prefix of itself in the reason. A Steam Guard code is not redacted from a reason at all. A live test on 2026-12-08 showed that SteamCMD does not echo the code or the password into `console_log.txt`, so this has not been seen.
+- **Recommendation:** mask everything inside the brackets of a failure reason, or send only the SteamCMD reason keyword.
+- **Decision:** no.
+
 ## 4. Web app (`apps/web`)
 
 The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the structure and the main flows of the source (147 files, about 16,300 lines), and then drove the running app with Playwright against a scratch database: sign-in (wrong and right password), all 18 routes at 1440 and 390 px, creating and saving a server with good and bad input, the `serverDZ.cfg` editor and its unsaved-changes guard, a mod add with bad and good input and a double click, the profile password form, the Steam settings and diagnostics, the notification bell, the help modal, the theme, sign-out, and a run with the API server stopped. **Verified** means seen in the running app, **Code** means read from the source.
