@@ -1055,6 +1055,7 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Recommendation:** mount the listener once in the app shell, not in the Steam page. Show a persistent notice (a toast that stays until the challenge ends, or a header badge) that opens the same code dialog from any page. Keep the Steam page behaviour. Reuse the one shared event stream if the shell already has one, so there is no second connection per user. Follow the toast contract: green on success, red on failure, and the notice goes away when the challenge expires or is answered.
 - **Decision:** yes (product owner, 2026-12-09): wanted globally.
 - **Resolved (2026-12-09).** `SteamGuardProvider` in `AuthedLayout` listens on the shared realtime stream (`useRealtimeEvent`), so the Steam page opens no second connection. `SteamGuardNotice` is a persistent, non-dismissable banner under the header on every page and opens the one shared dialog. The Steam page opens the dialog on its own. The 4 s info toast is removed, and a challenge with no end event is cleared locally after `timeoutSeconds` plus 2 s.
+- **Changed later.** The banner duplicated the dialog (product owner), so it is gone: the dialog now opens by itself on any page.
 
 #### TD-WEB-020 · The Steam settings page keeps showing "Steam Guard 2FA Pending" after a challenge ends without a status event · Closed
 
