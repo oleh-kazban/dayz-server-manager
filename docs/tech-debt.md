@@ -1041,11 +1041,12 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Decision:** no.
 - **Resolved (R13 part C, decision D10).** Every visible English text says Aegis. Code comments that say "DSM" are unchanged.
 
-#### TD-WEB-018 · Screen readers do not announce the path field hints · Low
+#### TD-WEB-018 · Screen readers do not announce the path field hints (resolved) · Low
 
 - **Code:** in `apps/web/src/features/steam/components/SteamStoragePathsCard.tsx` the hint under each path input has no id and is not in the input's `aria-describedby`. Only the "Not configured" tag is linked, so a screen reader announces the tag but not the hint.
 - **Recommendation:** give each hint an id and add it to the input's `aria-describedby`, next to the tag id.
 - **Decision:** no.
+- **Resolved.** Each path input is described by its hint, after the "Not configured" tag when the path is unset. A validation error stays last, added by the kit `Input`.
 
 #### TD-WEB-019 · The Steam Guard code request is only visible on the Steam settings page · Closed
 
