@@ -1268,12 +1268,12 @@ describe('SteamRunnerService (apps/server/src/services/steam)', () => {
         expect(broadcasts('steam.auth.status')).toEqual([{ status: 'UNAUTHENTICATED' }]);
       });
 
-      it('after 30 seconds with no outcome stops the process and broadcasts STEAM_LOGIN_FAILED with the did-not-finish reason (AC-10)', async () => {
+      it('after 90 seconds with no outcome stops the process and broadcasts STEAM_LOGIN_FAILED with the did-not-finish reason (AC-10)', async () => {
         const statusChange = vi.fn();
         const login = runner.spawnAuthenticatedLogin(baseSettings(), vaultKey, statusChange);
         await spawned();
 
-        await vi.advanceTimersByTimeAsync(29_999);
+        await vi.advanceTimersByTimeAsync(89_999);
         expect(mockProc.kill).not.toHaveBeenCalled();
         await vi.advanceTimersByTimeAsync(1);
 
@@ -1346,7 +1346,7 @@ describe('SteamRunnerService (apps/server/src/services/steam)', () => {
         await spawned();
         out('Logged in OK\n');
 
-        await vi.advanceTimersByTimeAsync(30_000);
+        await vi.advanceTimersByTimeAsync(90_000);
 
         expect(mockProc.kill).toHaveBeenCalledWith('SIGTERM');
         expect(broadcasts('steam.auth.failed')).toHaveLength(0);
@@ -1424,7 +1424,7 @@ describe('SteamRunnerService (apps/server/src/services/steam)', () => {
           fs.writeFileSync(logFile(), '[2026-12-08 23:00:00] older run\n');
         });
 
-        it('sets CHALLENGE_REQUIRED and keeps SteamCMD running past 30 s for the 90 s challenge (AC-1)', async () => {
+        it('sets CHALLENGE_REQUIRED and keeps SteamCMD running for the 90 s challenge (AC-1)', async () => {
           const statusChange = vi.fn();
           const login = runner.spawnAuthenticatedLogin(baseSettings(), vaultKey, statusChange);
           await spawned();
@@ -1968,7 +1968,7 @@ describe('SteamRunnerService (apps/server/src/services/steam)', () => {
 
       it.each([
         ['an ERROR line', 'Rate Limit Exceeded'],
-        ['the 30 second limit', NOT_FINISHED],
+        ['the 90 second limit', NOT_FINISHED],
       ])(
         'an anonymous probe that fails with %s only logs the reason: no status change, no events (Q-2)',
         async (kind, reason) => {
@@ -1979,7 +1979,7 @@ describe('SteamRunnerService (apps/server/src/services/steam)', () => {
           if (kind === 'an ERROR line') {
             out('ERROR (Rate Limit Exceeded)\n');
           } else {
-            await vi.advanceTimersByTimeAsync(30_000);
+            await vi.advanceTimersByTimeAsync(90_000);
           }
           mockProc.emit('close', null);
           const result = await diag;
@@ -2041,11 +2041,11 @@ describe('SteamRunnerService (apps/server/src/services/steam)', () => {
         ]);
       });
 
-      it('logs the did-not-finish reason after 30 seconds with no outcome (AC-10)', async () => {
+      it('logs the did-not-finish reason after 90 seconds with no outcome (AC-10)', async () => {
         const diag = runner.runDiagnostics(baseSettings(), vaultKey);
         await spawned();
 
-        await vi.advanceTimersByTimeAsync(30_000);
+        await vi.advanceTimersByTimeAsync(90_000);
         mockProc.emit('close', null);
         const result = await diag;
 
@@ -2090,11 +2090,11 @@ describe('SteamRunnerService (apps/server/src/services/steam)', () => {
         expect(result.connectionSuccess).toBe(true);
       });
 
-      it('stays busy after the 30 second probe timeout until the child closes (CR-5, SR-4)', async () => {
+      it('stays busy after the 90 second probe timeout until the child closes (CR-5, SR-4)', async () => {
         const diag = runner.runDiagnostics(baseSettings(), vaultKey);
         await spawned();
 
-        await vi.advanceTimersByTimeAsync(30_000);
+        await vi.advanceTimersByTimeAsync(90_000);
 
         expect(mockProc.kill).toHaveBeenCalledWith('SIGTERM');
         expect(runner.isBusy()).toBe(true);

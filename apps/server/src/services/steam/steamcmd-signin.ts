@@ -34,7 +34,8 @@ const KNOWN_REASONS: ReadonlyMap<string, string> = new Map(
   ].map(reason => [reason.toLowerCase(), reason]),
 );
 const UNKNOWN_REASON = 'SteamCMD reported a sign-in error';
-const DEFAULT_TIMEOUT_MS = 30_000;
+// A phone approval prints nothing SteamCMD lets us read in time, so the user needs this long to tap it.
+const DEFAULT_TIMEOUT_MS = 90_000;
 const CHALLENGE_TIMEOUT_MS = STEAM_GUARD_TIMEOUT_SECONDS * 1000;
 const NOT_FINISHED_REASON =
   'SteamCMD did not finish signing in. If a saved session exists, clear it and sign in again.';
@@ -57,7 +58,7 @@ export interface SignInOptions {
   accountSignIn: boolean;
   /** Receives redacted output lines. Lines that follow the password are added when the process ends. */
   logs: string[];
-  /** Default 30 s; `extendTimeout` replaces it with 90 s. */
+  /** Default 90 s; `extendTimeout` restarts it with 90 s. */
   overallTimeoutMs?: number;
   onSuccess: () => void;
   onChallenge: (type: SteamChallengeType) => void;

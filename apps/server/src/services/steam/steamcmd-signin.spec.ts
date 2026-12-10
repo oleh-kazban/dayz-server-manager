@@ -103,7 +103,7 @@ describe('runSteamCmdSignIn (apps/server/src/services/steam/steamcmd-signin)', (
       Object.assign(fake, { pid: 4321 });
       try {
         start();
-        await vi.advanceTimersByTimeAsync(30_000);
+        await vi.advanceTimersByTimeAsync(90_000);
 
         expect(mockSpawn).toHaveBeenCalledWith(
           'steamcmd',
@@ -151,7 +151,7 @@ describe('runSteamCmdSignIn (apps/server/src/services/steam/steamcmd-signin)', (
       start();
       out('Logged in OK\n');
 
-      await vi.advanceTimersByTimeAsync(30_000);
+      await vi.advanceTimersByTimeAsync(90_000);
 
       expect(killSpy).toHaveBeenCalledWith(-4321, 'SIGTERM');
       expect(fake.kill).not.toHaveBeenCalled();
@@ -164,7 +164,7 @@ describe('runSteamCmdSignIn (apps/server/src/services/steam/steamcmd-signin)', (
       });
       start();
 
-      await vi.advanceTimersByTimeAsync(30_000);
+      await vi.advanceTimersByTimeAsync(90_000);
 
       expect(onFailure).toHaveBeenCalledWith('STEAM_LOGIN_FAILED', NOT_FINISHED);
     });
@@ -174,7 +174,7 @@ describe('runSteamCmdSignIn (apps/server/src/services/steam/steamcmd-signin)', (
       Object.assign(fake, { pid: undefined });
       start();
 
-      await vi.advanceTimersByTimeAsync(30_000);
+      await vi.advanceTimersByTimeAsync(90_000);
 
       expect(killSpy).not.toHaveBeenCalled();
       expect(fake.kill).toHaveBeenCalledWith('SIGTERM');
@@ -184,7 +184,7 @@ describe('runSteamCmdSignIn (apps/server/src/services/steam/steamcmd-signin)', (
       setPlatform('win32');
       start();
 
-      await vi.advanceTimersByTimeAsync(30_000);
+      await vi.advanceTimersByTimeAsync(90_000);
 
       expect(mockSpawn).toHaveBeenCalledWith(
         'steamcmd',
@@ -495,11 +495,12 @@ describe('runSteamCmdSignIn (apps/server/src/services/steam/steamcmd-signin)', (
     });
 
     describe('challenge', () => {
-      it('raises OTP_CODE for "Steam Guard code:" seen only in the log, and extendTimeout then keeps it alive past 30 s', async () => {
+      it('raises OTP_CODE for "Steam Guard code:" seen only in the log, and extendTimeout then restarts the 90 s limit', async () => {
         const { extendTimeout } = startInDir();
         log('[2026-12-08 23:24:02] Steam Guard code:');
         await poll();
         expect(onChallenge).toHaveBeenCalledWith('OTP_CODE');
+        await vi.advanceTimersByTimeAsync(60_000);
         extendTimeout();
 
         await vi.advanceTimersByTimeAsync(60_000);
@@ -804,10 +805,20 @@ describe('runSteamCmdSignIn (apps/server/src/services/steam/steamcmd-signin)', (
   });
 
   describe('overall time limit (AC-10)', () => {
-    it('kills the process and reports STEAM_LOGIN_FAILED with the did-not-finish reason after 30 seconds', async () => {
+    it('still signs in when a phone approval arrives after 60 seconds of silence', async () => {
+      start();
+      out("Logging in user 'tester' [U:1:0] to Steam Public...");
+      await vi.advanceTimersByTimeAsync(60_000);
+      out('OK\n');
+
+      expect(onSuccess).toHaveBeenCalledTimes(1);
+      expect(onFailure).not.toHaveBeenCalled();
+    });
+
+    it('kills the process and reports STEAM_LOGIN_FAILED with the did-not-finish reason after 90 seconds', async () => {
       start();
 
-      await vi.advanceTimersByTimeAsync(29_999);
+      await vi.advanceTimersByTimeAsync(89_999);
       expect(onFailure).not.toHaveBeenCalled();
       expect(fake.kill).not.toHaveBeenCalled();
 
@@ -819,7 +830,7 @@ describe('runSteamCmdSignIn (apps/server/src/services/steam/steamcmd-signin)', (
 
     it('also applies without a password', async () => {
       start({ getPassword: undefined });
-      await vi.advanceTimersByTimeAsync(30_000);
+      await vi.advanceTimersByTimeAsync(90_000);
 
       expect(onFailure).toHaveBeenCalledWith('STEAM_LOGIN_FAILED', NOT_FINISHED);
     });
@@ -830,7 +841,7 @@ describe('runSteamCmdSignIn (apps/server/src/services/steam/steamcmd-signin)', (
       });
       start();
 
-      await vi.advanceTimersByTimeAsync(30_000);
+      await vi.advanceTimersByTimeAsync(90_000);
 
       expect(onFailure).toHaveBeenCalledTimes(1);
     });
@@ -839,7 +850,7 @@ describe('runSteamCmdSignIn (apps/server/src/services/steam/steamcmd-signin)', (
       start();
       out('Logged in OK\n');
 
-      await vi.advanceTimersByTimeAsync(30_000);
+      await vi.advanceTimersByTimeAsync(90_000);
 
       expect(fake.kill).toHaveBeenCalledWith('SIGTERM');
       expect(onFailure).not.toHaveBeenCalled();
@@ -936,7 +947,7 @@ describe('runSteamCmdSignIn (apps/server/src/services/steam/steamcmd-signin)', (
 
     it('does not report it after the overall timeout failure', async () => {
       start();
-      await vi.advanceTimersByTimeAsync(30_000);
+      await vi.advanceTimersByTimeAsync(90_000);
       fake.emit('close', null);
 
       expect(onFailure).toHaveBeenCalledTimes(1);
@@ -1225,7 +1236,7 @@ describe('runSteamCmdSignIn (apps/server/src/services/steam/steamcmd-signin)', (
 
     it('carries the overall timeout failure on the result', async () => {
       const { done } = start();
-      await vi.advanceTimersByTimeAsync(30_000);
+      await vi.advanceTimersByTimeAsync(90_000);
       fake.emit('close', null);
 
       const result = await done;
