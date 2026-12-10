@@ -29,8 +29,6 @@ pnpm start:web      # web console on http://localhost:4200
 The web dev server proxies `/api` to the daemon.
 
 > **Windows:** start both servers from the path with an uppercase drive letter (`D:\Projects\...`). A lowercase `d:\` path makes Vite load some modules twice, which duplicates `AuthContext` and breaks sign-in.
->
-> If Storybook or Nx behaves oddly on Windows, check `echo $env:NX_WORKSPACE_ROOT_PATH`. Nx prefers that variable over the real working directory, and a lowercase `d:\...` value makes Storybook build with broken story keys (every story fails with `importers[path] is not a function`). Unset it or set it with an uppercase drive letter.
 
 On first start the daemon creates the database with no account. It then creates a temporary setup account and writes its username and password to `manager-data/setup-credentials.txt`. The log prints the path of the file and the time it expires, never the credentials. The setup account and the file are valid for 60 minutes. Restart the daemon to get new ones. Creating the root account deletes the setup account and the file. No variable presets a password.
 
@@ -77,6 +75,7 @@ Prefer `pnpm nx` for tasks, so Nx caching and the project graph apply.
 | `pnpm nx run <project>:test`       | Tests for one project (`web`, `server`, `ui`, `database`, ...)    |
 | `pnpm typecheck`                   | TypeScript across the workspace                                   |
 | `pnpm lint`, `pnpm lint:fix`       | ESLint with zero warnings allowed                                 |
+| `pnpm lint:types`                  | Deprecated calls and unawaited promises. Takes about a minute     |
 | `pnpm format:check`, `pnpm format` | Prettier                                                          |
 | `pnpm check:cycles`                | Circular dependency check (Madge)                                 |
 | `pnpm build`                       | Production build of the apps                                      |

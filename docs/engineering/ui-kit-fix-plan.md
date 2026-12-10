@@ -33,7 +33,7 @@ This plan orders the work that turns the findings of the UI kit audit into code.
 
 Sizes compare the packages only: S is a few commits, M is one to two weeks of focused work, L is longer. They are not estimates.
 
-Findings with no code work: TD-UI-001, 002, 058 (closed), TD-UI-023 (kept), TD-UI-054 (accepted).
+Findings with no code work in this plan: TD-UI-023 (kept). TD-UI-001, 002, 054 and 058 were fixed later.
 
 ### 1. Fix what users hit today
 

@@ -25,7 +25,7 @@ A person who does not know a password cannot learn from Aegis whether an account
 | D8  | The counter for an account resets after a successful sign-in, and after 15 minutes without a failure. It lives in memory, so a restart clears it.                                                                                                                                              |
 | D9  | An unknown login name is counted and delayed in the same way as a known one, so the answer does not show whether the account exists. The table of counters has a fixed size and entries expire; when it is full, unknown names are dropped first so they cannot push out real accounts.        |
 | D10 | `POST /api/v1/profile/change-password` (also under `/api/v1/auth/profile`) allows 5 requests per minute for each signed-in user, across both paths.                                                                                                                                            |
-| D11 | Usernames stay case-sensitive. This is recorded as tech debt.                                                                                                                                                                                                                                  |
+| D11 | Usernames ignore case at sign-in and when an account is created (changed 2026-12-10, before that they were case-sensitive).                                                                                                                                                                    |
 
 ## 3. Requirements
 
@@ -37,7 +37,7 @@ A person who does not know a password cannot learn from Aegis whether an account
 ### 3.2 Login name matching
 
 - **R-NAME-1.** A login name that contains `@` is trimmed, lower-cased and compared with the normalized email of each account.
-- **R-NAME-2.** A login name without `@` is compared with the username as it is stored.
+- **R-NAME-2.** A login name without `@` is compared with the username ignoring case. If two accounts differ by case alone, only the exact spelling matches.
 - **R-NAME-3.** If more than one account matches an email, the sign-in answers as for wrong credentials (D5).
 
 ### 3.3 Email uniqueness
@@ -53,7 +53,7 @@ A person who does not know a password cannot learn from Aegis whether an account
 - **R-FAIL-2.** The delay is 1 second after the fifth failure, then doubles with each failure, and never exceeds 30 seconds.
 - **R-FAIL-3.** Attempts refused during a delay do not count as failures and do not extend it.
 - **R-FAIL-4.** A successful sign-in resets the counter. A counter with no failure for 15 minutes is dropped.
-- **R-FAIL-5.** Failures are counted for the account when the login name matches one, and for the login name when it does not. A login name without `@` is counted by its exact spelling; an email is counted trimmed and in lower case. The table holds at most 10 000 entries. When it is full, an entry of an unknown login name is dropped first, then the entry that is closest to expiry.
+- **R-FAIL-5.** Failures are counted for the account when the login name matches one, and for the login name when it does not. A login name without `@` is counted ignoring case; an email is counted trimmed and in lower case. The table holds at most 10 000 entries. When it is full, an entry of an unknown login name is dropped first, then the entry that is closest to expiry.
 - **R-FAIL-6.** The setup account follows the same rules.
 
 ### 3.5 Change-password rate limit
@@ -87,7 +87,6 @@ A person who does not know a password cannot learn from Aegis whether an account
 
 ## 5. Out of scope
 
-- Case-insensitive usernames (D11).
 - A permanent lockout, an unlock command and sign-in alerts.
 - Storing the counters in the database.
 - Creating further accounts (operators page).
@@ -95,4 +94,4 @@ A person who does not know a password cannot learn from Aegis whether an account
 
 ## 6. Documentation to update
 
-[Backend](../architecture/backend.md) (sign-in flow, error codes, rate limits), [Persistence](../architecture/persistence.md) (email index), [Tech debt](../tech-debt.md) (case-sensitive usernames), [README](../README.md) (index entry).
+[Backend](../architecture/backend.md) (sign-in flow, error codes, rate limits), [Persistence](../architecture/persistence.md) (email index), [Tech debt](../tech-debt.md) (usernames), [README](../README.md) (index entry).

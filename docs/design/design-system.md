@@ -151,7 +151,7 @@ The application is desktop-first and also works on a phone.
 | Part    | Behavior                                                                                                                                                                                                               |
 | :------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Sidebar | Fixed 228 px rail from the `lg` breakpoint, sticky and full height. Below `lg` it becomes an off-canvas drawer (260 px) with a scrim. It holds the logo, the server selector, grouped navigation and the user profile. |
-| Header  | Mobile menu button, breadcrumbs, notification menu, theme toggle and a help button that opens the documentation modal.                                                                                                 |
+| Header  | Mobile menu button, breadcrumbs (on phones only the server name), notification menu, theme toggle and a help button that opens the documentation modal.                                                                |
 | Content | `PageContainer` with consistent padding. Long pages scroll vertically. There is no right sidebar.                                                                                                                      |
 | Footer  | In the content flow. A quote with a subtitle on the left, the app version on the right.                                                                                                                                |
 
@@ -209,7 +209,7 @@ Every user-initiated mutation gives explicit feedback. The contract lives in [co
 
 ### Footer quote
 
-`FlavorText` shows one quote and subtitle from `apps/web/src/features/flavor-text/flavor-text.data.ts`, which is the source of truth for the wording. The text crossfades with a small vertical offset, and the transition is static under reduced motion.
+`FlavorText` shows one quote and subtitle from `apps/web/src/features/flavor-text/flavor-text.data.ts`, which is the source of truth for the wording. It changes every 60 seconds, counted from when the app opened, so moving between pages does not restart it. The text crossfades with a small vertical offset, and the transition is static under reduced motion.
 
 ## 11. Review checklist
 
