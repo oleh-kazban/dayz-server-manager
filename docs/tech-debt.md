@@ -589,7 +589,7 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Decision:** no.
 - **Resolved (UI editor and logs, part D).** `CodeEditor` takes `id`, `label`, `name`, `required`, `error`, `onBlur` and `disabled` through the field shell, and a click on its label focuses the editor. The focus ring is the 2 px token. The `onChange` cost for large files is not measured and not changed.
 
-> The next three findings cover `LogViewer`. It has no consumer yet: it is `DSM-00207` (in progress), and the live RPT page `DSM-00208` will use it. **Verified** as correct: the scroll area is a focusable `role="log"` region with a 2 px inset focus ring, and the windowing works (44 to 65 rows are in the DOM for 100,000 lines). The warning color has a 5.32:1 contrast on the default light theme (the other themes are not measured, see the contrast question in the design system document).
+> The next three findings cover `LogViewer`. It has no consumer yet: it is `DSM-00207`, and the live RPT page `DSM-00208` will use it. **Verified** as correct: the scroll area is a focusable `role="log"` region with a 2 px inset focus ring, and the windowing works (44 to 65 rows are in the DOM for 100,000 lines). The warning color has a 5.32:1 contrast on the default light theme (the other themes are not measured, see the contrast question in the design system document).
 
 #### TD-UI-063 · The status region announces every new line (resolved) · Medium
 

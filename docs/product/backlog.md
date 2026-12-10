@@ -1,256 +1,256 @@
 # Product Backlog: DayZ Server Manager (`DSM`)
 
 > **Project Acronym:** `DSM`
-> **Last Updated:** `2026-11-18 22:30`
+> **Last Updated:** `2026-12-10`
 > **Next Available ID:** `DSM-00359`
 
 ---
 
 ## 1. Backlog Summary Matrix
 
-| PBI ID      | Title                                                                                    | Type    | Priority        | Status        | Depends On                                                      |
-| :---------- | :--------------------------------------------------------------------------------------- | :------ | :-------------- | :------------ | :-------------------------------------------------------------- |
-| `DSM-00101` | Instant Pre-Bootstrap Animated Splash Screen                                             | `Story` | `P0 (Critical)` | `DONE`        | `None`                                                          |
-| `DSM-00102` | Theme-Aware Pre-Bootstrap Loading State and Accessibility                                | `Story` | `P1 (High)`     | `DONE`        | `DSM-00101`                                                     |
-| `DSM-00103` | Seamless In-App Bootstrapping and Route Transition Continuity                            | `Story` | `P1 (High)`     | `DONE`        | `DSM-00101`                                                     |
-| `DSM-00104` | Full-Stack Monorepo Architecture and Application Bootstrapping                           | `Task`  | `P0 (Critical)` | `DONE`        | `None`                                                          |
-| `DSM-00105` | Aegis Design System UI Kit Component Library                                             | `Story` | `P0 (Critical)` | `DONE`        | `DSM-00104`                                                     |
-| `DSM-00106` | Storybook Component Catalog and Interactive Documentation                                | `Task`  | `P2 (Medium)`   | `DONE`        | `DSM-00105`                                                     |
-| `DSM-00107` | Operator Authentication and Secure Sign-In Experience                                    | `Story` | `P0 (Critical)` | `DONE`        | `DSM-00104`, `DSM-00105`                                        |
-| `DSM-00108` | Unified Toast Notification Dispatcher and Error Translation                              | `Story` | `P1 (High)`     | `DONE`        | `DSM-00104`, `DSM-00105`                                        |
-| `DSM-00109` | Personal Settings Workbench and Stateful Active Sessions                                 | `Story` | `P1 (High)`     | `DONE`        | `DSM-00107`, `DSM-00108`                                        |
-| `DSM-00110` | Dual Visual Theme Palette and Dynamic Style Switching                                    | `Story` | `P2 (Medium)`   | `DONE`        | `DSM-00105`, `DSM-00109`                                        |
-| `DSM-00111` | Comprehensive Multilingual i18n Localization and Language Switcher (Epic)                | `Epic`  | `P2 (Medium)`   | `BACKLOG`     | `DSM-00322`–`DSM-00327`                                         |
-| `DSM-00112` | Server Operational Overview and Live Telemetry Dashboard (Epic)                          | `Epic`  | `P0 (Critical)` | `TODO`        | `DSM-00184`–`DSM-00188`                                         |
-| `DSM-00113` | Server Process Supervisor and OS Lifecycle Engine (Epic)                                 | `Epic`  | `P1 (High)`     | `BACKLOG`     | `DSM-00160`–`DSM-00172`                                         |
-| `DSM-00114` | Steam A2S Query Engine and Tri-Vector Server Watchdog (Epic)                             | `Epic`  | `P3 (Low)`      | `BACKLOG`     | `DSM-00189`–`DSM-00193`                                         |
-| `DSM-00115` | Server-Sent Events (SSE) Real-Time Telemetry and Event Dispatcher (Epic)                 | `Epic`  | `P3 (Low)`      | `BACKLOG`     | `DSM-00173`–`DSM-00175`                                         |
-| `DSM-00116` | In-Game Players Workbench and Live RCON Moderation Console (Epic)                        | `Epic`  | `P1 (High)`     | `BACKLOG`     | `DSM-00194`–`DSM-00205`                                         |
-| `DSM-00117` | Real-Time Streaming Logs and Combat Forensics Console (Epic)                             | `Epic`  | `P1 (High)`     | `BACKLOG`     | `DSM-00206`–`DSM-00213`                                         |
-| `DSM-00118` | Scoped Server Backups, Snapshots, and Controlled Wipe Engine (Epic)                      | `Epic`  | `P1 (High)`     | `BACKLOG`     | `DSM-00214`–`DSM-00221`                                         |
-| `DSM-00119` | Steam Workshop Mod Management, Load Order, and Key Distribution (Phase 1)                | `Story` | `P1 (High)`     | `DONE`        | `DSM-00105`, `DSM-00126`                                        |
-| `DSM-00120` | Central Economy XML Workbench and Schema Validator (Epic)                                | `Epic`  | `P1 (High)`     | `BACKLOG`     | `DSM-00222`–`DSM-00231`                                         |
-| `DSM-00121` | Static Documentation Pipeline, FAQ Modal, and Release History Integration                | `Story` | `P1 (High)`     | `DONE`        | `DSM-00104`, `DSM-00105`                                        |
-| `DSM-00122` | OS-Agnostic Hardware Resource Telemetry and Adaptive Sampling Windows (Epic)             | `Epic`  | `P1 (High)`     | `BACKLOG`     | `DSM-00176`–`DSM-00183`                                         |
-| `DSM-00123` | Server Filesystem Inspector and Mission Discovery Service                                | `Story` | `P1 (High)`     | `DONE`        | `DSM-00104`                                                     |
-| `DSM-00124` | serverDZ.cfg Raw Editor, Validator, Edit Locks, Revisions, and BattlEye Sync             | `Story` | `P1 (High)`     | `DONE`        | `DSM-00104`, `DSM-00123`, `DSM-00136`                           |
-| `DSM-00125` | DayZ CLI Launch Parameter Compiler and Process Execution Contract                        | `Story` | `P1 (High)`     | `DONE`        | `DSM-00104`, `DSM-00124`                                        |
-| `DSM-00126` | Steam Integration Workbench, Interactive Authentication, and Credential Vault            | `Story` | `P0 (Critical)` | `DONE`        | `DSM-00104`, `DSM-00105`, `DSM-00107`, `DSM-00108`              |
-| `DSM-00127` | Host Filesystem Directory Picker and BrowseInput Component (Epic)                        | `Epic`  | `P2 (Medium)`   | `BACKLOG`     | `DSM-00328`–`DSM-00333`                                         |
-| `DSM-00128` | Aegis Console Rebrand, Namespace Migration (`@aegis/*`), and Brand Header UX             | `Story` | `P1 (High)`     | `DONE`        | `DSM-00101`, `DSM-00105`                                        |
-| `DSM-00129` | Toolchain Modernization, Parallel CI/PR Workflows, and Automated PR Summary              | `Task`  | `P1 (High)`     | `DONE`        | `DSM-00104`                                                     |
-| `DSM-00130` | Multi-Line Release History Sync and Static Content Parser Hardening                      | `Bug`   | `P1 (High)`     | `DONE`        | `DSM-00121`                                                     |
-| `DSM-00131` | Multi-Agent SKILL.md Presets, UI/UX Design, and Security Audit Workflows                 | `Task`  | `P2 (Medium)`   | `DONE`        | `DSM-00104`                                                     |
-| `DSM-00132` | Animated Unread Notification Bell, Notification Store, and Popup Positioning             | `Story` | `P1 (High)`     | `DONE`        | `DSM-00105`, `DSM-00108`, `DSM-00121`                           |
-| `DSM-00133` | SteamCMD Workshop Mod Downloading, Progress Streaming, and `.bikey` Keys (P2) (Epic)     | `Epic`  | `P2 (Medium)`   | `BACKLOG`     | `DSM-00334`–`DSM-00339`                                         |
-| `DSM-00134` | Aegis Theme Token Resolution (`@theme inline`), Contrast, and Motion Freeze              | `Bug`   | `P1 (High)`     | `DONE`        | `DSM-00105`, `DSM-00106`, `DSM-00110`                           |
-| `DSM-00135` | DayZ 6-Pair Theme Palette System (Cold, Neutral, Warm) and 3x2 Selector Grid             | `Story` | `P2 (Medium)`   | `DONE`        | `DSM-00110`, `DSM-00134`                                        |
-| `DSM-00136` | Shared CodeMirror 6 `CodeEditor` with Inline Diagnostics and Read-Only Ranges            | `Story` | `P1 (High)`     | `DONE`        | `DSM-00105`                                                     |
-| `DSM-00137` | Form UX Conventions: Change-Aware Save, Submit-Time Validation, Result Toasts            | `Story` | `P1 (High)`     | `DONE`        | `DSM-00105`, `DSM-00108`                                        |
-| `DSM-00138` | Unsaved-Changes Navigation Guard for Create/Update Forms                                 | `Story` | `P2 (Medium)`   | `DONE`        | `DSM-00137`                                                     |
-| `DSM-00139` | Interactive System Telemetry Workbench and Historical Performance Analytics (Epic)       | `Epic`  | `P1 (High)`     | `BACKLOG`     | `DSM-00232`–`DSM-00238`                                         |
-| `DSM-00140` | Server Maintenance Operations, Automated Restart Scheduler, and Join Locks (Epic)        | `Epic`  | `P1 (High)`     | `BACKLOG`     | `DSM-00239`–`DSM-00246`                                         |
-| `DSM-00141` | Tactical GIS Interactive World Map and Real-Time Entity Tracking (Epic)                  | `Epic`  | `P2 (Medium)`   | `BACKLOG`     | `DSM-00247`–`DSM-00255`                                         |
-| `DSM-00142` | Central Economy Spatial Loot Distribution and Zone Heatmap (Epic)                        | `Epic`  | `P2 (Medium)`   | `BACKLOG`     | `DSM-00256`–`DSM-00261`                                         |
-| `DSM-00143` | Multi-Channel Discord Webhooks and Event Dispatcher (Epic)                               | `Epic`  | `P1 (High)`     | `BACKLOG`     | `DSM-00262`–`DSM-00270`                                         |
-| `DSM-00144` | Cross-Platform Appliance Packaging, Daemon Services (WinSW/systemd), CLI (Epic)          | `Epic`  | `P0 (Critical)` | `BACKLOG`     | `DSM-00271`–`DSM-00276`                                         |
-| `DSM-00145` | Staged Blue-Green In-App Self-Updater with Heartbeat Reconnection Protocol (Epic)        | `Epic`  | `P1 (High)`     | `BACKLOG`     | `DSM-00277`–`DSM-00284`                                         |
-| `DSM-00146` | Automated DayZ Server Clean Installation Wizard & Path Scaffolding (Epic)                | `Epic`  | `P1 (High)`     | `BACKLOG`     | `DSM-00285`–`DSM-00287`                                         |
-| `DSM-00147` | Host Port Allocation, Socket Availability Probe, and NAT Reachability Checker (Epic)     | `Epic`  | `P2 (Medium)`   | `BACKLOG`     | `DSM-00288`–`DSM-00290`                                         |
-| `DSM-00148` | Bidirectional Discord Bot with Role-Guarded Slash Command Execution (Epic)               | `Epic`  | `P2 (Medium)`   | `BACKLOG`     | `DSM-00291`–`DSM-00297`                                         |
-| `DSM-00149` | Scheduled RCON In-Game Chat Broadcast and Periodic Message Announcer (Epic)              | `Epic`  | `P2 (Medium)`   | `BACKLOG`     | `DSM-00298`–`DSM-00300`                                         |
-| `DSM-00150` | Tebex / Custom Storefront Integration and Automated VIP Priority Queue Billing (Epic)    | `Epic`  | `P2 (Medium)`   | `BACKLOG`     | `DSM-00301`–`DSM-00306`                                         |
-| `DSM-00152` | AI-Powered Crash Diagnostics, Error Forensics, and Natural Language Economy (Epic)       | `Epic`  | `P2 (Medium)`   | `BACKLOG`     | `DSM-00311`–`DSM-00315`                                         |
-| `DSM-00159` | SteamCMD Dependency Health: Auto-Detect, Guided Install, and Graceful Degradation (Epic) | `Epic`  | `P1 (High)`     | `BACKLOG`     | `DSM-00340`–`DSM-00347`                                         |
-| `DSM-00160` | ProcessManager Platform Adapter (Windows Process Tree / Linux Process Groups)            | `Story` | `P1 (High)`     | `DONE`        | `DSM-00104`                                                     |
-| `DSM-00161` | BattlEye RCON packet codec and login handshake                                           | `Story` | `P1 (High)`     | `DONE`        | `DSM-00104`                                                     |
-| `DSM-00162` | Server Lifecycle State Machine, Start, and Force-Stop                                    | `Story` | `P1 (High)`     | `DONE`        | `DSM-00124`, `DSM-00125`, `DSM-00160`                           |
-| `DSM-00163` | Gracefully stop a running server via RCON #shutdown                                      | `Story` | `P1 (High)`     | `DONE`        | `DSM-00162`, `DSM-00165`                                        |
-| `DSM-00164` | Show live server status in the shell                                                     | `Story` | `P1 (High)`     | `DONE`        | `DSM-00162`, `DSM-00173`                                        |
-| `DSM-00165` | Send an RCON command and receive its full response                                       | `Story` | `P1 (High)`     | `DONE`        | `DSM-00161`                                                     |
-| `DSM-00166` | Keep an RCON session alive and disconnect cleanly                                        | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00161`                                                     |
-| `DSM-00167` | Delay a graceful stop with an in-game warning and cancellation                           | `Story` | `P1 (High)`     | `DONE`        | `DSM-00163`                                                     |
-| `DSM-00168` | Restart a server (graceful stop, then start)                                             | `Story` | `P1 (High)`     | `DONE`        | `DSM-00167`                                                     |
-| `DSM-00169` | Start the active server from the UI                                                      | `Story` | `P1 (High)`     | `DONE`        | `DSM-00164`                                                     |
-| `DSM-00170` | Force-stop the active server with a warning confirmation                                 | `Story` | `P1 (High)`     | `DONE`        | `DSM-00164`                                                     |
-| `DSM-00171` | Gracefully stop the active server with a delay choice                                    | `Story` | `P1 (High)`     | `DONE`        | `DSM-00164`, `DSM-00167`                                        |
-| `DSM-00172` | Restart the active server from the UI                                                    | `Story` | `P1 (High)`     | `DONE`        | `DSM-00171`, `DSM-00168`                                        |
-| `DSM-00173` | Shared web SSE subscription that updates the query cache                                 | `Task`  | `P1 (High)`     | `DONE`        | `None`                                                          |
-| `DSM-00174` | Replay missed SSE events after reconnect (Last-Event-ID)                                 | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00173`                                                     |
-| `DSM-00175` | Move the Steam auth challenge onto the shared SSE subscription                           | `Task`  | `P3 (Low)`      | `BACKLOG`     | `DSM-00173`                                                     |
-| `DSM-00176` | Spike: process and host resource sampling on Windows and Linux                           | `Spike` | `P1 (High)`     | `BACKLOG`     | `None`                                                          |
-| `DSM-00177` | Sample the DayZ server process's CPU and memory                                          | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00176`, `DSM-00162`                                        |
-| `DSM-00178` | Sample host CPU, memory and disk headroom                                                | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00177`                                                     |
-| `DSM-00179` | Push telemetry samples over SSE at a selectable interval                                 | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00177`                                                     |
-| `DSM-00180` | Add telemetry rollup table (migration)                                                   | `Task`  | `P2 (Medium)`   | `BACKLOG`     | `None`                                                          |
-| `DSM-00181` | Persist per-minute telemetry rollups and query them by range                             | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00177`, `DSM-00180`                                        |
-| `DSM-00182` | Sample process disk I/O, network traffic and handle count                                | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00177`                                                     |
-| `DSM-00183` | Telemetry update-interval selector in the console header                                 | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00179`, `DSM-00173`                                        |
-| `DSM-00184` | Dashboard hero with server identity, connection info and uptime                          | `Story` | `P0 (Critical)` | `TODO`        | `None`                                                          |
-| `DSM-00185` | Dashboard CPU and memory KPI cards                                                       | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00184`, `DSM-00178`, `DSM-00179`                           |
-| `DSM-00186` | Dashboard player count KPI card                                                          | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00184`, `DSM-00190`                                        |
-| `DSM-00187` | Dashboard quick lifecycle actions                                                        | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00184`, `DSM-00169`, `DSM-00171`, `DSM-00172`, `DSM-00170` |
-| `DSM-00188` | Dashboard recent alerts and running tasks panel                                          | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00184`, `DSM-00334`                                        |
-| `DSM-00189` | Steam A2S_INFO query client                                                              | `Story` | `P2 (Medium)`   | `BACKLOG`     | `None`                                                          |
-| `DSM-00190` | Expose live query info for a running server                                              | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00189`, `DSM-00162`                                        |
-| `DSM-00191` | Mark a server running only once it answers A2S                                           | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00189`, `DSM-00162`                                        |
-| `DSM-00192` | A2S_PLAYER and A2S_RULES queries                                                         | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00189`                                                     |
-| `DSM-00193` | Detect a frozen server and raise an alert                                                | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00189`, `DSM-00166`                                        |
-| `DSM-00194` | List connected players via RCON                                                          | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00165`                                                     |
-| `DSM-00195` | Players page: read-only table of connected players                                       | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00194`                                                     |
-| `DSM-00196` | Broadcast a global in-game message                                                       | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00165`, `DSM-00195`                                        |
-| `DSM-00197` | Kick a player with a reason                                                              | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00195`                                                     |
-| `DSM-00198` | Ban a player with duration and reason                                                    | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00195`                                                     |
-| `DSM-00199` | List and lift bans                                                                       | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00198`                                                     |
-| `DSM-00200` | Send a direct message to one player                                                      | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00195`                                                     |
-| `DSM-00201` | Spike: resolve Steam64 and DayZ IDs for connected players                                | `Spike` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00194`                                                     |
-| `DSM-00202` | Show Steam64 and Steam persona / avatar for players                                      | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00201`                                                     |
-| `DSM-00203` | Show player country from IP                                                              | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00195`                                                     |
-| `DSM-00204` | Manage the server whitelist                                                              | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00123`                                                     |
-| `DSM-00205` | Manage the priority queue list                                                           | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00123`                                                     |
-| `DSM-00206` | Stream the active RPT log over SSE                                                       | `Story` | `P1 (High)`     | `DONE`        | `DSM-00162`                                                     |
-| `DSM-00207` | LogViewer component in @aegis/ui                                                         | `Task`  | `P1 (High)`     | `IN_PROGRESS` | `None`                                                          |
-| `DSM-00208` | Live RPT viewer at /logs/rpt                                                             | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00206`, `DSM-00173`, `DSM-00207`                           |
-| `DSM-00209` | Follow the RPT log to the new file after a restart                                       | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00206`                                                     |
-| `DSM-00210` | Filter log lines by severity and text                                                    | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00208`                                                     |
-| `DSM-00211` | Download the full current log file                                                       | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00206`                                                     |
-| `DSM-00212` | Live ADM log view at /logs/adm                                                           | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00208`                                                     |
-| `DSM-00213` | Live script log view at /logs/script                                                     | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00208`                                                     |
-| `DSM-00214` | Create an on-demand backup of server persistence                                         | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00162`                                                     |
-| `DSM-00215` | Backups page: list backups and create one                                                | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00214`                                                     |
-| `DSM-00216` | Download a backup archive                                                                | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00215`                                                     |
-| `DSM-00217` | Delete a backup with confirmation                                                        | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00215`                                                     |
-| `DSM-00218` | Choose backup scope: profiles, configs or full install                                   | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00215`                                                     |
-| `DSM-00219` | Restore a persistence backup                                                             | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00215`                                                     |
-| `DSM-00220` | Keep only the last N backups per server                                                  | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00217`                                                     |
-| `DSM-00221` | Wipe server persistence with keyword confirmation                                        | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00214`                                                     |
-| `DSM-00222` | Spike: parse and edit a large types.xml in a Web Worker without losing formatting        | `Spike` | `P1 (High)`     | `BACKLOG`     | `None`                                                          |
-| `DSM-00223` | View types.xml in a read-only editor                                                     | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00123`, `DSM-00136`                                        |
-| `DSM-00224` | Edit and save types.xml in the raw editor                                                | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00223`                                                     |
-| `DSM-00225` | Virtualised rows for the Table component                                                 | `Task`  | `P1 (High)`     | `BACKLOG`     | `None`                                                          |
-| `DSM-00226` | Browse types.xml as a virtualised table                                                  | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00222`, `DSM-00223`, `DSM-00225`                           |
-| `DSM-00227` | Filter types by name, category, usage and tier                                           | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00226`                                                     |
-| `DSM-00228` | Edit one type's values from the table                                                    | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00226`, `DSM-00224`                                        |
-| `DSM-00229` | Batch-edit nominal, min and lifetime for selected types                                  | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00228`                                                     |
-| `DSM-00230` | Validate types.xml values and references                                                 | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00224`                                                     |
-| `DSM-00231` | View and edit cfgspawnabletypes.xml in the raw editor                                    | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00224`                                                     |
-| `DSM-00232` | TimeSeriesChart component in @aegis/ui                                                   | `Task`  | `P1 (High)`     | `BACKLOG`     | `None`                                                          |
-| `DSM-00233` | Live CPU and memory charts at /system                                                    | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00178`, `DSM-00179`, `DSM-00173`, `DSM-00232`              |
-| `DSM-00234` | Historical time-range selector (15m, 1h, 6h, 24h)                                        | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00233`, `DSM-00181`                                        |
-| `DSM-00235` | Disk I/O and network charts                                                              | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00233`, `DSM-00182`                                        |
-| `DSM-00236` | Per-core host CPU chart                                                                  | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00233`                                                     |
-| `DSM-00237` | Server process tree inspector                                                            | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00233`                                                     |
-| `DSM-00238` | Memory-growth warning for the server process                                             | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00234`                                                     |
-| `DSM-00239` | Add restart schedule table (migration)                                                   | `Task`  | `P1 (High)`     | `BACKLOG`     | `None`                                                          |
-| `DSM-00240` | Create daily restart times and see the next run                                          | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00239`                                                     |
-| `DSM-00241` | Run scheduled restarts                                                                   | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00240`, `DSM-00168`                                        |
-| `DSM-00242` | Countdown warnings before scheduled restarts                                             | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00241`, `DSM-00165`                                        |
-| `DSM-00243` | Edit, disable and delete restart schedules                                               | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00240`                                                     |
-| `DSM-00244` | Back up persistence before each scheduled restart                                        | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00241`, `DSM-00214`                                        |
-| `DSM-00245` | Lock the server to new joins during maintenance                                          | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00165`                                                     |
-| `DSM-00246` | Emergency kill that preserves diagnostics                                                | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00170`                                                     |
-| `DSM-00247` | Spike: map tile source and licensing                                                     | `Spike` | `P2 (Medium)`   | `BACKLOG`     | `None`                                                          |
-| `DSM-00248` | MapCanvas component with DayZ coordinate system                                          | `Task`  | `P2 (Medium)`   | `BACKLOG`     | `DSM-00247`                                                     |
-| `DSM-00249` | Show the Chernarus map at /world/map                                                     | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00247`, `DSM-00248`                                        |
-| `DSM-00250` | Cursor coordinate readout and click-to-copy                                              | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00249`                                                     |
-| `DSM-00251` | Switch between Livonia, Sakhal and Namalsk                                               | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00249`                                                     |
-| `DSM-00252` | Toggle topographic and satellite layers                                                  | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00249`                                                     |
-| `DSM-00253` | Measure distance on the map                                                              | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00249`                                                     |
-| `DSM-00254` | Spike: source of player positions without mods                                           | `Spike` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00212`                                                     |
-| `DSM-00255` | Plot last known player positions on the map                                              | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00249`, `DSM-00254`, `DSM-00212`                           |
-| `DSM-00256` | Spike: derive loot spawn points from mission files                                       | `Spike` | `P3 (Low)`      | `BACKLOG`     | `DSM-00249`                                                     |
-| `DSM-00257` | Loot spawn-point density heatmap overlay                                                 | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00256`, `DSM-00249`                                        |
-| `DSM-00258` | Filter the loot heatmap by category                                                      | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00257`                                                     |
-| `DSM-00259` | Show spawn clusters for one item classname                                               | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00257`                                                     |
-| `DSM-00260` | Overlay economy tier zones                                                               | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00256`, `DSM-00249`                                        |
-| `DSM-00261` | Per-tier loot summary panel                                                              | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00260`                                                     |
-| `DSM-00262` | Store Discord webhook settings with encrypted URLs (migration)                           | `Task`  | `P1 (High)`     | `BACKLOG`     | `None`                                                          |
-| `DSM-00263` | Configure the staff webhook and send a test message                                      | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00262`                                                     |
-| `DSM-00264` | Post server crash alerts to the staff webhook                                            | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00263`, `DSM-00162`                                        |
-| `DSM-00265` | Post server online / offline to a community webhook                                      | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00263`                                                     |
-| `DSM-00266` | Choose which events each webhook receives                                                | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00265`, `DSM-00264`                                        |
-| `DSM-00267` | Retry and rate-limit outbound webhook posts                                              | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00263`                                                     |
-| `DSM-00268` | Post scheduled restart warnings to the community webhook                                 | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00265`, `DSM-00242`                                        |
-| `DSM-00269` | Post backup results to the staff webhook                                                 | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00263`, `DSM-00214`                                        |
-| `DSM-00270` | Post kick and ban events to the staff webhook                                            | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00263`, `DSM-00197`, `DSM-00198`                           |
-| `DSM-00271` | Build a self-contained Windows appliance                                                 | `Story` | `P0 (Critical)` | `BACKLOG`     | `None`                                                          |
-| `DSM-00272` | Build a self-contained Linux appliance                                                   | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00271`                                                     |
-| `DSM-00273` | Install and remove DSM as a Windows service                                              | `Story` | `P0 (Critical)` | `BACKLOG`     | `DSM-00271`                                                     |
-| `DSM-00274` | Install and remove DSM as a systemd service                                              | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00272`                                                     |
-| `DSM-00275` | Reset an operator password from the CLI                                                  | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00271`                                                     |
-| `DSM-00276` | Publish signed appliance archives to GitHub Releases                                     | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00271`, `DSM-00272`                                        |
-| `DSM-00277` | Show whether a newer release is available                                                | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00276`                                                     |
-| `DSM-00278` | Download and checksum-verify an update bundle                                            | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00277`                                                     |
-| `DSM-00279` | Verify the update bundle's signature                                                     | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00278`                                                     |
-| `DSM-00280` | Back up the SQLite database before applying an update                                    | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00278`                                                     |
-| `DSM-00281` | Apply an update through a detached swap while game servers keep running                  | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00279`, `DSM-00280`, `DSM-00273`                           |
-| `DSM-00282` | BlockingOverlay component in @aegis/ui                                                   | `Task`  | `P1 (High)`     | `BACKLOG`     | `None`                                                          |
-| `DSM-00283` | Update-in-progress overlay that reconnects when DSM is back                              | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00281`, `DSM-00282`                                        |
-| `DSM-00284` | Roll back when the updated DSM fails its health check                                    | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00281`                                                     |
-| `DSM-00285` | Install DayZ server files via SteamCMD into an empty directory                           | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00334`, `DSM-00345`                                        |
-| `DSM-00286` | Generate baseline serverDZ.cfg and BattlEye config for a fresh install                   | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00285`                                                     |
-| `DSM-00287` | Create a server from a fresh install in the Create Server dialog                         | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00286`                                                     |
-| `DSM-00288` | Refuse overlapping ports between registered servers                                      | `Story` | `P2 (Medium)`   | `BACKLOG`     | `None`                                                          |
-| `DSM-00289` | Check ports are free on the host before start                                            | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00162`                                                     |
-| `DSM-00290` | Spike: public reachability check for server ports                                        | `Spike` | `P3 (Low)`      | `BACKLOG`     | `None`                                                          |
-| `DSM-00291` | Connect a Discord bot and show its connection status                                     | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00262`                                                     |
-| `DSM-00292` | /status slash command                                                                    | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00291`                                                     |
-| `DSM-00293` | Restrict bot commands to mapped Discord roles                                            | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00291`                                                     |
-| `DSM-00294` | /restart slash command                                                                   | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00293`, `DSM-00168`                                        |
-| `DSM-00295` | /players slash command                                                                   | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00293`, `DSM-00194`                                        |
-| `DSM-00296` | /say slash command                                                                       | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00293`, `DSM-00165`                                        |
-| `DSM-00297` | /kick and /ban slash commands                                                            | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00293`, `DSM-00197`, `DSM-00198`                           |
-| `DSM-00298` | Store announcement messages (migration)                                                  | `Task`  | `P2 (Medium)`   | `BACKLOG`     | `None`                                                          |
-| `DSM-00299` | Manage rotating announcement messages                                                    | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00298`                                                     |
-| `DSM-00300` | Broadcast announcements in rotation while the server runs                                | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00299`, `DSM-00165`                                        |
-| `DSM-00301` | Spike: Tebex webhook model and exposure of a public endpoint                             | `Spike` | `P2 (Medium)`   | `BACKLOG`     | `None`                                                          |
-| `DSM-00302` | Grant priority queue from a verified Tebex purchase                                      | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00301`, `DSM-00205`                                        |
-| `DSM-00303` | Revoke priority queue when a Tebex subscription ends                                     | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00302`                                                     |
-| `DSM-00304` | Grant whitelist from a Tebex purchase                                                    | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00302`, `DSM-00204`                                        |
-| `DSM-00305` | Purchase grant / revoke audit log                                                        | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00302`                                                     |
-| `DSM-00306` | Generic signed payment webhook                                                           | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00302`                                                     |
-| `DSM-00311` | Configure a BYOK AI provider and test the connection                                     | `Story` | `P2 (Medium)`   | `BACKLOG`     | `None`                                                          |
-| `DSM-00312` | Explain an RPT crash with the likely faulting mod                                        | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00311`, `DSM-00206`                                        |
-| `DSM-00313` | Support additional AI providers including local Ollama                                   | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00311`                                                     |
-| `DSM-00314` | Natural-language economy tuning as a reviewable types.xml diff                           | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00311`, `DSM-00228`                                        |
-| `DSM-00315` | Ask natural-language questions about ADM combat logs                                     | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00311`, `DSM-00212`                                        |
-| `DSM-00322` | Move shell, navigation and breadcrumb strings into the en-US dictionary                  | `Task`  | `P2 (Medium)`   | `BACKLOG`     | `None`                                                          |
-| `DSM-00323` | Ukrainian translation for shell, navigation and common actions                           | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00322`                                                     |
-| `DSM-00324` | Persist the operator's interface language                                                | `Task`  | `P2 (Medium)`   | `BACKLOG`     | `None`                                                          |
-| `DSM-00325` | Choose interface language in Personal Settings                                           | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00323`, `DSM-00324`                                        |
-| `DSM-00326` | Move form labels and feedback messages into the dictionary                               | `Task`  | `P3 (Low)`      | `BACKLOG`     | `DSM-00322`                                                     |
-| `DSM-00327` | Polish, German, Italian and French translations                                          | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00325`, `DSM-00326`                                        |
-| `DSM-00328` | List host directories for the picker (admin only)                                        | `Story` | `P2 (Medium)`   | `BACKLOG`     | `None`                                                          |
-| `DSM-00329` | BrowseInput component in @aegis/ui                                                       | `Task`  | `P2 (Medium)`   | `CANCELLED`   | `None`                                                          |
-| `DSM-00330` | DirectoryList component in @aegis/ui                                                     | `Task`  | `P2 (Medium)`   | `BACKLOG`     | `None`                                                          |
-| `DSM-00331` | Host directory picker dialog                                                             | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00328`, `DSM-00330`                                        |
-| `DSM-00332` | Browse for Steam settings paths                                                          | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00331`                                                     |
-| `DSM-00333` | Browse for server settings paths                                                         | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00331`                                                     |
-| `DSM-00334` | Background task registry with progress events                                            | `Story` | `P1 (High)`     | `BACKLOG`     | `None`                                                          |
-| `DSM-00335` | Download one Workshop mod via SteamCMD                                                   | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00334`, `DSM-00345`                                        |
-| `DSM-00336` | Show mod download progress in the mods list                                              | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00335`, `DSM-00173`                                        |
-| `DSM-00337` | Copy a mod's .bikey into the server keys folder on enable                                | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00119`                                                     |
-| `DSM-00338` | Remove a mod's key when it is disabled or removed                                        | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00337`                                                     |
-| `DSM-00339` | Running-tasks indicator in the header                                                    | `Story` | `P3 (Low)`      | `BACKLOG`     | `DSM-00334`, `DSM-00173`                                        |
-| `DSM-00340` | Allow the SteamCMD path to be 'not configured'                                           | `Task`  | `P1 (High)`     | `BACKLOG`     | `None`                                                          |
-| `DSM-00341` | Show 'Not configured' and live path status in Steam settings                             | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00340`                                                     |
-| `DSM-00342` | Auto-detect SteamCMD installations                                                       | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00340`                                                     |
-| `DSM-00343` | Install SteamCMD for me                                                                  | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00340`                                                     |
-| `DSM-00344` | Check SteamCMD at startup and expose dependency health                                   | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00340`                                                     |
-| `DSM-00345` | Preflight SteamCMD check before every SteamCMD operation                                 | `Story` | `P1 (High)`     | `BACKLOG`     | `DSM-00340`                                                     |
-| `DSM-00346` | Disable SteamCMD features with an explanation                                            | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00344`                                                     |
-| `DSM-00347` | Startup health notification and dashboard banner                                         | `Story` | `P2 (Medium)`   | `BACKLOG`     | `DSM-00344`, `DSM-00184`                                        |
-| `DSM-00348` | Keep access tokens out of SSE URLs and request logs                                      | `Story` | `P1 (High)`     | `DONE`        | `DSM-00173`                                                     |
-| `DSM-00349` | Confirmation dialogs open with focus on Cancel, not the close button                     | `Bug`   | `P2 (Medium)`   | `BACKLOG`     | `DSM-00105`                                                     |
-| `DSM-00350` | Show how a stopped server last ended on the Maintenance page                             | `Story` | `P3 (Low)`      | `DONE`        | `DSM-00164`                                                     |
-| `DSM-00351` | Import the shared Vitest config with a file extension                                    | `Task`  | `P3 (Low)`      | `DONE`        | `None`                                                          |
-| `DSM-00352` | Keep a stopping server stopping when it is re-adopted after a DSM restart                | `Bug`   | `P3 (Low)`      | `BACKLOG`     | `DSM-00168`                                                     |
-| `DSM-00353` | FileUploader UI Kit Component with Drop Zone and Drag-and-Drop                           | `Story` | `P1 (High)`     | `DONE`        | `DSM-00105`                                                     |
-| `DSM-00354` | Mod Preset Contracts, Batched Hydration, and Atomic Server Import API                    | `Story` | `P1 (High)`     | `DONE`        | `DSM-00119`                                                     |
-| `DSM-00355` | Import Mods Modal with Dual-Input, Strategy Selector, and Diff Preview                   | `Story` | `P1 (High)`     | `DONE`        | `DSM-00353`, `DSM-00354`                                        |
-| `DSM-00356` | Export Mod Preset Action in Mods Management Console                                      | `Story` | `P2 (Medium)`   | `DONE`        | `DSM-00354`                                                     |
-| `DSM-00357` | Measure `.ts` Files in Web App Coverage (not a defect)                                   | `Task`  | `P1 (High)`     | `DONE`        | `None`                                                          |
-| `DSM-00358` | Show the Steam Guard code request on every page                                          | `Story` | `P1 (High)`     | `IN_PROGRESS` | `DSM-00348`                                                     |
+| PBI ID      | Title                                                                                    | Type    | Priority        | Status      | Depends On                                                      |
+| :---------- | :--------------------------------------------------------------------------------------- | :------ | :-------------- | :---------- | :-------------------------------------------------------------- |
+| `DSM-00101` | Instant Pre-Bootstrap Animated Splash Screen                                             | `Story` | `P0 (Critical)` | `DONE`      | `None`                                                          |
+| `DSM-00102` | Theme-Aware Pre-Bootstrap Loading State and Accessibility                                | `Story` | `P1 (High)`     | `DONE`      | `DSM-00101`                                                     |
+| `DSM-00103` | Seamless In-App Bootstrapping and Route Transition Continuity                            | `Story` | `P1 (High)`     | `DONE`      | `DSM-00101`                                                     |
+| `DSM-00104` | Full-Stack Monorepo Architecture and Application Bootstrapping                           | `Task`  | `P0 (Critical)` | `DONE`      | `None`                                                          |
+| `DSM-00105` | Aegis Design System UI Kit Component Library                                             | `Story` | `P0 (Critical)` | `DONE`      | `DSM-00104`                                                     |
+| `DSM-00106` | Storybook Component Catalog and Interactive Documentation                                | `Task`  | `P2 (Medium)`   | `DONE`      | `DSM-00105`                                                     |
+| `DSM-00107` | Operator Authentication and Secure Sign-In Experience                                    | `Story` | `P0 (Critical)` | `DONE`      | `DSM-00104`, `DSM-00105`                                        |
+| `DSM-00108` | Unified Toast Notification Dispatcher and Error Translation                              | `Story` | `P1 (High)`     | `DONE`      | `DSM-00104`, `DSM-00105`                                        |
+| `DSM-00109` | Personal Settings Workbench and Stateful Active Sessions                                 | `Story` | `P1 (High)`     | `DONE`      | `DSM-00107`, `DSM-00108`                                        |
+| `DSM-00110` | Dual Visual Theme Palette and Dynamic Style Switching                                    | `Story` | `P2 (Medium)`   | `DONE`      | `DSM-00105`, `DSM-00109`                                        |
+| `DSM-00111` | Comprehensive Multilingual i18n Localization and Language Switcher (Epic)                | `Epic`  | `P2 (Medium)`   | `BACKLOG`   | `DSM-00322`–`DSM-00327`                                         |
+| `DSM-00112` | Server Operational Overview and Live Telemetry Dashboard (Epic)                          | `Epic`  | `P0 (Critical)` | `TODO`      | `DSM-00184`–`DSM-00188`                                         |
+| `DSM-00113` | Server Process Supervisor and OS Lifecycle Engine (Epic)                                 | `Epic`  | `P1 (High)`     | `BACKLOG`   | `DSM-00160`–`DSM-00172`                                         |
+| `DSM-00114` | Steam A2S Query Engine and Tri-Vector Server Watchdog (Epic)                             | `Epic`  | `P3 (Low)`      | `BACKLOG`   | `DSM-00189`–`DSM-00193`                                         |
+| `DSM-00115` | Server-Sent Events (SSE) Real-Time Telemetry and Event Dispatcher (Epic)                 | `Epic`  | `P3 (Low)`      | `BACKLOG`   | `DSM-00173`–`DSM-00175`                                         |
+| `DSM-00116` | In-Game Players Workbench and Live RCON Moderation Console (Epic)                        | `Epic`  | `P1 (High)`     | `BACKLOG`   | `DSM-00194`–`DSM-00205`                                         |
+| `DSM-00117` | Real-Time Streaming Logs and Combat Forensics Console (Epic)                             | `Epic`  | `P1 (High)`     | `BACKLOG`   | `DSM-00206`–`DSM-00213`                                         |
+| `DSM-00118` | Scoped Server Backups, Snapshots, and Controlled Wipe Engine (Epic)                      | `Epic`  | `P1 (High)`     | `BACKLOG`   | `DSM-00214`–`DSM-00221`                                         |
+| `DSM-00119` | Steam Workshop Mod Management, Load Order, and Key Distribution (Phase 1)                | `Story` | `P1 (High)`     | `DONE`      | `DSM-00105`, `DSM-00126`                                        |
+| `DSM-00120` | Central Economy XML Workbench and Schema Validator (Epic)                                | `Epic`  | `P1 (High)`     | `BACKLOG`   | `DSM-00222`–`DSM-00231`                                         |
+| `DSM-00121` | Static Documentation Pipeline, FAQ Modal, and Release History Integration                | `Story` | `P1 (High)`     | `DONE`      | `DSM-00104`, `DSM-00105`                                        |
+| `DSM-00122` | OS-Agnostic Hardware Resource Telemetry and Adaptive Sampling Windows (Epic)             | `Epic`  | `P1 (High)`     | `BACKLOG`   | `DSM-00176`–`DSM-00183`                                         |
+| `DSM-00123` | Server Filesystem Inspector and Mission Discovery Service                                | `Story` | `P1 (High)`     | `DONE`      | `DSM-00104`                                                     |
+| `DSM-00124` | serverDZ.cfg Raw Editor, Validator, Edit Locks, Revisions, and BattlEye Sync             | `Story` | `P1 (High)`     | `DONE`      | `DSM-00104`, `DSM-00123`, `DSM-00136`                           |
+| `DSM-00125` | DayZ CLI Launch Parameter Compiler and Process Execution Contract                        | `Story` | `P1 (High)`     | `DONE`      | `DSM-00104`, `DSM-00124`                                        |
+| `DSM-00126` | Steam Integration Workbench, Interactive Authentication, and Credential Vault            | `Story` | `P0 (Critical)` | `DONE`      | `DSM-00104`, `DSM-00105`, `DSM-00107`, `DSM-00108`              |
+| `DSM-00127` | Host Filesystem Directory Picker and BrowseInput Component (Epic)                        | `Epic`  | `P2 (Medium)`   | `BACKLOG`   | `DSM-00328`–`DSM-00333`                                         |
+| `DSM-00128` | Aegis Console Rebrand, Namespace Migration (`@aegis/*`), and Brand Header UX             | `Story` | `P1 (High)`     | `DONE`      | `DSM-00101`, `DSM-00105`                                        |
+| `DSM-00129` | Toolchain Modernization, Parallel CI/PR Workflows, and Automated PR Summary              | `Task`  | `P1 (High)`     | `DONE`      | `DSM-00104`                                                     |
+| `DSM-00130` | Multi-Line Release History Sync and Static Content Parser Hardening                      | `Bug`   | `P1 (High)`     | `DONE`      | `DSM-00121`                                                     |
+| `DSM-00131` | Multi-Agent SKILL.md Presets, UI/UX Design, and Security Audit Workflows                 | `Task`  | `P2 (Medium)`   | `DONE`      | `DSM-00104`                                                     |
+| `DSM-00132` | Animated Unread Notification Bell, Notification Store, and Popup Positioning             | `Story` | `P1 (High)`     | `DONE`      | `DSM-00105`, `DSM-00108`, `DSM-00121`                           |
+| `DSM-00133` | SteamCMD Workshop Mod Downloading, Progress Streaming, and `.bikey` Keys (P2) (Epic)     | `Epic`  | `P2 (Medium)`   | `BACKLOG`   | `DSM-00334`–`DSM-00339`                                         |
+| `DSM-00134` | Aegis Theme Token Resolution (`@theme inline`), Contrast, and Motion Freeze              | `Bug`   | `P1 (High)`     | `DONE`      | `DSM-00105`, `DSM-00106`, `DSM-00110`                           |
+| `DSM-00135` | DayZ 6-Pair Theme Palette System (Cold, Neutral, Warm) and 3x2 Selector Grid             | `Story` | `P2 (Medium)`   | `DONE`      | `DSM-00110`, `DSM-00134`                                        |
+| `DSM-00136` | Shared CodeMirror 6 `CodeEditor` with Inline Diagnostics and Read-Only Ranges            | `Story` | `P1 (High)`     | `DONE`      | `DSM-00105`                                                     |
+| `DSM-00137` | Form UX Conventions: Change-Aware Save, Submit-Time Validation, Result Toasts            | `Story` | `P1 (High)`     | `DONE`      | `DSM-00105`, `DSM-00108`                                        |
+| `DSM-00138` | Unsaved-Changes Navigation Guard for Create/Update Forms                                 | `Story` | `P2 (Medium)`   | `DONE`      | `DSM-00137`                                                     |
+| `DSM-00139` | Interactive System Telemetry Workbench and Historical Performance Analytics (Epic)       | `Epic`  | `P1 (High)`     | `BACKLOG`   | `DSM-00232`–`DSM-00238`                                         |
+| `DSM-00140` | Server Maintenance Operations, Automated Restart Scheduler, and Join Locks (Epic)        | `Epic`  | `P1 (High)`     | `BACKLOG`   | `DSM-00239`–`DSM-00246`                                         |
+| `DSM-00141` | Tactical GIS Interactive World Map and Real-Time Entity Tracking (Epic)                  | `Epic`  | `P2 (Medium)`   | `BACKLOG`   | `DSM-00247`–`DSM-00255`                                         |
+| `DSM-00142` | Central Economy Spatial Loot Distribution and Zone Heatmap (Epic)                        | `Epic`  | `P2 (Medium)`   | `BACKLOG`   | `DSM-00256`–`DSM-00261`                                         |
+| `DSM-00143` | Multi-Channel Discord Webhooks and Event Dispatcher (Epic)                               | `Epic`  | `P1 (High)`     | `BACKLOG`   | `DSM-00262`–`DSM-00270`                                         |
+| `DSM-00144` | Cross-Platform Appliance Packaging, Daemon Services (WinSW/systemd), CLI (Epic)          | `Epic`  | `P0 (Critical)` | `BACKLOG`   | `DSM-00271`–`DSM-00276`                                         |
+| `DSM-00145` | Staged Blue-Green In-App Self-Updater with Heartbeat Reconnection Protocol (Epic)        | `Epic`  | `P1 (High)`     | `BACKLOG`   | `DSM-00277`–`DSM-00284`                                         |
+| `DSM-00146` | Automated DayZ Server Clean Installation Wizard & Path Scaffolding (Epic)                | `Epic`  | `P1 (High)`     | `BACKLOG`   | `DSM-00285`–`DSM-00287`                                         |
+| `DSM-00147` | Host Port Allocation, Socket Availability Probe, and NAT Reachability Checker (Epic)     | `Epic`  | `P2 (Medium)`   | `BACKLOG`   | `DSM-00288`–`DSM-00290`                                         |
+| `DSM-00148` | Bidirectional Discord Bot with Role-Guarded Slash Command Execution (Epic)               | `Epic`  | `P2 (Medium)`   | `BACKLOG`   | `DSM-00291`–`DSM-00297`                                         |
+| `DSM-00149` | Scheduled RCON In-Game Chat Broadcast and Periodic Message Announcer (Epic)              | `Epic`  | `P2 (Medium)`   | `BACKLOG`   | `DSM-00298`–`DSM-00300`                                         |
+| `DSM-00150` | Tebex / Custom Storefront Integration and Automated VIP Priority Queue Billing (Epic)    | `Epic`  | `P2 (Medium)`   | `BACKLOG`   | `DSM-00301`–`DSM-00306`                                         |
+| `DSM-00152` | AI-Powered Crash Diagnostics, Error Forensics, and Natural Language Economy (Epic)       | `Epic`  | `P2 (Medium)`   | `BACKLOG`   | `DSM-00311`–`DSM-00315`                                         |
+| `DSM-00159` | SteamCMD Dependency Health: Auto-Detect, Guided Install, and Graceful Degradation (Epic) | `Epic`  | `P1 (High)`     | `BACKLOG`   | `DSM-00340`–`DSM-00347`                                         |
+| `DSM-00160` | ProcessManager Platform Adapter (Windows Process Tree / Linux Process Groups)            | `Story` | `P1 (High)`     | `DONE`      | `DSM-00104`                                                     |
+| `DSM-00161` | BattlEye RCON packet codec and login handshake                                           | `Story` | `P1 (High)`     | `DONE`      | `DSM-00104`                                                     |
+| `DSM-00162` | Server Lifecycle State Machine, Start, and Force-Stop                                    | `Story` | `P1 (High)`     | `DONE`      | `DSM-00124`, `DSM-00125`, `DSM-00160`                           |
+| `DSM-00163` | Gracefully stop a running server via RCON #shutdown                                      | `Story` | `P1 (High)`     | `DONE`      | `DSM-00162`, `DSM-00165`                                        |
+| `DSM-00164` | Show live server status in the shell                                                     | `Story` | `P1 (High)`     | `DONE`      | `DSM-00162`, `DSM-00173`                                        |
+| `DSM-00165` | Send an RCON command and receive its full response                                       | `Story` | `P1 (High)`     | `DONE`      | `DSM-00161`                                                     |
+| `DSM-00166` | Keep an RCON session alive and disconnect cleanly                                        | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00161`                                                     |
+| `DSM-00167` | Delay a graceful stop with an in-game warning and cancellation                           | `Story` | `P1 (High)`     | `DONE`      | `DSM-00163`                                                     |
+| `DSM-00168` | Restart a server (graceful stop, then start)                                             | `Story` | `P1 (High)`     | `DONE`      | `DSM-00167`                                                     |
+| `DSM-00169` | Start the active server from the UI                                                      | `Story` | `P1 (High)`     | `DONE`      | `DSM-00164`                                                     |
+| `DSM-00170` | Force-stop the active server with a warning confirmation                                 | `Story` | `P1 (High)`     | `DONE`      | `DSM-00164`                                                     |
+| `DSM-00171` | Gracefully stop the active server with a delay choice                                    | `Story` | `P1 (High)`     | `DONE`      | `DSM-00164`, `DSM-00167`                                        |
+| `DSM-00172` | Restart the active server from the UI                                                    | `Story` | `P1 (High)`     | `DONE`      | `DSM-00171`, `DSM-00168`                                        |
+| `DSM-00173` | Shared web SSE subscription that updates the query cache                                 | `Task`  | `P1 (High)`     | `DONE`      | `None`                                                          |
+| `DSM-00174` | Replay missed SSE events after reconnect (Last-Event-ID)                                 | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00173`                                                     |
+| `DSM-00175` | Move the Steam auth challenge onto the shared SSE subscription                           | `Task`  | `P3 (Low)`      | `DONE`      | `DSM-00173`                                                     |
+| `DSM-00176` | Spike: process and host resource sampling on Windows and Linux                           | `Spike` | `P1 (High)`     | `BACKLOG`   | `None`                                                          |
+| `DSM-00177` | Sample the DayZ server process's CPU and memory                                          | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00176`, `DSM-00162`                                        |
+| `DSM-00178` | Sample host CPU, memory and disk headroom                                                | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00177`                                                     |
+| `DSM-00179` | Push telemetry samples over SSE at a selectable interval                                 | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00177`                                                     |
+| `DSM-00180` | Add telemetry rollup table (migration)                                                   | `Task`  | `P2 (Medium)`   | `BACKLOG`   | `None`                                                          |
+| `DSM-00181` | Persist per-minute telemetry rollups and query them by range                             | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00177`, `DSM-00180`                                        |
+| `DSM-00182` | Sample process disk I/O, network traffic and handle count                                | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00177`                                                     |
+| `DSM-00183` | Telemetry update-interval selector in the console header                                 | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00179`, `DSM-00173`                                        |
+| `DSM-00184` | Dashboard hero with server identity, connection info and uptime                          | `Story` | `P0 (Critical)` | `TODO`      | `None`                                                          |
+| `DSM-00185` | Dashboard CPU and memory KPI cards                                                       | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00184`, `DSM-00178`, `DSM-00179`                           |
+| `DSM-00186` | Dashboard player count KPI card                                                          | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00184`, `DSM-00190`                                        |
+| `DSM-00187` | Dashboard quick lifecycle actions                                                        | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00184`, `DSM-00169`, `DSM-00171`, `DSM-00172`, `DSM-00170` |
+| `DSM-00188` | Dashboard recent alerts and running tasks panel                                          | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00184`, `DSM-00334`                                        |
+| `DSM-00189` | Steam A2S_INFO query client                                                              | `Story` | `P2 (Medium)`   | `BACKLOG`   | `None`                                                          |
+| `DSM-00190` | Expose live query info for a running server                                              | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00189`, `DSM-00162`                                        |
+| `DSM-00191` | Mark a server running only once it answers A2S                                           | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00189`, `DSM-00162`                                        |
+| `DSM-00192` | A2S_PLAYER and A2S_RULES queries                                                         | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00189`                                                     |
+| `DSM-00193` | Detect a frozen server and raise an alert                                                | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00189`, `DSM-00166`                                        |
+| `DSM-00194` | List connected players via RCON                                                          | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00165`                                                     |
+| `DSM-00195` | Players page: read-only table of connected players                                       | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00194`                                                     |
+| `DSM-00196` | Broadcast a global in-game message                                                       | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00165`, `DSM-00195`                                        |
+| `DSM-00197` | Kick a player with a reason                                                              | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00195`                                                     |
+| `DSM-00198` | Ban a player with duration and reason                                                    | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00195`                                                     |
+| `DSM-00199` | List and lift bans                                                                       | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00198`                                                     |
+| `DSM-00200` | Send a direct message to one player                                                      | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00195`                                                     |
+| `DSM-00201` | Spike: resolve Steam64 and DayZ IDs for connected players                                | `Spike` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00194`                                                     |
+| `DSM-00202` | Show Steam64 and Steam persona / avatar for players                                      | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00201`                                                     |
+| `DSM-00203` | Show player country from IP                                                              | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00195`                                                     |
+| `DSM-00204` | Manage the server whitelist                                                              | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00123`                                                     |
+| `DSM-00205` | Manage the priority queue list                                                           | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00123`                                                     |
+| `DSM-00206` | Stream the active RPT log over SSE                                                       | `Story` | `P1 (High)`     | `DONE`      | `DSM-00162`                                                     |
+| `DSM-00207` | LogViewer component in @aegis/ui                                                         | `Task`  | `P1 (High)`     | `DONE`      | `None`                                                          |
+| `DSM-00208` | Live RPT viewer at /logs/rpt                                                             | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00206`, `DSM-00173`, `DSM-00207`                           |
+| `DSM-00209` | Follow the RPT log to the new file after a restart                                       | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00206`                                                     |
+| `DSM-00210` | Filter log lines by severity and text                                                    | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00208`                                                     |
+| `DSM-00211` | Download the full current log file                                                       | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00206`                                                     |
+| `DSM-00212` | Live ADM log view at /logs/adm                                                           | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00208`                                                     |
+| `DSM-00213` | Live script log view at /logs/script                                                     | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00208`                                                     |
+| `DSM-00214` | Create an on-demand backup of server persistence                                         | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00162`                                                     |
+| `DSM-00215` | Backups page: list backups and create one                                                | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00214`                                                     |
+| `DSM-00216` | Download a backup archive                                                                | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00215`                                                     |
+| `DSM-00217` | Delete a backup with confirmation                                                        | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00215`                                                     |
+| `DSM-00218` | Choose backup scope: profiles, configs or full install                                   | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00215`                                                     |
+| `DSM-00219` | Restore a persistence backup                                                             | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00215`                                                     |
+| `DSM-00220` | Keep only the last N backups per server                                                  | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00217`                                                     |
+| `DSM-00221` | Wipe server persistence with keyword confirmation                                        | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00214`                                                     |
+| `DSM-00222` | Spike: parse and edit a large types.xml in a Web Worker without losing formatting        | `Spike` | `P1 (High)`     | `BACKLOG`   | `None`                                                          |
+| `DSM-00223` | View types.xml in a read-only editor                                                     | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00123`, `DSM-00136`                                        |
+| `DSM-00224` | Edit and save types.xml in the raw editor                                                | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00223`                                                     |
+| `DSM-00225` | Virtualised rows for the Table component                                                 | `Task`  | `P1 (High)`     | `BACKLOG`   | `None`                                                          |
+| `DSM-00226` | Browse types.xml as a virtualised table                                                  | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00222`, `DSM-00223`, `DSM-00225`                           |
+| `DSM-00227` | Filter types by name, category, usage and tier                                           | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00226`                                                     |
+| `DSM-00228` | Edit one type's values from the table                                                    | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00226`, `DSM-00224`                                        |
+| `DSM-00229` | Batch-edit nominal, min and lifetime for selected types                                  | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00228`                                                     |
+| `DSM-00230` | Validate types.xml values and references                                                 | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00224`                                                     |
+| `DSM-00231` | View and edit cfgspawnabletypes.xml in the raw editor                                    | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00224`                                                     |
+| `DSM-00232` | TimeSeriesChart component in @aegis/ui                                                   | `Task`  | `P1 (High)`     | `BACKLOG`   | `None`                                                          |
+| `DSM-00233` | Live CPU and memory charts at /system                                                    | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00178`, `DSM-00179`, `DSM-00173`, `DSM-00232`              |
+| `DSM-00234` | Historical time-range selector (15m, 1h, 6h, 24h)                                        | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00233`, `DSM-00181`                                        |
+| `DSM-00235` | Disk I/O and network charts                                                              | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00233`, `DSM-00182`                                        |
+| `DSM-00236` | Per-core host CPU chart                                                                  | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00233`                                                     |
+| `DSM-00237` | Server process tree inspector                                                            | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00233`                                                     |
+| `DSM-00238` | Memory-growth warning for the server process                                             | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00234`                                                     |
+| `DSM-00239` | Add restart schedule table (migration)                                                   | `Task`  | `P1 (High)`     | `BACKLOG`   | `None`                                                          |
+| `DSM-00240` | Create daily restart times and see the next run                                          | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00239`                                                     |
+| `DSM-00241` | Run scheduled restarts                                                                   | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00240`, `DSM-00168`                                        |
+| `DSM-00242` | Countdown warnings before scheduled restarts                                             | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00241`, `DSM-00165`                                        |
+| `DSM-00243` | Edit, disable and delete restart schedules                                               | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00240`                                                     |
+| `DSM-00244` | Back up persistence before each scheduled restart                                        | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00241`, `DSM-00214`                                        |
+| `DSM-00245` | Lock the server to new joins during maintenance                                          | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00165`                                                     |
+| `DSM-00246` | Emergency kill that preserves diagnostics                                                | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00170`                                                     |
+| `DSM-00247` | Spike: map tile source and licensing                                                     | `Spike` | `P2 (Medium)`   | `BACKLOG`   | `None`                                                          |
+| `DSM-00248` | MapCanvas component with DayZ coordinate system                                          | `Task`  | `P2 (Medium)`   | `BACKLOG`   | `DSM-00247`                                                     |
+| `DSM-00249` | Show the Chernarus map at /world/map                                                     | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00247`, `DSM-00248`                                        |
+| `DSM-00250` | Cursor coordinate readout and click-to-copy                                              | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00249`                                                     |
+| `DSM-00251` | Switch between Livonia, Sakhal and Namalsk                                               | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00249`                                                     |
+| `DSM-00252` | Toggle topographic and satellite layers                                                  | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00249`                                                     |
+| `DSM-00253` | Measure distance on the map                                                              | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00249`                                                     |
+| `DSM-00254` | Spike: source of player positions without mods                                           | `Spike` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00212`                                                     |
+| `DSM-00255` | Plot last known player positions on the map                                              | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00249`, `DSM-00254`, `DSM-00212`                           |
+| `DSM-00256` | Spike: derive loot spawn points from mission files                                       | `Spike` | `P3 (Low)`      | `BACKLOG`   | `DSM-00249`                                                     |
+| `DSM-00257` | Loot spawn-point density heatmap overlay                                                 | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00256`, `DSM-00249`                                        |
+| `DSM-00258` | Filter the loot heatmap by category                                                      | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00257`                                                     |
+| `DSM-00259` | Show spawn clusters for one item classname                                               | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00257`                                                     |
+| `DSM-00260` | Overlay economy tier zones                                                               | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00256`, `DSM-00249`                                        |
+| `DSM-00261` | Per-tier loot summary panel                                                              | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00260`                                                     |
+| `DSM-00262` | Store Discord webhook settings with encrypted URLs (migration)                           | `Task`  | `P1 (High)`     | `BACKLOG`   | `None`                                                          |
+| `DSM-00263` | Configure the staff webhook and send a test message                                      | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00262`                                                     |
+| `DSM-00264` | Post server crash alerts to the staff webhook                                            | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00263`, `DSM-00162`                                        |
+| `DSM-00265` | Post server online / offline to a community webhook                                      | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00263`                                                     |
+| `DSM-00266` | Choose which events each webhook receives                                                | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00265`, `DSM-00264`                                        |
+| `DSM-00267` | Retry and rate-limit outbound webhook posts                                              | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00263`                                                     |
+| `DSM-00268` | Post scheduled restart warnings to the community webhook                                 | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00265`, `DSM-00242`                                        |
+| `DSM-00269` | Post backup results to the staff webhook                                                 | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00263`, `DSM-00214`                                        |
+| `DSM-00270` | Post kick and ban events to the staff webhook                                            | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00263`, `DSM-00197`, `DSM-00198`                           |
+| `DSM-00271` | Build a self-contained Windows appliance                                                 | `Story` | `P0 (Critical)` | `BACKLOG`   | `None`                                                          |
+| `DSM-00272` | Build a self-contained Linux appliance                                                   | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00271`                                                     |
+| `DSM-00273` | Install and remove DSM as a Windows service                                              | `Story` | `P0 (Critical)` | `BACKLOG`   | `DSM-00271`                                                     |
+| `DSM-00274` | Install and remove DSM as a systemd service                                              | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00272`                                                     |
+| `DSM-00275` | Reset an operator password from the CLI                                                  | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00271`                                                     |
+| `DSM-00276` | Publish signed appliance archives to GitHub Releases                                     | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00271`, `DSM-00272`                                        |
+| `DSM-00277` | Show whether a newer release is available                                                | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00276`                                                     |
+| `DSM-00278` | Download and checksum-verify an update bundle                                            | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00277`                                                     |
+| `DSM-00279` | Verify the update bundle's signature                                                     | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00278`                                                     |
+| `DSM-00280` | Back up the SQLite database before applying an update                                    | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00278`                                                     |
+| `DSM-00281` | Apply an update through a detached swap while game servers keep running                  | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00279`, `DSM-00280`, `DSM-00273`                           |
+| `DSM-00282` | BlockingOverlay component in @aegis/ui                                                   | `Task`  | `P1 (High)`     | `BACKLOG`   | `None`                                                          |
+| `DSM-00283` | Update-in-progress overlay that reconnects when DSM is back                              | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00281`, `DSM-00282`                                        |
+| `DSM-00284` | Roll back when the updated DSM fails its health check                                    | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00281`                                                     |
+| `DSM-00285` | Install DayZ server files via SteamCMD into an empty directory                           | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00334`, `DSM-00345`                                        |
+| `DSM-00286` | Generate baseline serverDZ.cfg and BattlEye config for a fresh install                   | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00285`                                                     |
+| `DSM-00287` | Create a server from a fresh install in the Create Server dialog                         | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00286`                                                     |
+| `DSM-00288` | Refuse overlapping ports between registered servers                                      | `Story` | `P2 (Medium)`   | `DONE`      | `None`                                                          |
+| `DSM-00289` | Check ports are free on the host before start                                            | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00162`                                                     |
+| `DSM-00290` | Spike: public reachability check for server ports                                        | `Spike` | `P3 (Low)`      | `BACKLOG`   | `None`                                                          |
+| `DSM-00291` | Connect a Discord bot and show its connection status                                     | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00262`                                                     |
+| `DSM-00292` | /status slash command                                                                    | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00291`                                                     |
+| `DSM-00293` | Restrict bot commands to mapped Discord roles                                            | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00291`                                                     |
+| `DSM-00294` | /restart slash command                                                                   | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00293`, `DSM-00168`                                        |
+| `DSM-00295` | /players slash command                                                                   | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00293`, `DSM-00194`                                        |
+| `DSM-00296` | /say slash command                                                                       | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00293`, `DSM-00165`                                        |
+| `DSM-00297` | /kick and /ban slash commands                                                            | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00293`, `DSM-00197`, `DSM-00198`                           |
+| `DSM-00298` | Store announcement messages (migration)                                                  | `Task`  | `P2 (Medium)`   | `BACKLOG`   | `None`                                                          |
+| `DSM-00299` | Manage rotating announcement messages                                                    | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00298`                                                     |
+| `DSM-00300` | Broadcast announcements in rotation while the server runs                                | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00299`, `DSM-00165`                                        |
+| `DSM-00301` | Spike: Tebex webhook model and exposure of a public endpoint                             | `Spike` | `P2 (Medium)`   | `BACKLOG`   | `None`                                                          |
+| `DSM-00302` | Grant priority queue from a verified Tebex purchase                                      | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00301`, `DSM-00205`                                        |
+| `DSM-00303` | Revoke priority queue when a Tebex subscription ends                                     | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00302`                                                     |
+| `DSM-00304` | Grant whitelist from a Tebex purchase                                                    | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00302`, `DSM-00204`                                        |
+| `DSM-00305` | Purchase grant / revoke audit log                                                        | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00302`                                                     |
+| `DSM-00306` | Generic signed payment webhook                                                           | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00302`                                                     |
+| `DSM-00311` | Configure a BYOK AI provider and test the connection                                     | `Story` | `P2 (Medium)`   | `BACKLOG`   | `None`                                                          |
+| `DSM-00312` | Explain an RPT crash with the likely faulting mod                                        | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00311`, `DSM-00206`                                        |
+| `DSM-00313` | Support additional AI providers including local Ollama                                   | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00311`                                                     |
+| `DSM-00314` | Natural-language economy tuning as a reviewable types.xml diff                           | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00311`, `DSM-00228`                                        |
+| `DSM-00315` | Ask natural-language questions about ADM combat logs                                     | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00311`, `DSM-00212`                                        |
+| `DSM-00322` | Move shell, navigation and breadcrumb strings into the en-US dictionary                  | `Task`  | `P2 (Medium)`   | `DONE`      | `None`                                                          |
+| `DSM-00323` | Ukrainian translation for shell, navigation and common actions                           | `Story` | `P2 (Medium)`   | `DONE`      | `DSM-00322`                                                     |
+| `DSM-00324` | Persist the operator's interface language                                                | `Task`  | `P2 (Medium)`   | `DONE`      | `None`                                                          |
+| `DSM-00325` | Choose interface language in Personal Settings                                           | `Story` | `P2 (Medium)`   | `DONE`      | `DSM-00323`, `DSM-00324`                                        |
+| `DSM-00326` | Move form labels and feedback messages into the dictionary                               | `Task`  | `P3 (Low)`      | `DONE`      | `DSM-00322`                                                     |
+| `DSM-00327` | Polish, German, Italian and French translations                                          | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00325`, `DSM-00326`                                        |
+| `DSM-00328` | List host directories for the picker (admin only)                                        | `Story` | `P2 (Medium)`   | `BACKLOG`   | `None`                                                          |
+| `DSM-00329` | BrowseInput component in @aegis/ui                                                       | `Task`  | `P2 (Medium)`   | `CANCELLED` | `None`                                                          |
+| `DSM-00330` | DirectoryList component in @aegis/ui                                                     | `Task`  | `P2 (Medium)`   | `BACKLOG`   | `None`                                                          |
+| `DSM-00331` | Host directory picker dialog                                                             | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00328`, `DSM-00330`                                        |
+| `DSM-00332` | Browse for Steam settings paths                                                          | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00331`                                                     |
+| `DSM-00333` | Browse for server settings paths                                                         | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00331`                                                     |
+| `DSM-00334` | Background task registry with progress events                                            | `Story` | `P1 (High)`     | `BACKLOG`   | `None`                                                          |
+| `DSM-00335` | Download one Workshop mod via SteamCMD                                                   | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00334`, `DSM-00345`                                        |
+| `DSM-00336` | Show mod download progress in the mods list                                              | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00335`, `DSM-00173`                                        |
+| `DSM-00337` | Copy a mod's .bikey into the server keys folder on enable                                | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00119`                                                     |
+| `DSM-00338` | Remove a mod's key when it is disabled or removed                                        | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00337`                                                     |
+| `DSM-00339` | Running-tasks indicator in the header                                                    | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00334`, `DSM-00173`                                        |
+| `DSM-00340` | Allow the SteamCMD path to be 'not configured'                                           | `Task`  | `P1 (High)`     | `DONE`      | `None`                                                          |
+| `DSM-00341` | Show 'Not configured' and live path status in Steam settings                             | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00340`                                                     |
+| `DSM-00342` | Auto-detect SteamCMD installations                                                       | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00340`                                                     |
+| `DSM-00343` | Install SteamCMD for me                                                                  | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00340`                                                     |
+| `DSM-00344` | Check SteamCMD at startup and expose dependency health                                   | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00340`                                                     |
+| `DSM-00345` | Preflight SteamCMD check before every SteamCMD operation                                 | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00340`                                                     |
+| `DSM-00346` | Disable SteamCMD features with an explanation                                            | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00344`                                                     |
+| `DSM-00347` | Startup health notification and dashboard banner                                         | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00344`, `DSM-00184`                                        |
+| `DSM-00348` | Keep access tokens out of SSE URLs and request logs                                      | `Story` | `P1 (High)`     | `DONE`      | `DSM-00173`                                                     |
+| `DSM-00349` | Confirmation dialogs open with focus on Cancel, not the close button                     | `Bug`   | `P2 (Medium)`   | `DONE`      | `DSM-00105`                                                     |
+| `DSM-00350` | Show how a stopped server last ended on the Maintenance page                             | `Story` | `P3 (Low)`      | `DONE`      | `DSM-00164`                                                     |
+| `DSM-00351` | Import the shared Vitest config with a file extension                                    | `Task`  | `P3 (Low)`      | `DONE`      | `None`                                                          |
+| `DSM-00352` | Keep a stopping server stopping when it is re-adopted after a DSM restart                | `Bug`   | `P3 (Low)`      | `BACKLOG`   | `DSM-00168`                                                     |
+| `DSM-00353` | FileUploader UI Kit Component with Drop Zone and Drag-and-Drop                           | `Story` | `P1 (High)`     | `DONE`      | `DSM-00105`                                                     |
+| `DSM-00354` | Mod Preset Contracts, Batched Hydration, and Atomic Server Import API                    | `Story` | `P1 (High)`     | `DONE`      | `DSM-00119`                                                     |
+| `DSM-00355` | Import Mods Modal with Dual-Input, Strategy Selector, and Diff Preview                   | `Story` | `P1 (High)`     | `DONE`      | `DSM-00353`, `DSM-00354`                                        |
+| `DSM-00356` | Export Mod Preset Action in Mods Management Console                                      | `Story` | `P2 (Medium)`   | `DONE`      | `DSM-00354`                                                     |
+| `DSM-00357` | Measure `.ts` Files in Web App Coverage (not a defect)                                   | `Task`  | `P1 (High)`     | `DONE`      | `None`                                                          |
+| `DSM-00358` | Show the Steam Guard code request on every page                                          | `Story` | `P1 (High)`     | `DONE`      | `DSM-00348`                                                     |
 
 ---
 
@@ -1449,7 +1449,7 @@
 
 - **Priority**: `P3 (Low)`
 - **Type**: `Task`
-- **Status**: `BACKLOG`
+- **Status**: `DONE`
 - **Parent**: `DSM-00115`
 - **Depends On**: `DSM-00173`
 - **High-Level Requirements**:
@@ -1929,7 +1929,7 @@
 
 - **Priority**: `P1 (High)`
 - **Type**: `Task`
-- **Status**: `IN_PROGRESS`
+- **Status**: `DONE`
 - **Parent**: `DSM-00117`
 - **Depends On**: `None`
 - **High-Level Requirements**:
@@ -3144,7 +3144,7 @@
 
 - **Priority**: `P2 (Medium)`
 - **Type**: `Story`
-- **Status**: `BACKLOG`
+- **Status**: `DONE`
 - **Parent**: `DSM-00147`
 - **Depends On**: `None`
 - **High-Level Requirements**:
@@ -3152,6 +3152,7 @@
 - **Scope Boundaries**:
   - **Included**: Validation, field errors, tests.
   - **Excluded / Deferred**: Host-level checks (`DSM-00289`).
+- **Implementation Notes**: `server-port-rules.ts` refuses a port used by any other registered server, whatever its IP, which is stricter than the requirement.
 
 ---
 
@@ -3504,7 +3505,7 @@
 
 - **Priority**: `P2 (Medium)`
 - **Type**: `Task`
-- **Status**: `BACKLOG`
+- **Status**: `DONE`
 - **Parent**: `DSM-00111`
 - **Depends On**: `None`
 - **High-Level Requirements**:
@@ -3519,7 +3520,7 @@
 
 - **Priority**: `P2 (Medium)`
 - **Type**: `Story`
-- **Status**: `BACKLOG`
+- **Status**: `DONE`
 - **Parent**: `DSM-00111`
 - **Depends On**: `DSM-00322`
 - **High-Level Requirements**:
@@ -3534,7 +3535,7 @@
 
 - **Priority**: `P2 (Medium)`
 - **Type**: `Task`
-- **Status**: `BACKLOG`
+- **Status**: `DONE`
 - **Parent**: `DSM-00111`
 - **Depends On**: `None`
 - **High-Level Requirements**:
@@ -3549,7 +3550,7 @@
 
 - **Priority**: `P2 (Medium)`
 - **Type**: `Story`
-- **Status**: `BACKLOG`
+- **Status**: `DONE`
 - **Parent**: `DSM-00111`
 - **Depends On**: `DSM-00323`, `DSM-00324`
 - **High-Level Requirements**:
@@ -3565,7 +3566,7 @@
 
 - **Priority**: `P3 (Low)`
 - **Type**: `Task`
-- **Status**: `BACKLOG`
+- **Status**: `DONE`
 - **Parent**: `DSM-00111`
 - **Depends On**: `DSM-00322`
 - **High-Level Requirements**:
@@ -3776,7 +3777,7 @@
 
 - **Priority**: `P1 (High)`
 - **Type**: `Task`
-- **Status**: `BACKLOG`
+- **Status**: `DONE`
 - **Parent**: `DSM-00159`
 - **Depends On**: `None`
 - **High-Level Requirements**:
@@ -3912,7 +3913,7 @@
 
 - **Priority**: `P2 (Medium)`
 - **Type**: `Bug`
-- **Status**: `BACKLOG`
+- **Status**: `DONE`
 - **Depends On**: `DSM-00105`
 - **High-Level Requirements**:
   `Confirmation` (and `KeywordConfirmation`) mark the Cancel button `autoFocus`, but the dialog calls `showModal()` in an effect after React has applied `autoFocus`, and the browser's dialog focusing steps then move focus to the first focusable element: the **Close (X)** button. Every confirmation in the app therefore opens with focus on X instead of the safe Cancel action. Not dangerous (never the destructive button), but not the intended default, and keyboard users need an extra Tab to reach Cancel.
@@ -4049,7 +4050,7 @@
 
 - **Priority**: `P1 (High)`
 - **Type**: `Story`
-- **Status**: `IN_PROGRESS`
+- **Status**: `DONE`
 - **Depends On**: `DSM-00348`
 - **High-Level Requirements**:
   A Steam Guard code request was visible only on the Steam settings page (`TD-WEB-019`). The signed-in shell now listens once on the shared realtime stream and shows a persistent, non-dismissable banner under the header that opens the existing code dialog from any page. The Steam page still opens the dialog by itself.
