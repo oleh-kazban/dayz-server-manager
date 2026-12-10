@@ -25,6 +25,10 @@ function createFakeChild(): FakeChild {
 
 const mockSpawn = vi.fn();
 
+// Windows starts SteamCMD in a console; the same fake process stands in for it.
+vi.mock('./steamcmd-console', async () => ({
+  spawnInConsole: (await import('node:child_process')).spawn,
+}));
 vi.mock('node:child_process', async importOriginal => {
   const actual = await importOriginal<typeof import('node:child_process')>();
   return {
@@ -418,7 +422,7 @@ describe('runSteamCmdSignIn (apps/server/src/services/steam/steamcmd-signin)', (
 
     it('reports a mobile confirmation challenge as MOBILE_PUSH', () => {
       start();
-      out('Waiting for confirmation in your Steam Mobile App...');
+      out('Please confirm the login in the Steam Mobile app on your phone.');
       expect(onChallenge).toHaveBeenCalledWith('MOBILE_PUSH');
     });
   });

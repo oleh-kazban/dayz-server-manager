@@ -45,6 +45,10 @@ const spawned = async () => {
   expect(mockSpawn).toHaveBeenCalled();
 };
 
+// Windows starts SteamCMD in a console; the same fake process stands in for it.
+vi.mock('./steamcmd-console', async () => ({
+  spawnInConsole: (await import('node:child_process')).spawn,
+}));
 vi.mock('node:child_process', async importOriginal => {
   const actual = await importOriginal<typeof import('node:child_process')>();
   return {
@@ -338,7 +342,7 @@ describe('SteamRunnerService (apps/server/src/services/steam)', () => {
 
       mockProc.stdout.emit(
         'data',
-        Buffer.from('Waiting for confirmation in your Steam Mobile App...'),
+        Buffer.from('Please confirm the login in the Steam Mobile app on your phone.'),
       );
 
       expect(statusChangeSpy).toHaveBeenCalledWith('CHALLENGE_REQUIRED');
