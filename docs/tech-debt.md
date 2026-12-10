@@ -6,7 +6,7 @@
 | **Verified** | Findings were checked against commit `cc0b1dd` unless an entry says otherwise                               |
 | **Audience** | Maintainers and AI agents                                                                                   |
 
-Each finding has evidence, an impact and the smallest correction. Findings are collected first and fixed one by one afterwards, in the order the product owner picks. An entry marked **Decision** needs a product or architecture decision before work starts. Findings closed without a change are also listed in [closed as-is](closed-as-is.md) for a later review.
+Each finding has evidence, an impact and the smallest correction. Findings are collected first and fixed one by one afterwards, in the order the product owner picks. An entry marked **Decision** needs a product or architecture decision before work starts.
 
 | Priority     | Meaning                                                             |
 | :----------- | :------------------------------------------------------------------ |
@@ -891,12 +891,11 @@ The audit read the daemon's source (36 files, about 10,300 lines), ran its tests
 - **Decision:** not checked is `null`; it covers an invalid binary, a refused probe and a process that never started.
 - **Resolved.** `connectionSuccess` is `boolean | null` (`z.boolean().nullable()`). The runner sets it to `true` or `false` only after the probe process resolves and leaves `null` otherwise; `success` stays `false`. The modal shows `null` as a neutral "Not checked" card. A process that ran and failed, timed out or was killed still gives `false`. `steam-settings.service` treats `null` as not connected.
 
-#### TD-SRV-023 · Sign-in with phone approval fails after 30 s (resolved) · Medium
+#### TD-SRV-023 · Sign-in with phone approval showed no dialog and failed after 30 s (resolved) · Medium
 
-- **Code:** `apps/server/src/services/steam/steamcmd-signin.ts` stopped SteamCMD after 30 s. An account with the Steam mobile authenticator waits for an approval on the phone, so a slower approval failed the sign-in. `MOBILE_PUSH_REGEX` matches text that SteamCMD does not print.
-- **Evidence (2026-12-10, Windows, SteamCMD 1794537082, real account):** the real request text is not in the log file, and standard output delivers it only when SteamCMD exits. It cannot be detected while SteamCMD waits.
-- **Decision (product owner):** wait longer. No dialog is inferred from silence.
-- **Resolved.** The limit is 90 s. The unreachable `MOBILE_PUSH` code stays, see [closed as-is](closed-as-is.md).
+- **Code:** the driver read SteamCMD over a pipe. On Windows SteamCMD holds piped output back until it exits, so the request to approve the sign-in arrived too late. The driver also looked for text that SteamCMD does not print, and stopped SteamCMD after 30 s.
+- **Decision (product owner):** all three cases must work: no Steam Guard, an email code, and approval on the phone.
+- **Resolved.** On Windows the driver runs SteamCMD in a virtual console (`node-pty`), matches the real request text, and waits 90 s. Verified 2026-12-10 with a real account: the dialog appeared and the sign-in finished after approval on the phone.
 
 #### TD-SRV-024 · Secret removal from Steam failure reasons only matches the whole password (resolved) · Low
 

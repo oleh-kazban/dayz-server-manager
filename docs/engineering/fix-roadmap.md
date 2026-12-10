@@ -108,5 +108,3 @@ Nothing in this list is a package yet. Each item needs the product owner's choic
 | `TD-17`                               | The kit tests run in child processes                                | When the lint spec crash is gone, or the spec moves to its own project |
 | Operators page (from R7)              | Create, disable and delete admins, reset passwords, revoke sessions | A new backlog item, not written yet                                    |
 | Root password reset command (from R7) | A host command for a lost root password                             | Belongs to the appliance epic `DSM-00144`                              |
-
-Findings closed without a change, are listed in [closed as-is](../closed-as-is.md) for a later review.
