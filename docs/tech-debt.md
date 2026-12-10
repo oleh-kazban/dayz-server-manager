@@ -650,14 +650,15 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Decision:** no.
 - **Resolved (UI data display, part C).** The image URL is escaped, a base scrim always stays and `scrimClassName` adds a layer, the ref follows `as`, and the height comes from the `min-h-hero` token. `p-6 sm:p-7` stays (spacing scale).
 
-#### TD-UI-070 · `Loader` and the other spinners (partly resolved) · Medium
+#### TD-UI-070 · `Loader` and the other spinners (resolved) · Medium
 
 - **Verified:** with `prefers-reduced-motion: reduce` emulated, all three variants keep animating (`spin`, `loader-bounce`, `loader-pulse`). This extends TD-UI-034.
 - **Code:** the app draws a spinner in five ways. The kit `Loader` has one use (`ActiveSessionsCard`). `FaqModal` uses `Loader2` directly, `RootFallback` and `SteamDiagnosticsModal` draw a CSS ring by hand, and `Autosuggest` and `Button` use `Loader2` with their own sizes. Only the `spinner` variant is used; `dots` and `pulse` have no consumer.
 - **Code:** `customClassName` duplicates the container class prop (TD-UI-013). The color is fixed to the brand color with no way to inherit it. The animation delays, bounce heights and sizes are inline or hardcoded (TD-UI-018). The default label "Loading..." is fixed English. Every `Loader` is a `role="status"` live region (TD-UI-036).
 - **Recommendation:** one `Loader` (or one `Spinner` primitive) used by `Button`, `Autosuggest`, `FaqModal`, `RootFallback` and `SteamDiagnosticsModal`, with a `currentColor` option, tokens for sizes, and a reduced-motion behavior (slower spin, or a non-moving indicator).
 - **Decision (product owner):** keep the `dots` and `pulse` variants.
-- **Partly resolved (UI foundations, part C).** One `Loader` (`variant`, `size`, `label`, `decorative`, `className`) takes its color from `currentColor`. `Button`, `Autosuggest`, `FaqModal`, `RootFallback` and `SteamDiagnosticsModal` use it, and the label comes from the message provider. The reduced-motion behavior remains open (TD-UI-034).
+- **Partly resolved (UI foundations, part C).** One `Loader` (`variant`, `size`, `label`, `decorative`, `className`) takes its color from `currentColor`. `Button`, `Autosuggest`, `FaqModal`, `RootFallback` and `SteamDiagnosticsModal` use it, and the label comes from the message provider.
+- **Resolved.** The reduced-motion behavior came with TD-UI-034: the loader spin slows to a 1.5 s turn and the other animations stop.
 
 #### TD-UI-071 · `Pagination` (resolved) · Medium
 
@@ -668,11 +669,12 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Decision (product owner):** use `aria-disabled` while loading so keyboard focus stays on the button.
 - **Resolved (accessibility fixes in components in use).** The footer wraps, page buttons use `aria-disabled` while loading so focus stays, and a polite status announces the page. Strings as props remain (R13).
 
-#### TD-UI-072 · Kit strings are fixed English (partly resolved) · Medium
+#### TD-UI-072 · Kit strings are fixed English (resolved) · Medium
 
 - **Code:** the kit renders user-facing English text that a consumer cannot translate without a prop on every use: "Searching...", "Clear search", "A date is required.", "Cancel", "Confirm", "Dismiss notification", "Show more breadcrumbs", "Rows per page:", "Showing ... items", "Click to upload or drag and drop", "No records found", "No options found", "Loading...", "Jump to latest", the search panel labels in the code editor and more. The web app has its own i18n resources (`apps/web/src/core/i18n`), and the product owner wants locale support for `DatePicker` (TD-UI-032).
 - **Decision (product owner):** the web app will be translated into at least Ukrainian, Polish, German, Italian and French, besides English. The kit therefore needs a way to receive its strings (a provider with a message map and English defaults), and its components must not build sentences from fragments. Plural rules differ between these languages (Ukrainian and Polish have several plural forms), so counts such as "3 items selected" need plural-aware messages. Dates and numbers follow the same locale (TD-UI-032).
-- **Partly resolved (UI foundations, part C).** `UiMessagesProvider` and `useUiMessages` (`libs/ui/src/messages`) carry the message map with English defaults. Every kit `aria-label` literal and the loader, toast, notice, pagination, table, select, file uploader and notification menu strings come from it. Plural-aware messages, translations and the code editor phrases remain open.
+- **Partly resolved (UI foundations, part C).** `UiMessagesProvider` and `useUiMessages` (`libs/ui/src/messages`) carry the message map with English defaults. Every kit `aria-label` literal and the loader, toast, notice, pagination, table, select, file uploader and notification menu strings come from it.
+- **Resolved (translations, R13).** The web app passes translated kit messages to the provider (`apps/web/src/core/i18n/kit-messages.ts`), including plural-aware counts and the code editor phrases. Ukrainian ships. Polish, German, Italian and French are backlog item `DSM-00327`.
 
 #### TD-UI-073 · `ProgressBar` (resolved) · Low
 
@@ -680,7 +682,7 @@ The cross-cutting scan covered every component for deprecated React APIs, hardco
 - **Code:** `SteamGuardChallengeModal` renders a countdown bar with no `label` and no `aria-label`, so the `role="progressbar"` has no name. The component does not require one. The root class has three names, `className`, `containerClassName` and `customClassName` (TD-UI-013), and `...props` goes to the wrapper rather than to the progressbar element. The `11px` text, the 300 ms transition and the `h-1`, `h-2` and `h-3` heights are hardcoded (TD-UI-014, TD-UI-018).
 - **Recommendation:** make `label` or `aria-label` required in the type, give the track a visible edge token, and use named tokens for the sizes and the transition.
 - **Decision:** no.
-- **Resolved (UI data display, part C).** `label` or `aria-label` is required, props reach the progressbar element, and the Steam Guard countdown has a name. Reduced motion remains open (TD-UI-034).
+- **Resolved (UI data display, part C).** `label` or `aria-label` is required, props reach the progressbar element, and the Steam Guard countdown has a name. Reduced motion came with TD-UI-034.
 
 #### TD-UI-074 · `Skeleton` (resolved) · Low
 
