@@ -1065,6 +1065,11 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Decision:** fix on the server.
 - **Resolved (2026-12-09).** Cause (server side): `SteamRunnerService.abortChallenge` killed the process but never stored a status or sent `steam.auth.status`, so the stored status stayed `CHALLENGE_REQUIRED`, also after reload. `master` has the same code path. The expiry path already stored and sent `EXPIRED`. The abort now calls the sign-in's `onStatusChange('UNAUTHENTICATED')` (kept on the active challenge) and broadcasts `steam.auth.status`. The web already invalidates the settings query on every status event, so it needed no change.
 
+#### TD-WEB-021 · The Mods page scrolls sideways on phones and squeezes its search box (resolved) · Medium
+
+- **Verified (2026-12-10):** at 390 px the page was 718 px wide. The toggles in the table have a visually hidden input that is absolutely positioned, and the table's scroll region was not positioned, so the inputs escaped it. At 1024 and 768 px the mod search box was 55 and 43 px wide.
+- **Resolved.** The `Table` scroll region is `relative`, which covers every table. Below `xl` the Mods search box takes its own row. Checked in the browser at 1920, 1280, 1279, 1024, 768 and 390 px.
+
 ## 5. Libraries (`libs/*` except `ui`)
 
 The audit ran every library's tests with coverage, counted the usual smells, read the riskiest code (the process managers, the RCON packet decoder, the HTTP client) and fuzzed the `serverDZ.cfg` parser with 4,000 random inputs and seven adversarial ones.
