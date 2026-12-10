@@ -47,7 +47,7 @@ This roadmap puts every finding of the first audit pass into one ordered list of
 | R14 | Guardrails                                 | UI kit package 10, `TD-11`, `TD-UI-018` lint rule, the non-null rule                                            | S    | R13        | 5    | Done (#145)                                                  |
 | R15 | Small items                                | `TD-02` fonts, `TD-05` quote rotation, `TD-06` fixture name, `TD-15` toggle, `TD-WEB-016`, `TD-LIB-003` (later) | S    | any        | 5    | Done (#146)                                                  |
 
-Already done: `TD-04` (the README was rewritten), and `TD-UI-001` and `TD-UI-002` (closed).
+Already done: `TD-04` (the README was rewritten), and `TD-UI-001` and `TD-UI-002` (fixed).
 
 ### Why this order
 
@@ -73,7 +73,7 @@ Already done: `TD-04` (the README was rewritten), and `TD-UI-001` and `TD-UI-002
 - **R11 Web structure and notifications (done).** Part A: toasts for request results, the bell for background events with a stored history, and no error toast for a failure the form shows inline. Part B: the mods views (`ModsView`, `AddModModal`, `ImportModsModal`) split into data hooks, form hooks and parts, and the import dialog follows the inline-error rule. Part C: `SteamSettingsView` and `ServerSettingsView` split the same way, the session storage log text fixed, and the profile mutations documented.
 - **R12 Forms, data display, editor and log viewer (done, parts A to D).** Part A (basic controls): `PasswordInput` props, `Select` split and render props, redundant ARIA removed, `Toggle` colors. Part B (composite controls): `TagSelect`, `TagInput`, `Autosuggest`, `DatePicker` with locale, `FileUploader`. Part C (data display): `StatusTag`, `Tag`, `KpiCard`, `HeroBanner`, `ProgressBar`, `Skeleton`, `Card`, `Table` loading state and sort type, `Tabs`, `Breadcrumbs` in the header, column-move announcement. Part D (editor and logs): kit search panel, `CodeEditor` field props, `CodeDiffView` unified fallback and markers, `LogViewer` live region, height and severity. Requirements: [UI controls and data display](../product/ui-controls-and-data-display.md).
 - **R13 Translations (done).** Message provider and strings for the kit and the app, with plural-aware messages. English and Ukrainian; requirements in [translations](../product/translations.md). Polish, German, Italian and French follow later (`DSM-00327`).
-- **R14 Guardrails (done).** Lint rules and checks that stop the drift from coming back: arbitrary Tailwind values, `customClassName` and fixed kit `data-testid` fail `pnpm lint`; unit tests check `var(--name)` references, client routes against the server, and live event names against the contracts. Requirements in [guardrails](../product/guardrails.md). Type-aware linting stays off (`TD-16`, product owner decision).
+- **R14 Guardrails (done).** Lint rules and checks that stop the drift from coming back: arbitrary Tailwind values, `customClassName` and fixed kit `data-testid` fail `pnpm lint`; unit tests check `var(--name)` references, client routes against the server, and live event names against the contracts. Requirements in [guardrails](../product/guardrails.md). Type-aware rules run apart from `pnpm lint`, in `pnpm lint:types` (`TD-16`).
 - **R15 Small items (done).** Fonts bundled locally (`TD-02`), the 60-second quote rotation kept (`TD-05`), the fixture renamed (`TD-06`), the password toggle closed as already fixed (`TD-15`), and a schema mismatch shown as an unexpected response (`TD-WEB-016`). `TD-LIB-003` is deferred to the first feature that holds an RCON session open (player list, chat, kick).
 
 ## 5. Decisions needed before a wave starts
@@ -104,11 +104,7 @@ Nothing in this list is a package yet. Each item needs the product owner's choic
 
 | Item                                  | What                                                                | Next step                                                              |
 | :------------------------------------ | :------------------------------------------------------------------ | :--------------------------------------------------------------------- |
-| `TD-WEB-015`                          | The side menu shows server pages when no server is registered       | Done (disabled except Server settings)                                 |
-| `TD-SRV-015`                          | Steam settings start with guessed paths                             | Decision needed                                                        |
 | `TD-LIB-003`                          | The RCON client sends no acknowledgement and no keep-alive          | With the first feature that holds an RCON session open                 |
 | `TD-17`                               | The kit tests run in child processes                                | When the lint spec crash is gone, or the spec moves to its own project |
 | Operators page (from R7)              | Create, disable and delete admins, reset passwords, revoke sessions | A new backlog item, not written yet                                    |
 | Root password reset command (from R7) | A host command for a lost root password                             | Belongs to the appliance epic `DSM-00144`                              |
-
-`TD-UI-054`, `TD-UI-058` and `TD-SRV-018` stay as they are by product owner decision.
