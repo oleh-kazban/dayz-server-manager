@@ -88,12 +88,12 @@
 | `DSM-00183` | Telemetry update-interval selector in the console header                                 | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00179`, `DSM-00173`                                        |
 | `DSM-00184` | Dashboard hero with server identity, connection info and uptime                          | `Story` | `P0 (Critical)` | `DONE`      | `None`                                                          |
 | `DSM-00185` | Dashboard CPU and memory KPI cards                                                       | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00184`, `DSM-00178`, `DSM-00179`                           |
-| `DSM-00186` | Dashboard player count KPI card                                                          | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00184`, `DSM-00190`                                        |
+| `DSM-00186` | Dashboard player count KPI card                                                          | `Story` | `P1 (High)`     | `DONE`      | `DSM-00184`, `DSM-00190`                                        |
 | `DSM-00187` | Dashboard quick lifecycle actions                                                        | `Story` | `P1 (High)`     | `DONE`      | `DSM-00184`, `DSM-00169`, `DSM-00171`, `DSM-00172`, `DSM-00170` |
 | `DSM-00188` | Dashboard recent alerts and running tasks panel                                          | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00184`, `DSM-00334`                                        |
 | `DSM-00189` | Steam A2S_INFO query client                                                              | `Story` | `P2 (Medium)`   | `DONE`      | `None`                                                          |
 | `DSM-00190` | Expose live query info for a running server                                              | `Story` | `P2 (Medium)`   | `DONE`      | `DSM-00189`, `DSM-00162`                                        |
-| `DSM-00191` | Mark a server running only once it answers A2S                                           | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00189`, `DSM-00162`                                        |
+| `DSM-00191` | Mark a server running only once it answers A2S                                           | `Story` | `P2 (Medium)`   | `DONE`      | `DSM-00189`, `DSM-00162`                                        |
 | `DSM-00192` | A2S_PLAYER and A2S_RULES queries                                                         | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00189`                                                     |
 | `DSM-00193` | Detect a frozen server and raise an alert                                                | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00189`, `DSM-00166`                                        |
 | `DSM-00194` | List connected players via RCON                                                          | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00165`                                                     |
@@ -1615,7 +1615,7 @@
 
 - **Priority**: `P1 (High)`
 - **Type**: `Story`
-- **Status**: `BACKLOG`
+- **Status**: `DONE`
 - **Parent**: `DSM-00112`
 - **Depends On**: `DSM-00184`, `DSM-00190`
 - **High-Level Requirements**:
@@ -1623,6 +1623,7 @@
 - **Scope Boundaries**:
   - **Included**: KPI card, unavailable state, tests.
   - **Excluded / Deferred**: Server FPS (no data source).
+- **Implementation Notes**: The card sits under the header and polls the query endpoint every 5 seconds while the page is visible and the server is running. A stopped, failed or stopping server shows "Server is not running", a starting one "Server is starting", and an unanswered query shows its reason, without an error toast.
 
 ---
 
@@ -1693,14 +1694,15 @@
 
 - **Priority**: `P2 (Medium)`
 - **Type**: `Story`
-- **Status**: `BACKLOG`
+- **Status**: `DONE`
 - **Parent**: `DSM-00114`
 - **Depends On**: `DSM-00189`, `DSM-00162`
 - **High-Level Requirements**:
-  After start the server stays `starting` until its first A2S answer (instead of a fixed window) and becomes `failed` with a readiness-timeout exit reason if it never answers.
+  After start the server stays `starting` until its first A2S answer (instead of a fixed window), however long that takes. There is no readiness deadline and no readiness-timeout exit reason (decided 2026-12-12).
 - **Scope Boundaries**:
-  - **Included**: Readiness probe, backward-compatible exit-reason addition, tests.
+  - **Included**: Readiness probe, tests.
   - **Excluded / Deferred**: Freeze detection (`DSM-00193`).
+- **Implementation Notes**: Decided 2026-12-12: readiness is a signal, not a timer. The server stays `starting` until its first A2S answer (checked every 2 s, `DSM_SERVER_READY_POLL_MS`), however long that takes, so there is no readiness-timeout exit reason and the old fixed 60 s window and `DSM_SERVER_STARTUP_WINDOW_MS` are gone. An exit while starting is `start_failed`. A process still starting when Aegis restarts keeps waiting. A start that never answers (for example a wrong query port) stays `starting` until it is force-stopped.
 
 ---
 

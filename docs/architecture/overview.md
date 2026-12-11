@@ -125,6 +125,7 @@ Steam credentials and server RCON passwords are encrypted with AES-256-GCM befor
 `ServerLifecycleService` (`apps/server/src/services/server/server-lifecycle.service.ts`) owns the server state machine: `stopped`, `starting`, `running`, `stopping` and `failed`, with the last exit reason stored beside it (`start_failed`, `crashed`, `exited_while_offline`, `force_stopped`, `stopped`, `shutdown_timeout`).
 
 - **Spawn:** argument arrays only, never a shell string. `@aegis/dayz-config` compiles the launch command from the stored server settings and mods.
+- **Start:** the status stays `starting` until the game server first answers the Steam A2S query on its query port, checked every `DSM_SERVER_READY_POLL_MS` (default 2 s). There is no deadline: a slow start stays `starting`, and an exit during it is a `start_failed`. A process that was still starting when Aegis restarted keeps waiting the same way.
 - **Stop:** sends BattlEye RCON `#shutdown` first, so DayZ flushes persistence. If the process is still alive after `DSM_SERVER_STOP_TIMEOUT_MS` (default 60 s), the watchdog force-kills it.
 - **Restart:** a stop with a restart request starts the server again once the process exits.
 - **DSM restarts:** DayZ keeps running when Aegis restarts. On boot, `reconcile()` re-adopts surviving processes and marks vanished ones as failed.
