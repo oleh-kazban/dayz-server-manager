@@ -27,6 +27,7 @@ Every document starts with a status block. Documents describe what the code does
 | [Steam](architecture/steam.md)                                 | Steam settings, SteamCMD sign-in, Workshop API  |
 | [DayZ domain](architecture/dayz-domain.md)                     | Config, launch command, mods, BattlEye and RCON |
 | [Persistence](architecture/persistence.md)                     | SQLite schema, migrations, secrets, backups     |
+| [Telemetry sampling](architecture/telemetry.md)                | How CPU, memory and disk are read, and the cost |
 
 ## Engineering
 

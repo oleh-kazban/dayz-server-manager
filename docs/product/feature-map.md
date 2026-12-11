@@ -66,14 +66,14 @@ This map answers one question: what works today, and what does not. Statuses com
 
 ## Monitoring
 
-| Capability                               | PBI                       | Status      | Notes                                                                                                                                                          |
-| :--------------------------------------- | :------------------------ | :---------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dashboard                                | `DSM-00112`               | Partial     | Server header with status, address, ports and uptime (`DSM-00184`). Start, stop, restart and force-stop are built (`DSM-00187`). Telemetry cards are not built |
-| Shared SSE subscription                  | `DSM-00115` (1 of 3 done) | Partial     | Event replay after reconnect is planned                                                                                                                        |
-| Log streaming (backend)                  | `DSM-00117`               | Partial     | Log tail and live stream endpoints exist (`/servers/:id/logs/:kind`). The `LogViewer` component is in progress                                                 |
-| Log pages (`/logs/rpt`, `adm`, `script`) | `DSM-00117`               | Placeholder |                                                                                                                                                                |
-| Host and process telemetry, history      | `DSM-00122`, `DSM-00139`  | Planned     | `/system` is a placeholder                                                                                                                                     |
-| Audit trail                              | -                         | Placeholder | `/audit`. No backlog epic found; see the open questions                                                                                                        |
+| Capability                               | PBI                       | Status      | Notes                                                                                                                                                                         |
+| :--------------------------------------- | :------------------------ | :---------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dashboard                                | `DSM-00112`               | Partial     | Server header with status, address, ports and uptime (`DSM-00184`). Start, stop, restart and force-stop are built (`DSM-00187`). CPU and memory cards are built (`DSM-00185`) |
+| Shared SSE subscription                  | `DSM-00115` (1 of 3 done) | Partial     | Event replay after reconnect is planned                                                                                                                                       |
+| Log streaming (backend)                  | `DSM-00117`               | Partial     | Log tail and live stream endpoints exist (`/servers/:id/logs/:kind`). The `LogViewer` component is in progress                                                                |
+| Log pages (`/logs/rpt`, `adm`, `script`) | `DSM-00117`               | Placeholder |                                                                                                                                                                               |
+| Host and process telemetry, history      | `DSM-00122`, `DSM-00139`  | Partial     | Process and host CPU and memory are sampled and pushed live (`DSM-00177` to `DSM-00179`). History, a selectable interval and the `/system` charts are not built               |
+| Audit trail                              | -                         | Placeholder | `/audit`. No backlog epic found; see the open questions                                                                                                                       |
 
 ## Operations
 
