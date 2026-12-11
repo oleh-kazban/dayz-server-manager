@@ -92,7 +92,7 @@
 | `DSM-00187` | Dashboard quick lifecycle actions                                                        | `Story` | `P1 (High)`     | `DONE`      | `DSM-00184`, `DSM-00169`, `DSM-00171`, `DSM-00172`, `DSM-00170` |
 | `DSM-00188` | Dashboard recent alerts and running tasks panel                                          | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00184`, `DSM-00334`                                        |
 | `DSM-00189` | Steam A2S_INFO query client                                                              | `Story` | `P2 (Medium)`   | `DONE`      | `None`                                                          |
-| `DSM-00190` | Expose live query info for a running server                                              | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00189`, `DSM-00162`                                        |
+| `DSM-00190` | Expose live query info for a running server                                              | `Story` | `P2 (Medium)`   | `DONE`      | `DSM-00189`, `DSM-00162`                                        |
 | `DSM-00191` | Mark a server running only once it answers A2S                                           | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00189`, `DSM-00162`                                        |
 | `DSM-00192` | A2S_PLAYER and A2S_RULES queries                                                         | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00189`                                                     |
 | `DSM-00193` | Detect a frozen server and raise an alert                                                | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00189`, `DSM-00166`                                        |
@@ -1677,7 +1677,7 @@
 
 - **Priority**: `P2 (Medium)`
 - **Type**: `Story`
-- **Status**: `BACKLOG`
+- **Status**: `DONE`
 - **Parent**: `DSM-00114`
 - **Depends On**: `DSM-00189`, `DSM-00162`
 - **High-Level Requirements**:
@@ -1685,6 +1685,7 @@
 - **Scope Boundaries**:
   - **Included**: Route, contract, short cache, tests.
   - **Excluded / Deferred**: Push over SSE.
+- **Implementation Notes**: The answer is always `200` (an unreachable server is a normal state, so a dashboard can poll it without error toasts): `{ available: true, info, queriedAt }`, or `{ available: false, reason }` with `not-running`, `timeout`, `unreachable` or `bad-response`. Only a server whose status is `running` is queried, on `127.0.0.1` and its query port. Answers and failures are reused for 5 seconds, and queries in flight are shared. Admin only (decided 2026-12-11).
 
 ---
 
