@@ -996,7 +996,7 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 
 - **Verified:** the dashboard shows "Role: admin", the session user id (a UUID) and the backend uptime in raw form. It is the `Partial` dashboard in the feature map, and these two cards read like debug output.
 - **Recommendation:** replace them when the server overview (`DSM-00184`) is built, and until then remove the user id.
-- **Resolved (app shell fixes).** The user id is removed and the uptime is a duration (`formatUptime`). The full redesign waits for `DSM-00184`.
+- **Resolved (app shell fixes).** The user id is removed and the uptime is a duration (`formatUptime`). `DSM-00184` later replaced both cards with the server header.
 
 #### TD-WEB-012 · Small conventions (resolved) · Low
 

@@ -86,7 +86,7 @@
 | `DSM-00181` | Persist per-minute telemetry rollups and query them by range                             | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00177`, `DSM-00180`                                        |
 | `DSM-00182` | Sample process disk I/O, network traffic and handle count                                | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00177`                                                     |
 | `DSM-00183` | Telemetry update-interval selector in the console header                                 | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00179`, `DSM-00173`                                        |
-| `DSM-00184` | Dashboard hero with server identity, connection info and uptime                          | `Story` | `P0 (Critical)` | `TODO`      | `None`                                                          |
+| `DSM-00184` | Dashboard hero with server identity, connection info and uptime                          | `Story` | `P0 (Critical)` | `DONE`      | `None`                                                          |
 | `DSM-00185` | Dashboard CPU and memory KPI cards                                                       | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00184`, `DSM-00178`, `DSM-00179`                           |
 | `DSM-00186` | Dashboard player count KPI card                                                          | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00184`, `DSM-00190`                                        |
 | `DSM-00187` | Dashboard quick lifecycle actions                                                        | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00184`, `DSM-00169`, `DSM-00171`, `DSM-00172`, `DSM-00170` |
@@ -1584,7 +1584,7 @@
 
 - **Priority**: `P0 (Critical)`
 - **Type**: `Story`
-- **Status**: `TODO`
+- **Status**: `DONE`
 - **Parent**: `DSM-00112`
 - **Depends On**: `None`
 - **High-Level Requirements**:
@@ -1592,6 +1592,7 @@
 - **Scope Boundaries**:
   - **Included**: Hero banner bound to server detail, status tag, uptime from `runtime.startedAt`, empty state, tests.
   - **Excluded / Deferred**: KPI cards (`DSM-00185`, `DSM-00186`); actions (`DSM-00187`).
+- **Implementation Notes**: The address is an optional "Public address" per server (IPv4 or host name, without a port), set in Server Settings and editable while the server runs; Aegis never connects to it. The header replaced the "Authentication Status" and "Backend Connectivity" cards (decided 2026-12-10). Behind it, 21 pictures from `apps/web/public/assets/images/hero/` rotate every 60 seconds with a crossfade, shuffled so none repeats until all have shown (decided 2026-12-11). Each picture is a WebP in two sizes: 2560x375 for wide screens and a 720x600 crop for screens under 640 px. The header also has Start (stopped), or Restart and Stop (running), with the same blockers, stop dialog and toasts as Maintenance (decided 2026-12-11).
 
 ---
 

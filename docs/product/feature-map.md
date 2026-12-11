@@ -68,7 +68,7 @@ This map answers one question: what works today, and what does not. Statuses com
 
 | Capability                               | PBI                       | Status      | Notes                                                                                                          |
 | :--------------------------------------- | :------------------------ | :---------- | :------------------------------------------------------------------------------------------------------------- |
-| Dashboard                                | `DSM-00112`               | Partial     | Greeting and backend health only. The server hero (`DSM-00184`) and telemetry are not built                    |
+| Dashboard                                | `DSM-00112`               | Partial     | Server header with status, address, ports and uptime (`DSM-00184`). Telemetry cards and actions are not built  |
 | Shared SSE subscription                  | `DSM-00115` (1 of 3 done) | Partial     | Event replay after reconnect is planned                                                                        |
 | Log streaming (backend)                  | `DSM-00117`               | Partial     | Log tail and live stream endpoints exist (`/servers/:id/logs/:kind`). The `LogViewer` component is in progress |
 | Log pages (`/logs/rpt`, `adm`, `script`) | `DSM-00117`               | Placeholder |                                                                                                                |
