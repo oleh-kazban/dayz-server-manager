@@ -91,7 +91,7 @@
 | `DSM-00186` | Dashboard player count KPI card                                                          | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00184`, `DSM-00190`                                        |
 | `DSM-00187` | Dashboard quick lifecycle actions                                                        | `Story` | `P1 (High)`     | `DONE`      | `DSM-00184`, `DSM-00169`, `DSM-00171`, `DSM-00172`, `DSM-00170` |
 | `DSM-00188` | Dashboard recent alerts and running tasks panel                                          | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00184`, `DSM-00334`                                        |
-| `DSM-00189` | Steam A2S_INFO query client                                                              | `Story` | `P2 (Medium)`   | `BACKLOG`   | `None`                                                          |
+| `DSM-00189` | Steam A2S_INFO query client                                                              | `Story` | `P2 (Medium)`   | `DONE`      | `None`                                                          |
 | `DSM-00190` | Expose live query info for a running server                                              | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00189`, `DSM-00162`                                        |
 | `DSM-00191` | Mark a server running only once it answers A2S                                           | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00189`, `DSM-00162`                                        |
 | `DSM-00192` | A2S_PLAYER and A2S_RULES queries                                                         | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00189`                                                     |
@@ -1661,7 +1661,7 @@
 
 - **Priority**: `P2 (Medium)`
 - **Type**: `Story`
-- **Status**: `BACKLOG`
+- **Status**: `DONE`
 - **Parent**: `DSM-00114`
 - **Depends On**: `None`
 - **High-Level Requirements**:
@@ -1669,6 +1669,7 @@
 - **Scope Boundaries**:
   - **Included**: Protocol codec, challenge handling, timeout, tests with a fake UDP server.
   - **Excluded / Deferred**: `A2S_PLAYER` / `A2S_RULES` (`DSM-00192`).
+- **Implementation Notes**: `queryA2sInfo({ host, port, timeoutMs })` in `apps/server/src/services/query/` returns name, map, players, max players, bots, version, password and VAC flags, the server's keyword tags and the round trip. It rejects with an `A2sQueryError` whose code is `TIMEOUT` (default 2 s for the whole exchange), `UNREACHABLE` or `BAD_RESPONSE`. Limits: IPv4 only, and split replies are not reassembled. Nothing calls it yet; `DSM-00190` exposes it.
 
 ---
 
