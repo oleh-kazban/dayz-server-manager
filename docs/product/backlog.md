@@ -78,16 +78,16 @@
 | `DSM-00173` | Shared web SSE subscription that updates the query cache                                 | `Task`  | `P1 (High)`     | `DONE`      | `None`                                                          |
 | `DSM-00174` | Replay missed SSE events after reconnect (Last-Event-ID)                                 | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00173`                                                     |
 | `DSM-00175` | Move the Steam auth challenge onto the shared SSE subscription                           | `Task`  | `P3 (Low)`      | `DONE`      | `DSM-00173`                                                     |
-| `DSM-00176` | Spike: process and host resource sampling on Windows and Linux                           | `Spike` | `P1 (High)`     | `BACKLOG`   | `None`                                                          |
-| `DSM-00177` | Sample the DayZ server process's CPU and memory                                          | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00176`, `DSM-00162`                                        |
-| `DSM-00178` | Sample host CPU, memory and disk headroom                                                | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00177`                                                     |
-| `DSM-00179` | Push telemetry samples over SSE at a selectable interval                                 | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00177`                                                     |
+| `DSM-00176` | Spike: process and host resource sampling on Windows and Linux                           | `Spike` | `P1 (High)`     | `DONE `     | `None`                                                          |
+| `DSM-00177` | Sample the DayZ server process's CPU and memory                                          | `Story` | `P1 (High)`     | `DONE `     | `DSM-00176`, `DSM-00162`                                        |
+| `DSM-00178` | Sample host CPU, memory and disk headroom                                                | `Story` | `P1 (High)`     | `DONE `     | `DSM-00177`                                                     |
+| `DSM-00179` | Push telemetry samples over SSE                                                          | `Story` | `P1 (High)`     | `DONE `     | `DSM-00177`                                                     |
 | `DSM-00180` | Add telemetry rollup table (migration)                                                   | `Task`  | `P2 (Medium)`   | `BACKLOG`   | `None`                                                          |
 | `DSM-00181` | Persist per-minute telemetry rollups and query them by range                             | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00177`, `DSM-00180`                                        |
 | `DSM-00182` | Sample process disk I/O, network traffic and handle count                                | `Story` | `P3 (Low)`      | `BACKLOG`   | `DSM-00177`                                                     |
 | `DSM-00183` | Telemetry update-interval selector in the console header                                 | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00179`, `DSM-00173`                                        |
 | `DSM-00184` | Dashboard hero with server identity, connection info and uptime                          | `Story` | `P0 (Critical)` | `DONE`      | `None`                                                          |
-| `DSM-00185` | Dashboard CPU and memory KPI cards                                                       | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00184`, `DSM-00178`, `DSM-00179`                           |
+| `DSM-00185` | Dashboard CPU and memory KPI cards                                                       | `Story` | `P1 (High)`     | `DONE `     | `DSM-00184`, `DSM-00178`, `DSM-00179`                           |
 | `DSM-00186` | Dashboard player count KPI card                                                          | `Story` | `P1 (High)`     | `DONE`      | `DSM-00184`, `DSM-00190`                                        |
 | `DSM-00187` | Dashboard quick lifecycle actions                                                        | `Story` | `P1 (High)`     | `DONE`      | `DSM-00184`, `DSM-00169`, `DSM-00171`, `DSM-00172`, `DSM-00170` |
 | `DSM-00188` | Dashboard recent alerts and running tasks panel                                          | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00184`, `DSM-00334`                                        |
@@ -619,7 +619,7 @@
 - **Type**: `Epic`
 - **Status**: `BACKLOG`
 - **Depends On**: `DSM-00176`–`DSM-00183`
-- **Child Items**: `DSM-00176` (Spike: process and host resource sampling on Windows and Linux), `DSM-00177` (Sample the DayZ server process's CPU and memory), `DSM-00178` (Sample host CPU, memory and disk headroom), `DSM-00179` (Push telemetry samples over SSE at a selectable interval), `DSM-00180` (Add telemetry rollup table (migration)), `DSM-00181` (Persist per-minute telemetry rollups and query them by range), `DSM-00182` (Sample process disk I/O, network traffic and handle count), `DSM-00183` (Telemetry update-interval selector in the console header).
+- **Child Items**: `DSM-00176` (Spike: process and host resource sampling on Windows and Linux), `DSM-00177` (Sample the DayZ server process's CPU and memory), `DSM-00178` (Sample host CPU, memory and disk headroom), `DSM-00179` (Push telemetry samples over SSE), `DSM-00180` (Add telemetry rollup table (migration)), `DSM-00181` (Persist per-minute telemetry rollups and query them by range), `DSM-00182` (Sample process disk I/O, network traffic and handle count), `DSM-00183` (Telemetry update-interval selector in the console header).
 - **High-Level Requirements**:
   Implement an OS-agnostic hardware telemetry collector in `apps/server` (via `libs/platform`) sampling DayZ dedicated server process and host resources (core-normalized vs host CPU %, RSS working set and private committed RAM, storage headroom, disk I/O throughput, UDP network bandwidth/PPS, and open handle count) across Windows (`Win32` APIs / `pidusage`) and Linux (`/proc` pseudo-filesystem) without third-party CLI tooling or game mods. Expose configurable telemetry streaming and polling windows (e.g., 2s Live, 5s Standard, 30s Ambient) with backend ring-buffering, batched SQLite WAL persistence rollups, and frontend adaptive client throttling.
 - **Scope Boundaries**:
@@ -1464,7 +1464,7 @@
 
 - **Priority**: `P1 (High)`
 - **Type**: `Spike`
-- **Status**: `BACKLOG`
+- **Status**: `DONE`
 - **Parent**: `DSM-00122`
 - **Depends On**: `None`
 - **High-Level Requirements**:
@@ -1473,13 +1473,15 @@
   - **Included**: Prototype measurements, ADR.
   - **Excluded / Deferred**: Production code.
 
+- **Implementation Notes**: Decided 2026-12-12; the decision record is [telemetry sampling](../architecture/telemetry.md). On Windows one PowerShell `Get-Process` call returns CPU time and memory (230-400 ms); Linux reads `/proc`; host numbers come from Node (`os`, `fs.statfs`). No new dependency. Disk I/O, network and handle counts (`DSM-00182`) are not decided.
+
 ---
 
 ### [DSM-00177] Sample the DayZ server process's CPU and memory
 
 - **Priority**: `P1 (High)`
 - **Type**: `Story`
-- **Status**: `BACKLOG`
+- **Status**: `DONE`
 - **Parent**: `DSM-00122`
 - **Depends On**: `DSM-00176`, `DSM-00162`
 - **High-Level Requirements**:
@@ -1488,13 +1490,15 @@
   - **Included**: Platform sampler adapter (Windows + Linux), ring buffer, read endpoint and contract, tests with fake samplers.
   - **Excluded / Deferred**: Host metrics (`DSM-00178`); push (`DSM-00179`); persistence (`DSM-00181`); disk/network/handles (`DSM-00182`).
 
+- **Implementation Notes**: Sampling runs while a server's process is up, every 5 s, from the database's list of active servers. 120 samples per server are kept in memory and dropped when the process is gone. `ProcessManager.readUsage` is the platform adapter. The CPU share is of the whole machine and is `null` in the first sample of a run.
+
 ---
 
 ### [DSM-00178] Sample host CPU, memory and disk headroom
 
 - **Priority**: `P1 (High)`
 - **Type**: `Story`
-- **Status**: `BACKLOG`
+- **Status**: `DONE`
 - **Parent**: `DSM-00122`
 - **Depends On**: `DSM-00177`
 - **High-Level Requirements**:
@@ -1503,20 +1507,24 @@
   - **Included**: Host sampler, backward-compatible contract extension, tests.
   - **Excluded / Deferred**: Per-core breakdown (`DSM-00236`).
 
+- **Implementation Notes**: Built with `DSM-00177` in the same sample: host CPU share, used and total memory, free and total space of the volume that holds the install path (`null` when unreadable).
+
 ---
 
-### [DSM-00179] Push telemetry samples over SSE at a selectable interval
+### [DSM-00179] Push telemetry samples over SSE
 
 - **Priority**: `P1 (High)`
 - **Type**: `Story`
-- **Status**: `BACKLOG`
+- **Status**: `DONE`
 - **Parent**: `DSM-00122`
 - **Depends On**: `DSM-00177`
 - **High-Level Requirements**:
   Each sample is broadcast as a `server.telemetry` SSE event; the interval can be set to 2 s, 5 s or 30 s (default 5 s).
 - **Scope Boundaries**:
-  - **Included**: Event contract, interval setting endpoint, tests.
-  - **Excluded / Deferred**: Header selector UI (`DSM-00183`).
+  - **Included**: Event contract, push of every sample, tests.
+  - **Excluded / Deferred**: Selectable interval, its endpoint and the header selector (`DSM-00183`).
+
+- **Implementation Notes**: Each sample is pushed as `server.telemetry`. The interval is fixed at 5 s. The selectable interval (2 s, 5 s, 30 s) and its endpoint moved to `DSM-00183`, so that the setting and its selector are built and tested together.
 
 ---
 
@@ -1575,7 +1583,7 @@
 - **High-Level Requirements**:
   Operators choose Live (2 s), Standard (5 s) or Ambient (30 s) in the header; the choice is applied server-side and the client throttles re-renders to that rate.
 - **Scope Boundaries**:
-  - **Included**: Selector, saving via the interval endpoint, toasts, tests.
+  - **Included**: The interval setting and its endpoint (moved here from `DSM-00179`), selector, saving, toasts, tests.
   - **Excluded / Deferred**: Per-operator intervals.
 
 ---
@@ -1600,7 +1608,7 @@
 
 - **Priority**: `P1 (High)`
 - **Type**: `Story`
-- **Status**: `BACKLOG`
+- **Status**: `DONE`
 - **Parent**: `DSM-00112`
 - **Depends On**: `DSM-00184`, `DSM-00178`, `DSM-00179`
 - **High-Level Requirements**:
@@ -1608,6 +1616,8 @@
 - **Scope Boundaries**:
   - **Included**: Four KPI cards, live updates, stopped state, tests.
   - **Excluded / Deferred**: Charts (`DSM-00139`).
+
+- **Implementation Notes**: Server CPU, server memory, host CPU and host memory, next to the Players card in a five-column row. The cards show sparklines of the kept samples, "Measuring" while a CPU share needs a second sample, and why there is no number while the server is down, waiting for its first sample, or the request failed (inline, no toast, like the Players card). Disk headroom is sampled but has no card yet.
 
 ---
 

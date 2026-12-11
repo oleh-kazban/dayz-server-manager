@@ -1,0 +1,42 @@
+# Telemetry sampling
+
+|              |                                                                                                         |
+| :----------- | :------------------------------------------------------------------------------------------------------ |
+| **Status**   | Decided (DSM-00176). Process CPU and memory, host CPU, memory and disk are built. The rest is _planned_ |
+| **Verified** | Measured on Windows 11 with Node 26; the Linux path is covered by unit tests, not measured on Linux     |
+| **Audience** | Maintainers and AI agents                                                                               |
+
+How Aegis reads the CPU and memory of the DayZ process and of the machine it runs on, and why it does it this way. This is the decision record for [DSM-00176](../product/backlog.md).
+
+## 1. Decision
+
+Aegis reads the numbers itself, with no third-party tool and no new dependency.
+
+| Metric                      | Windows                                              | Linux                                      | Cost per sample (measured)   |
+| :-------------------------- | :--------------------------------------------------- | :----------------------------------------- | :--------------------------- |
+| Process CPU time and memory | One `powershell.exe` call: `Get-Process -Id <pid>`   | `/proc/<pid>/stat` and `/proc/<pid>/statm` | Windows 230-400 ms, Linux ~0 |
+| Host CPU                    | `os.cpus()` counters, difference between two samples | Same                                       | ~0                           |
+| Host memory                 | `os.totalmem()` and `os.freemem()`                   | Same                                       | ~0                           |
+| Disk of the server install  | `fs.statfs` on the install path                      | Same                                       | ~0                           |
+
+- **Process CPU** is the process's total processor time. Two readings give a share: `(cpuSeconds2 - cpuSeconds1) / (seconds between them * cores) * 100`, clamped to 0-100. It is a share of the whole machine, so it is comparable with the host CPU. The first sample of a run has no share (`null`).
+- **Process memory** is the working set on Windows and the resident set on Linux.
+- **Rejected on Windows:** `tasklist` (125 ms, but memory only, no CPU time) and `wmic` (removed from current Windows). A long-lived PowerShell helper would remove the per-sample cost but adds start, restart and failure handling; it is a later optimisation if the cost matters.
+- `powershell.exe` is started by absolute path from `System32` with an argument array, like the identity read (`windowsSystemTools`). The PID is a validated positive integer.
+
+## 2. Cost
+
+On Windows one sample is about 250 ms of work, so at the 5 s default the sampler costs roughly 5% of one core while a server runs. Nothing runs while no server is up. On Linux the cost is two small file reads.
+
+## 3. How it runs
+
+`ServerTelemetryService` (`apps/server/src/services/telemetry/`) runs one timer chain (the next round starts after the previous one ends, so a slow call never overlaps). Each round asks the database which servers are active (`isServerActiveStatus` and a stored PID), so it needs no hook into the lifecycle and also covers a server Aegis found running at boot. It keeps the latest 120 samples per server in memory, drops a server's samples when its process is gone, pushes every sample as a `server.telemetry` SSE event and serves them from `GET /api/v1/servers/:id/telemetry`. A new process under the same server (a stop and start between two rounds) starts a new run. For up to one round after a stop, `GET .../telemetry` can still return the last run's samples (accepted). Nothing is stored on disk (rollups are `DSM-00180` and `DSM-00181`).
+
+The interval is fixed at 5 s. A selectable interval (2 s, 5 s, 30 s) moved to `DSM-00183`, together with its selector.
+
+## 4. Limits
+
+- Linux assumes 100 clock ticks per second and 4 KiB pages, which holds on every supported platform (`shortcut:` comment in `posix-process-manager.ts`).
+- The disk reading covers the volume that holds the install path only; a mod folder on another volume is not reported.
+- Process disk I/O, network traffic and handle count are not sampled (`DSM-00182`). Windows would need performance counters, which are slower than `Get-Process`; undecided.
+- The Linux adapter is unit-tested against recorded `/proc` text, not run on a Linux machine.

@@ -62,6 +62,7 @@ Routes live in `apps/server/src/routes/`, one file per area, each registered wit
 | `POST /api/v1/servers/:id/start`, `stop`, `restart`, `stop/cancel`, `force-stop`                                    | Lifecycle commands                                                                                               |
 | `GET /api/v1/servers/:id/launch-command`                                                                            | The compiled launch command                                                                                      |
 | `GET /api/v1/servers/:id/query`                                                                                     | Live A2S info of a running server, cached for 5 seconds, or why there is none (still `200`)                      |
+| `GET /api/v1/servers/:id/telemetry`                                                                                 | The latest CPU and memory samples of a running server (up to 120, oldest first), empty when it is not running    |
 | `GET`, `POST`, `PUT /api/v1/servers/:id/config/server-dz`                                                           | Read and write `serverDZ.cfg`, and create it from a template (`bootstrap`, only when the file is missing)        |
 | `POST .../config/server-dz/validate`                                                                                | Validate text without saving                                                                                     |
 | `POST .../config/server-dz/lock`, `lock/heartbeat`, `lock/release`                                                  | The edit lock                                                                                                    |
@@ -131,6 +132,7 @@ Two kinds of streams, both SSE:
 | `server.status.changed`        | A server changes state                              |
 | `server.stop.failed`           | A delayed stop came due but could not run           |
 | `server.restart.failed`        | A restart failed in its stop or its start phase     |
+| `server.telemetry`             | A new CPU and memory sample of a running server     |
 | `steam.auth.status`            | The SteamCMD session status changes                 |
 | `steam.auth.challenge`         | Steam asks for a Guard code                         |
 | `steam.auth.challenge.expired` | A challenge was not answered in time                |
@@ -142,23 +144,24 @@ Two kinds of streams, both SSE:
 
 Services hold the logic; routes parse input, call a service and shape the response. All of them live in `apps/server/src/services/`.
 
-| Service                                               | Responsibility                                                                                                                   |
-| :---------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
-| `ServerService`, `ModService`, `SteamSettingsService` | Business rules of the server, mod and Steam settings routes. They throw `ServiceError`; routes send it with `sendServiceFailure` |
-| `ServerLifecycleService`                              | State machine, spawn, graceful stop through RCON, force-kill watchdog, restart, reconcile after boot                             |
-| `ServerDzConfigService`                               | Reads, validates and writes `serverDZ.cfg`, with a version token to detect outside edits                                         |
-| `ConfigEditLockService`                               | Edit lease per server and file, with a 120 s expiry and a heartbeat                                                              |
-| `config-atomic-writer`                                | Temporary file, backup, atomic rename                                                                                            |
-| `BattlEyeConfigService`                               | Generates the BattlEye RCON config from the stored password                                                                      |
-| `launch-command.service`                              | Builds the launch command preview from stored options and mods (uses `@aegis/dayz-config`)                                       |
-| `ServerQueryService`, `a2s-info.client`               | Asks a running server for its A2S_INFO over UDP on `127.0.0.1`; caches answers and failures and shares in-flight queries         |
-| `ServerFsInspectorService`, `server-path-safety`      | Validates server paths: no traversal, null bytes or symlink escape, per host platform. The check writes and removes a probe file |
-| `server-secrets`                                      | Encrypts and decrypts the RCON password with the vault                                                                           |
-| `SteamRunnerService`                                  | The SteamCMD session: login, Steam Guard challenge, status                                                                       |
-| `SteamPathService`                                    | Validates SteamCMD and Workshop paths                                                                                            |
-| `SteamWorkshopService`                                | Steam Web API calls (10 s timeout, 50 items per batch, up to 200 items per collection)                                           |
-| `server-log`                                          | Finds the newest `.RPT` file, reads its tail, follows it                                                                         |
-| `SseHub`, `SseTicketStore`, `event-stream`            | Realtime, see section 6                                                                                                          |
+| Service                                               | Responsibility                                                                                                                                |
+| :---------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ServerService`, `ModService`, `SteamSettingsService` | Business rules of the server, mod and Steam settings routes. They throw `ServiceError`; routes send it with `sendServiceFailure`              |
+| `ServerLifecycleService`                              | State machine, spawn, graceful stop through RCON, force-kill watchdog, restart, reconcile after boot                                          |
+| `ServerDzConfigService`                               | Reads, validates and writes `serverDZ.cfg`, with a version token to detect outside edits                                                      |
+| `ConfigEditLockService`                               | Edit lease per server and file, with a 120 s expiry and a heartbeat                                                                           |
+| `config-atomic-writer`                                | Temporary file, backup, atomic rename                                                                                                         |
+| `BattlEyeConfigService`                               | Generates the BattlEye RCON config from the stored password                                                                                   |
+| `launch-command.service`                              | Builds the launch command preview from stored options and mods (uses `@aegis/dayz-config`)                                                    |
+| `ServerQueryService`, `a2s-info.client`               | Asks a running server for its A2S_INFO over UDP on `127.0.0.1`; caches answers and failures and shares in-flight queries                      |
+| `ServerTelemetryService`, `host-probe`                | Samples CPU and memory of running servers and of the host every 5 s, keeps 120 samples, pushes `server.telemetry` ([telemetry](telemetry.md)) |
+| `ServerFsInspectorService`, `server-path-safety`      | Validates server paths: no traversal, null bytes or symlink escape, per host platform. The check writes and removes a probe file              |
+| `server-secrets`                                      | Encrypts and decrypts the RCON password with the vault                                                                                        |
+| `SteamRunnerService`                                  | The SteamCMD session: login, Steam Guard challenge, status                                                                                    |
+| `SteamPathService`                                    | Validates SteamCMD and Workshop paths                                                                                                         |
+| `SteamWorkshopService`                                | Steam Web API calls (10 s timeout, 50 items per batch, up to 200 items per collection)                                                        |
+| `server-log`                                          | Finds the newest `.RPT` file, reads its tail, follows it                                                                                      |
+| `SseHub`, `SseTicketStore`, `event-stream`            | Realtime, see section 6                                                                                                                       |
 
 Config files are limited to 64 KiB (`SERVER_CONFIG_MAX_BYTES`). The config routes accept a body of that size plus 32 KiB of envelope.
 
