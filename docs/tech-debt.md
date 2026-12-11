@@ -1081,6 +1081,12 @@ The audit ran the 87 test files (874 tests, 96.12% statement coverage), read the
 - **Decision (product owner, 2026-12-10):** on phones show only the server name.
 - **Resolved.** Below 640 px the header hides the trail and shows the active server name on one line, cut off with an ellipsis if long. Profile and appliance pages show neither. Wider screens keep the breadcrumbs.
 
+#### TD-WEB-023 · The dashboard imports from the maintenance feature (accepted) · Low
+
+- **Code:** `features/dashboard` (`ServerPowerButtons`, `ServerHero`) uses `useStartServer`, `useGracefulStop`, `useForceStop`, `StopServerDialog` and `useNow`, which `features/maintenance` exports through its `index.ts`, and reads the `maintenance.*` texts. `docs/architecture/frontend.md` says features do not import each other.
+- **Recommendation:** move the shared hooks to `core/` if a third feature needs them.
+- **Decision (product owner, 2026-12-11):** accepted. The header buttons must behave exactly like the Maintenance tiles, so they share the hooks. The exception is recorded in `frontend.md`.
+
 ## 5. Libraries (`libs/*` except `ui`)
 
 The audit ran every library's tests with coverage, counted the usual smells, read the riskiest code (the process managers, the RCON packet decoder, the HTTP client) and fuzzed the `serverDZ.cfg` parser with 4,000 random inputs and seven adversarial ones.

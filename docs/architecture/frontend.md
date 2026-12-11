@@ -34,7 +34,9 @@ When the signed-in user changes, the app calls `router.invalidate()`, so route g
 | `router.tsx`  | The route tree                                                                                                                               |
 | `styles/`     | `theme.css`, fonts and animations                                                                                                            |
 
-Imports use the aliases `@aegis/web/core` and `@aegis/web/components`. A feature does not import another feature's internals.
+Imports use the aliases `@aegis/web/core` and `@aegis/web/components`. A feature does not import another feature's internals. One accepted exception: `dashboard` uses the lifecycle hooks, the stop dialog and `useNow` that `maintenance` exports through its `index.ts` (TD-WEB-023).
+
+The dashboard header pictures are static files in `public/assets/images/hero/`: for each name in `use-hero-image.ts`, a wide `<name>.webp` and a phone `<name>-mobile.webp`. A test checks that the list and the files match.
 
 ## 3. Core modules
 
