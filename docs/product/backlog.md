@@ -1592,7 +1592,7 @@
 - **Scope Boundaries**:
   - **Included**: Hero banner bound to server detail, status tag, uptime from `runtime.startedAt`, empty state, tests.
   - **Excluded / Deferred**: KPI cards (`DSM-00185`, `DSM-00186`); actions (`DSM-00187`).
-- **Implementation Notes**: The address is an optional "Public address" per server (IPv4 or host name, without a port), set in Server Settings and editable while the server runs; Aegis never connects to it. The header replaced the "Authentication Status" and "Backend Connectivity" cards (decided 2026-12-10). Behind it, 21 pictures from `apps/web/public/assets/images/hero/` rotate every 60 seconds with a crossfade, shuffled so none repeats until all have shown (decided 2026-12-11). Each picture is a WebP in two sizes: 2560x375 for wide screens and a 720x600 crop for screens under 640 px.
+- **Implementation Notes**: The address is an optional "Public address" per server (IPv4 or host name, without a port), set in Server Settings and editable while the server runs; Aegis never connects to it. The header replaced the "Authentication Status" and "Backend Connectivity" cards (decided 2026-12-10). Behind it, 21 pictures from `apps/web/public/assets/images/hero/` rotate every 60 seconds with a crossfade, shuffled so none repeats until all have shown (decided 2026-12-11). Each picture is a WebP in two sizes: 2560x375 for wide screens and a 720x600 crop for screens under 640 px. The header also has Start (stopped), or Restart and Stop (running), with the same blockers, stop dialog and toasts as Maintenance (decided 2026-12-11).
 
 ---
 
