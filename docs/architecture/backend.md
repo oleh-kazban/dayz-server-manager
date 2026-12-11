@@ -61,6 +61,7 @@ Routes live in `apps/server/src/routes/`, one file per area, each registered wit
 | `POST /api/v1/servers/:id/validate-paths`                                                                           | Check the server paths on disk                                                                                   |
 | `POST /api/v1/servers/:id/start`, `stop`, `restart`, `stop/cancel`, `force-stop`                                    | Lifecycle commands                                                                                               |
 | `GET /api/v1/servers/:id/launch-command`                                                                            | The compiled launch command                                                                                      |
+| `GET /api/v1/servers/:id/query`                                                                                     | Live A2S info of a running server, cached for 5 seconds, or why there is none (still `200`)                      |
 | `GET`, `POST`, `PUT /api/v1/servers/:id/config/server-dz`                                                           | Read and write `serverDZ.cfg`, and create it from a template (`bootstrap`, only when the file is missing)        |
 | `POST .../config/server-dz/validate`                                                                                | Validate text without saving                                                                                     |
 | `POST .../config/server-dz/lock`, `lock/heartbeat`, `lock/release`                                                  | The edit lock                                                                                                    |
@@ -150,6 +151,7 @@ Services hold the logic; routes parse input, call a service and shape the respon
 | `config-atomic-writer`                                | Temporary file, backup, atomic rename                                                                                            |
 | `BattlEyeConfigService`                               | Generates the BattlEye RCON config from the stored password                                                                      |
 | `launch-command.service`                              | Builds the launch command preview from stored options and mods (uses `@aegis/dayz-config`)                                       |
+| `ServerQueryService`, `a2s-info.client`               | Asks a running server for its A2S_INFO over UDP on `127.0.0.1`; caches answers and failures and shares in-flight queries         |
 | `ServerFsInspectorService`, `server-path-safety`      | Validates server paths: no traversal, null bytes or symlink escape, per host platform. The check writes and removes a probe file |
 | `server-secrets`                                      | Encrypts and decrypts the RCON password with the vault                                                                           |
 | `SteamRunnerService`                                  | The SteamCMD session: login, Steam Guard challenge, status                                                                       |
