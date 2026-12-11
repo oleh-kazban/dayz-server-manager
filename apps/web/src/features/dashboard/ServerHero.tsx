@@ -12,6 +12,7 @@ import { getServerStatusPresentation, notifyError, serverQueries } from '@aegis/
 import { useNow } from '../maintenance';
 
 import { formatUptime } from './format-uptime';
+import { useHeroImage } from './use-hero-image';
 
 function Fact({ label, value }: { label: string; value: string | number }) {
   return (
@@ -55,6 +56,7 @@ export function ServerHero({ server }: { server: ServerSummaryDto }) {
   const { t } = useTranslation();
   const { data: detail } = useQuery(serverQueries.detail(server.id));
   const status = getServerStatusPresentation(server.status);
+  const image = useHeroImage();
   const startedAt = detail?.runtime?.startedAt;
   const now = useNow(Boolean(startedAt));
   const address = detail?.publicAddress ? `${detail.publicAddress}:${server.gamePort}` : null;
@@ -64,6 +66,9 @@ export function ServerHero({ server }: { server: ServerSummaryDto }) {
   return (
     <HeroBanner
       as="section"
+      backgroundImage={image}
+      // A little taller than the default banner, so the pictures keep their subject.
+      className="min-h-60!"
       aria-label={server.name}
       title={server.name}
       subtitle={server.description}
