@@ -12,6 +12,7 @@ import { getServerStatusPresentation, notifyError, serverQueries } from '@aegis/
 import { useNow } from '../maintenance';
 
 import { formatUptime } from './format-uptime';
+import { ServerPowerButtons } from './ServerPowerButtons';
 import { useHeroImage } from './use-hero-image';
 
 function Fact({ label, value }: { label: string; value: string | number }) {
@@ -90,15 +91,18 @@ export function ServerHero({ server }: { server: ServerSummaryDto }) {
         </dl>
       }
       actions={
-        address ? (
-          <CopyAddressButton address={address} />
-        ) : (
-          detail && (
-            <Link to="/settings/server" search className="text-xs text-on-image underline">
-              {t('dashboard.hero.addAddress')}
-            </Link>
-          )
-        )
+        <>
+          {address ? (
+            <CopyAddressButton address={address} />
+          ) : (
+            detail && (
+              <Link to="/settings/server" search className="text-xs text-on-image underline">
+                {t('dashboard.hero.addAddress')}
+              </Link>
+            )
+          )}
+          <ServerPowerButtons server={server} />
+        </>
       }
     />
   );
