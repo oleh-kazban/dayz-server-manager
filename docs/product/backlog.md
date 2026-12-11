@@ -89,7 +89,7 @@
 | `DSM-00184` | Dashboard hero with server identity, connection info and uptime                          | `Story` | `P0 (Critical)` | `DONE`      | `None`                                                          |
 | `DSM-00185` | Dashboard CPU and memory KPI cards                                                       | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00184`, `DSM-00178`, `DSM-00179`                           |
 | `DSM-00186` | Dashboard player count KPI card                                                          | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00184`, `DSM-00190`                                        |
-| `DSM-00187` | Dashboard quick lifecycle actions                                                        | `Story` | `P1 (High)`     | `BACKLOG`   | `DSM-00184`, `DSM-00169`, `DSM-00171`, `DSM-00172`, `DSM-00170` |
+| `DSM-00187` | Dashboard quick lifecycle actions                                                        | `Story` | `P1 (High)`     | `DONE`      | `DSM-00184`, `DSM-00169`, `DSM-00171`, `DSM-00172`, `DSM-00170` |
 | `DSM-00188` | Dashboard recent alerts and running tasks panel                                          | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00184`, `DSM-00334`                                        |
 | `DSM-00189` | Steam A2S_INFO query client                                                              | `Story` | `P2 (Medium)`   | `BACKLOG`   | `None`                                                          |
 | `DSM-00190` | Expose live query info for a running server                                              | `Story` | `P2 (Medium)`   | `BACKLOG`   | `DSM-00189`, `DSM-00162`                                        |
@@ -1630,7 +1630,7 @@
 
 - **Priority**: `P1 (High)`
 - **Type**: `Story`
-- **Status**: `BACKLOG`
+- **Status**: `DONE`
 - **Parent**: `DSM-00112`
 - **Depends On**: `DSM-00184`, `DSM-00169`, `DSM-00171`, `DSM-00172`, `DSM-00170`
 - **High-Level Requirements**:
@@ -1638,6 +1638,7 @@
 - **Scope Boundaries**:
   - **Included**: Reuse of the shell controls, tests.
   - **Excluded / Deferred**: New lifecycle behaviour.
+- **Implementation Notes**: The header shows Start while the server is not running, Restart and Stop while it runs, and Force-stop whenever a process exists (also while starting or stopping, as the way out of a hang). Stop and Restart open the Maintenance dialog, Force-stop asks first. A scheduled stop or restart and its cancel stay on the Maintenance page (decided 2026-12-11). The start, graceful-stop and force-stop logic is shared with the Maintenance tiles through hooks.
 
 ---
 
