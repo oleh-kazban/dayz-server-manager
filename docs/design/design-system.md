@@ -73,6 +73,7 @@ The default theme uses Aegis Royal Blue (`--color-primary: #3366d6`). The status
 - **One form style.** A field label is `text-form-label font-medium` in the main text color. A hint and an error are `text-form-hint`, secondary color for a hint and the danger color for an error.
 - **Scrim, knob, popups.** Dialog backdrops use `bg-scrim` (one value in every theme). The toggle knob uses `bg-toggle-knob`. Popups (menus, selects, date picker, tooltip) use `--shadow-dropdown` and `z-[var(--z-popup)]`. Menus, selects and the date picker use `rounded-xl`; the tooltip is a small label and keeps `rounded-md`.
 - **Exception: `HeroBanner` is dark in every theme.** It sits on a photo or a dark gradient, so its text and glass surfaces use `on-image` and `on-image-surface`, and its gradient uses `hero-start`, `hero-mid` and `hero-end`. These tokens are defined once and do not change per theme.
+- **`HeroBanner` with a `backgroundImage`** keeps the dark gradient on top, darker on the left, so the text stays readable, and anchors the picture to the right edge (25% from the top). It assumes the subject sits on the right. Pictures change with a 1 s crossfade over the previous one. These are fixed choices for the dashboard header, not props, until a second page needs another look.
 - Name tokens by role (`danger`), never by appearance (`red-500`).
 - Never rely on color alone. Pair every state color with text or an icon.
 - Add a new token to every theme or to none.
@@ -227,5 +228,5 @@ Before approving a page or component:
 1. **Quote rotation (answered 2026-12-08).** The old design said the footer quote must not rotate, and should change per session. Decision: keep the rotation every 60 seconds, as the code does (`useFlavorText`, `interval = 60_000`).
 2. **Fonts (answered 2026-12-08).** Decision: bundle the fonts locally. Inter and IBM Plex Mono come from the Fontsource packages, so a LAN or offline host shows the right fonts and no page load contacts Google.
 3. **Sidebar collapse and global search.** The old design had a collapsible icon-only sidebar and a global search or command palette. Neither exists in the code. Are they planned?
-4. **Section voice.** The old materials included a long phrase bank for hero banners on each page (`HeroBanner` exists in the kit but no page uses it, and none of the phrases are in the code). Keep it as a future concept, or archive it?
+4. **Section voice.** The old materials included a long phrase bank for hero banners on each page (`HeroBanner` is used only by the dashboard header, and none of the phrases are in the code). Keep it as a future concept, or archive it?
 5. **Contrast across 12 themes.** The target is WCAG 2.2 AA. Is there a measured audit of every theme, or should that be a tech-debt item?
