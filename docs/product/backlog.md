@@ -1490,7 +1490,7 @@
   - **Included**: Platform sampler adapter (Windows + Linux), ring buffer, read endpoint and contract, tests with fake samplers.
   - **Excluded / Deferred**: Host metrics (`DSM-00178`); push (`DSM-00179`); persistence (`DSM-00181`); disk/network/handles (`DSM-00182`).
 
-- **Implementation Notes**: Sampling runs while a server's process is up, every 5 s, from the database's list of active servers. 120 samples per server are kept in memory and dropped when the process is gone. `ProcessManager.readUsage` is the platform adapter. The CPU share is of the whole machine and is `null` in the first sample of a run.
+- **Implementation Notes**: The process is sampled while it is up, every 5 s, from the database's list of servers. 120 samples per server are kept in memory. Changed 2026-12-12: the host is sampled for every server also while its process is down (the sample then has `process: null`), so the dashboard shows host CPU and memory with the server stopped. `ProcessManager.readUsage` is the platform adapter. The CPU share is of the whole machine and is `null` in the first sample of a run.
 
 ---
 
@@ -1617,7 +1617,7 @@
   - **Included**: Four KPI cards, live updates, stopped state, tests.
   - **Excluded / Deferred**: Charts (`DSM-00139`).
 
-- **Implementation Notes**: Server CPU, server memory, host CPU and host memory, next to the Players card in a five-column row. The cards show sparklines of the kept samples, "Measuring" while a CPU share needs a second sample, and why there is no number while the server is down, waiting for its first sample, or the request failed (inline, no toast, like the Players card). Disk headroom is sampled but has no card yet.
+- **Implementation Notes**: Server CPU, server memory, host CPU and host memory, next to the Players card in a five-column row. The cards show sparklines of the kept samples, "Measuring" while a CPU share needs a second sample, and why there is no number while the server is down (the host cards stay live then), waiting for its first sample, or the request failed (inline, no toast, like the Players card). Disk headroom is sampled but has no card yet.
 
 ---
 
