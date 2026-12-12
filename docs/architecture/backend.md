@@ -62,6 +62,7 @@ Routes live in `apps/server/src/routes/`, one file per area, each registered wit
 | `POST /api/v1/servers/:id/start`, `stop`, `restart`, `stop/cancel`, `force-stop`                                    | Lifecycle commands                                                                                               |
 | `GET /api/v1/servers/:id/launch-command`                                                                            | The compiled launch command                                                                                      |
 | `GET /api/v1/servers/:id/query`                                                                                     | Live A2S info of a running server, cached for 5 seconds, or why there is none (still `200`)                      |
+| `GET /api/v1/servers/:id/telemetry`                                                                                 | Latest process and host samples (up to 120); the process reading is `null` while stopped                         |
 | `GET /api/v1/servers/:id/telemetry`                                                                                 | The latest CPU and memory samples of a running server (up to 120, oldest first), empty when it is not running    |
 | `GET`, `POST`, `PUT /api/v1/servers/:id/config/server-dz`                                                           | Read and write `serverDZ.cfg`, and create it from a template (`bootstrap`, only when the file is missing)        |
 | `POST .../config/server-dz/validate`                                                                                | Validate text without saving                                                                                     |
@@ -132,6 +133,7 @@ Two kinds of streams, both SSE:
 | `server.status.changed`        | A server changes state                              |
 | `server.stop.failed`           | A delayed stop came due but could not run           |
 | `server.restart.failed`        | A restart failed in its stop or its start phase     |
+| `server.telemetry`             | A new process and host sample of a server           |
 | `server.telemetry`             | A new CPU and memory sample of a running server     |
 | `steam.auth.status`            | The SteamCMD session status changes                 |
 | `steam.auth.challenge`         | Steam asks for a Guard code                         |
@@ -155,6 +157,7 @@ Services hold the logic; routes parse input, call a service and shape the respon
 | `launch-command.service`                              | Builds the launch command preview from stored options and mods (uses `@aegis/dayz-config`)                                                    |
 | `ServerQueryService`, `a2s-info.client`               | Asks a running server for its A2S_INFO over UDP on `127.0.0.1`; caches answers and failures and shares in-flight queries                      |
 | `ServerTelemetryService`, `host-probe`                | Samples CPU and memory of running servers and of the host every 5 s, keeps 120 samples, pushes `server.telemetry` ([telemetry](telemetry.md)) |
+| `ServerTelemetryService`, `host-probe`                | Samples the host, and each running process, every 5 s; pushes `server.telemetry` ([telemetry](telemetry.md))                                  |
 | `ServerFsInspectorService`, `server-path-safety`      | Validates server paths: no traversal, null bytes or symlink escape, per host platform. The check writes and removes a probe file              |
 | `server-secrets`                                      | Encrypts and decrypts the RCON password with the vault                                                                                        |
 | `SteamRunnerService`                                  | The SteamCMD session: login, Steam Guard challenge, status                                                                                    |
