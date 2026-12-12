@@ -40,3 +40,13 @@ The interval is fixed at 5 s. A selectable interval (2 s, 5 s, 30 s) moved to `D
 - The disk reading covers the volume that holds the install path only; a mod folder on another volume is not reported.
 - Process disk I/O, network traffic and handle count are not sampled (`DSM-00182`). Windows would need performance counters, which are slower than `Get-Process`; undecided.
 - The Linux adapter is unit-tested against recorded `/proc` text, not run on a Linux machine.
+
+## 5. Load levels on the dashboard
+
+The Host CPU and Host memory cards show a load level: Normal, High or Critical (DSM-00359). High and Critical colour the number and the sparkline and add a text label; Normal has a muted sparkline. The Server CPU and Server memory cards have no level.
+
+- **Thresholds.** High from 75%. Critical above 90%.
+- **Hysteresis.** Critical holds while the input is above 85%. High, also after Critical, holds while the input is 70% or more. Below 70% the level is Normal.
+- **CPU input.** The average of the non-null host CPU values among the last six samples (all of them if there are fewer), so a short spike raises no level. The number on the card is still the latest value.
+- **Memory input.** Used memory divided by total memory, in the latest sample. The Host memory card shows this share as its number, with used and total GB under it. A total of 0 counts as 0%, and the card then shows the used GB as its number.
+- **No stored state.** The web app replays the kept samples (up to 120, about 10 minutes) from Normal, so a reload shows the same level. A level held only by hysteresis drops once the reading that entered it leaves that window. The oldest kept CPU samples are averaged over fewer than six values, so an old spike can show High for a few seconds while it leaves a full window.
