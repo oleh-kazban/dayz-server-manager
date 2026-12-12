@@ -1,8 +1,8 @@
 # Product Backlog: DayZ Server Manager (`DSM`)
 
 > **Project Acronym:** `DSM`
-> **Last Updated:** `2026-12-10`
-> **Next Available ID:** `DSM-00359`
+> **Last Updated:** `2026-12-12`
+> **Next Available ID:** `DSM-00361`
 
 ---
 
@@ -251,6 +251,8 @@
 | `DSM-00356` | Export Mod Preset Action in Mods Management Console                                      | `Story` | `P2 (Medium)`   | `DONE`      | `DSM-00354`                                                     |
 | `DSM-00357` | Measure `.ts` Files in Web App Coverage (not a defect)                                   | `Task`  | `P1 (High)`     | `DONE`      | `None`                                                          |
 | `DSM-00358` | Show the Steam Guard code request on every page                                          | `Story` | `P1 (High)`     | `DONE`      | `DSM-00348`                                                     |
+| `DSM-00359` | Load levels on the host CPU and memory dashboard cards                                   | `Story` | `P2 (Medium)`   | `DONE`      | `DSM-00185`                                                     |
+| `DSM-00360` | Keep KPI card sparklines inside the card                                                 | `Task`  | `P3 (Low)`      | `TODO`      | `DSM-00185`                                                     |
 
 ---
 
@@ -456,7 +458,7 @@
 - **Type**: `Epic`
 - **Status**: `TODO`
 - **Depends On**: `DSM-00184`–`DSM-00188`
-- **Child Items**: `DSM-00184` (Dashboard hero with server identity, connection info and uptime), `DSM-00185` (Dashboard CPU and memory KPI cards), `DSM-00186` (Dashboard player count KPI card), `DSM-00187` (Dashboard quick lifecycle actions), `DSM-00188` (Dashboard recent alerts and running tasks panel).
+- **Child Items**: `DSM-00184` (Dashboard hero with server identity, connection info and uptime), `DSM-00185` (Dashboard CPU and memory KPI cards), `DSM-00186` (Dashboard player count KPI card), `DSM-00187` (Dashboard quick lifecycle actions), `DSM-00188` (Dashboard recent alerts and running tasks panel), `DSM-00359` (Load levels on the host CPU and memory dashboard cards), `DSM-00360` (Keep KPI card sparklines inside the card).
 - **High-Level Requirements**:
   Deliver the operational Server Information & Overview Dashboard at `/dashboard`, replacing placeholder connectivity stubs with live operational telemetry for the active DayZ server. Render the Chernarus panorama hero banner with connection metadata (IP, query port, game port, server status indicator), KPI metric cards (live player count / queue capacity, simulation tickrate/FPS, server uptime, CPU/RAM utilization), and a quick lifecycle action toolbar (start, graceful stop, restart). Surface recent critical alerts and active background DSM task progress bars.
 - **Scope Boundaries**:
@@ -4074,5 +4076,37 @@
   - **Included**: generic `useRealtimeEvent` listener API in `core/realtime`; `SteamGuardProvider` and `SteamGuardNotice`; removal of the Steam page's second `EventSource`; local clearing of a challenge that gets no end event; en-US and uk-UA copy; docs.
   - **Excluded / Deferred**: replay after a stream drop, cross-tab coordination, a "minimize" action for the dialog.
 - **Implementation Notes**: Specs in `.agents/sdlc/20261209-1951-global-steam-guard-notice/`.
+
+---
+
+### [DSM-00359] Load levels on the host CPU and memory dashboard cards
+
+- **Priority**: `P2 (Medium)`
+- **Type**: `Story`
+- **Status**: `DONE`
+- **Parent**: `DSM-00112`
+- **Depends On**: `DSM-00185`
+- **High-Level Requirements**:
+  The Host CPU and Host memory cards show under high or critical load a colour and a text label, so the administrator sees it at first sight. The Host memory card shows the used share in percent, with used and total GB on its second line.
+- **Scope Boundaries**:
+  - **Included**: Normal, High and Critical levels with hysteresis, coloured number and sparkline, host memory in percent, en-US and uk-UA text, docs, tests.
+  - **Excluded / Deferred**: Server CPU and memory cards, disk, alerts and notifications, configurable thresholds.
+- **Implementation Notes**: The thresholds are in [telemetry sampling](../architecture/telemetry.md#5-load-levels-on-the-dashboard).
+
+---
+
+### [DSM-00360] Keep KPI card sparklines inside the card
+
+- **Priority**: `P3 (Low)`
+- **Type**: `Task`
+- **Status**: `TODO`
+- **Parent**: `DSM-00112`
+- **Depends On**: `DSM-00185`
+- **High-Level Requirements**:
+  On the five-column dashboard (1280 px wide) a KPI card sparkline ends inside the card, whatever the length of the number.
+- **Scope Boundaries**:
+  - **Included**: The `KpiCard` row in `libs/ui`, so the sparkline shrinks when the number needs the space.
+  - **Excluded / Deferred**: A new card layout.
+- **Implementation Notes**: Seen on the server and host cards, up to 27 px past the border.
 
 ---
